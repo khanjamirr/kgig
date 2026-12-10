@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IMS Screening Scheduler</title>
+<meta name="claude:search" content="A recruiting team workspace with six modules: an overview of resizable KPI and insight cards with a drag-and-drop pivot report builder, data entry for submissions, interviews, jobs, placements and daily CPF activity, a team calendar with day, 3-day, work week, week, month and agenda views, IMS Leader and IMS Manager reports, and a team progress report. Navy sidebar that collapses, auto-hides or pins. Similar to an applicant tracking system or staffing agency dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a staffing desk's daily operating board
+   IDEA the team's weekly CPF sheet grown into a control room: tiles you can resize, a pivot table, a wall calendar
+   PICTURE the card wall on Overview; the hour grid on Calendar; the CPF matrix on reports
+   COLOUR navy sidebar, white panels, yellow for "now" and active, status colours for outcomes
+   TYPE Inter, heavy weights for figures, tabular numbers in tables
+   LAYOUT left sidebar (pinned, collapsed or auto-hide) + main column; cards on a 12-column grid; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f1f3f5,#0a161c);--panel:light-dark(#fff,#10222b);--ink:light-dark(#13222b,#e4ecf0);--mut:light-dark(#5b6a74,#93a6b0);--line:light-dark(#dfe5e9,#22404c);--soft:light-dark(#f6f8fa,#0d1d24);--navy:#0f3a4c;--navy2:#164b61;--y:#ffd60a;--mark:light-dark(#0f3a4c,#5fb0cf);--cs:light-dark(#1d7f46,#4cc47f);--ss:light-dark(#1b6f93,#5ab8de);--pf:light-dark(#a87700,#f0c040);--rj:light-dark(#b8322a,#f07a70);--iv:light-dark(#5b45c9,#a596ff);--oh:light-dark(#6b7780,#9aa7af)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:40px;width:100%}
+textarea{min-height:160px;font-size:14px;font-family:Consolas,Menlo,monospace}
+:focus-visible{outline:2px solid #4fc3d9;outline-offset:1px}
+.btn{border:1px solid var(--y);background:var(--y);color:#13222b;border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.btn.danger{background:var(--panel);color:var(--rj);border-color:color-mix(in srgb,var(--rj) 40%,transparent)}
+.mut{color:var(--mut)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 auto 0 0;width:236px;background:var(--navy);color:#dbe8ee;display:flex;flex-direction:column;z-index:40;transition:width .18s,transform .18s}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 18px;border-bottom:1px solid #ffffff1a;min-height:68px}
+.logo{flex:none;width:36px;height:36px;border-radius:9px;background:var(--y);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:13px}
+.brand b{font-size:15px;line-height:1.2;color:#fff}
+.nav ul{list-style:none;margin:10px 0;padding:0 10px;display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:12px;color:#cfe0e8;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:14px;white-space:nowrap;position:relative}
+.nav a svg{flex:none;width:20px;height:20px}
+.nav a:hover{background:#ffffff14;color:#fff}
+.nav a[aria-current=page]{background:#ffffff1f;color:#fff}
+.nav a[aria-current=page]::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 3px 3px 0;background:var(--y)}
+.navfoot{margin-top:auto;padding:12px 10px;border-top:1px solid #ffffff1a;display:flex;gap:6px;flex-wrap:wrap}
+.nb{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:#ffffff12;border:1px solid #ffffff22;color:#fff;border-radius:8px;min-height:38px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.nb:hover{background:#ffffff22}.nb svg{width:16px;height:16px;flex:none}
+.nb[aria-pressed=true]{background:var(--y);color:var(--navy);border-color:var(--y)}
+body.col .nav{width:68px}
+body.col .nav .lbl,body.col .brand b,body.col .nb .lbl{display:none}
+body.col .navfoot{flex-direction:column}
+body.auto .nav{transform:translateX(-100%);box-shadow:0 0 30px rgba(0,0,0,.3)}
+body.auto.peek .nav{transform:none}
+.hot{position:fixed;left:0;top:0;bottom:0;width:12px;z-index:39;display:none}
+body.auto .hot{display:block}
+.main{margin-left:236px;transition:margin .18s;min-height:100vh}
+body.col .main{margin-left:68px}
+body.auto .main{margin-left:0}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(2vw,16px);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.ham{display:none;background:none;border:1px solid var(--line);border-radius:8px;width:40px;height:40px;cursor:pointer;place-items:center}
+body.auto .ham{display:grid}
+.top h1{font-size:20px;margin:0;margin-right:auto;letter-spacing:-.01em}
+.sync{font-size:13px;font-weight:600;border-radius:14px;padding:4px 10px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.sync.ok{color:var(--cs)}.sync.warn{color:var(--pf)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.who img{width:30px;height:30px;border-radius:50%}
+@media(max-width:800px){.nav{transform:translateX(-100%);width:236px!important}body.peek .nav{transform:none}.main{margin-left:0!important}.ham{display:grid!important}.navfoot .pinctl{display:none}body.col .nav .lbl,body.col .brand b{display:inline}.who span{display:none}}
+</style>
+<nav class="nav" id="nav" aria-label="Modules">
+  <div class="brand"><span class="logo">IMS</span><b class="lbl">IMS Screening Scheduler</b></div>
+  <ul id="navList"></ul>
+  <div class="navfoot">
+    <button class="nb pinctl" id="colBtn" type="button" title="Collapse or expand the menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path id="colIco" d="M10 3 5 8l5 5"/></svg><span class="lbl" id="colLbl">Collapse</span></button>
+    <button class="nb pinctl" id="pinBtn" type="button" aria-pressed="true" title="Pinned keeps the menu open; auto-hide slides it away until you point at the left edge"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6z M8 8.5V14"/></svg><span class="lbl" id="pinLbl">Pinned</span></button>
+  </div>
+</nav>
+<div class="hot" id="hot"></div>
+
+<div class="main">
+<header class="top">
+  <button class="ham" id="ham" type="button" aria-label="Show menu"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+  <h1 id="pageTitle">Overview</h1>
+  <span class="sync" id="sync">Connecting…</span>
+  <span class="who" id="who"></span>
+</header>
+
+<style>
+.wrap{padding:16px max(2vw,16px) 48px;max-width:1500px}
+.fbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.fbar label{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bottom:3px}
+@media(max-width:900px){.fbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.fbar{grid-template-columns:1fr 1fr}}
+.banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:light-dark(#fff8d6,#2d2808);border:1px solid light-dark(#f0dc85,#5a4e10);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.banner b{margin-right:auto}
+h2{font-size:17px;margin:0 0 2px}
+.sub{font-size:13px;color:var(--mut);margin:0 0 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.ph{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ph>div:first-child{margin-right:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--soft)}
+.n{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--c,var(--oh));background:color-mix(in srgb,var(--c,var(--oh)) 14%,transparent)}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--c,var(--mark));border-radius:4px}
+.empty{padding:24px;text-align:center;color:var(--mut);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+</style>
+<div class="wrap">
+  <div class="banner" id="banner" hidden></div>
+  <div class="fbar" id="fbar">
+    <div id="perBox"><label for="fPer">Period</label><select id="fPer"></select></div>
+    <div><label for="fMgr">IMS Manager</label><select id="fMgr"></select></div>
+    <div><label for="fLead">IMS Leader</label><select id="fLead"></select></div>
+    <div><label for="fPod">POD (account manager)</label><select id="fPod"></select></div>
+    <div><label for="fRec">Recruiter</label><select id="fRec"></select></div>
+  </div>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative;display:flex;flex-direction:column}
+.sz-S{grid-column:span 3}.sz-M{grid-column:span 6}.sz-L{grid-column:span 12}
+@media(max-width:1100px){.sz-S{grid-column:span 4}}
+@media(max-width:760px){.sz-S{grid-column:span 6}.sz-M,.sz-L{grid-column:span 12}}
+.ch{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-height:24px}
+.ch .t{font-size:13px;font-weight:700;color:var(--mut);margin-right:auto}
+.ctl{display:none;gap:4px}
+.editing .ctl{display:flex}
+.editing .card{cursor:grab;outline:2px dashed color-mix(in srgb,var(--mark) 35%,transparent);outline-offset:-2px}
+.card.drag{opacity:.4}.card.over{box-shadow:inset 4px 0 0 var(--y)}
+.ctl button{border:1px solid var(--line);background:var(--soft);border-radius:6px;font-size:12px;font-weight:700;min-width:28px;min-height:28px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.big{font-size:clamp(28px,3vw,36px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.delta{font-size:13px;color:var(--mut)}.up{color:var(--cs)}.dn{color:var(--rj)}
+.spark{width:100%;height:46px;margin-top:8px;display:block}
+.ins{border-top:4px solid var(--tone,var(--mark))}
+.ins p{margin:4px 0;font-size:14px}
+.ins ul{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.ins li{padding:4px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.ins li span:last-child{color:var(--mut);white-space:nowrap}
+.act{margin-top:auto!important;padding-top:8px;font-size:13px!important;font-weight:600;color:var(--mark)}
+.hiddenCards{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 10px;align-items:center;margin-bottom:9px;font-size:14px}
+.st .bar{grid-column:1/-1}.st em{font-style:normal;color:var(--mut);font-size:13px;min-width:42px;text-align:right}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:12px;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<section class="view" id="v-overview">
+  <div class="ph"><div><h2 id="ovTitle">Team at a glance</h2><p class="sub" id="ovSub"></p></div>
+    <button class="btn sec" id="custBtn" type="button">Customize cards</button><button class="btn sec" id="resetCards" type="button" hidden>Reset layout</button></div>
+  <div class="hiddenCards" id="hiddenCards" hidden></div>
+  <div class="cards" id="cards"></div>
+
+<style>
+.pv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px}
+@media(max-width:800px){.pv{grid-template-columns:1fr}}
+.pvf{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:520px;overflow:auto}
+.pvf h3,.zone h3{font-size:12px;margin:0 0 6px;color:var(--mut);font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:13px;font-weight:600;cursor:grab;margin:0 4px 5px 0;user-select:none;min-height:32px}
+.chip.num::before{content:"#";color:var(--mut);font-weight:800}
+.chip button{border:0;background:none;cursor:pointer;color:var(--mut);font-size:15px;line-height:1;padding:0 2px}
+.chip select{min-height:28px;padding:2px 6px;font-size:13px;width:auto;max-width:150px}
+.zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(max-width:1000px){.zones{grid-template-columns:1fr 1fr}}
+.zone{border:1.5px dashed var(--line);border-radius:10px;padding:8px;min-height:74px;background:var(--panel)}
+.zone.over{border-color:var(--y);background:color-mix(in srgb,var(--y) 10%,var(--panel))}
+.zone .hint{font-size:12px;color:var(--mut)}
+.pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.pvbar select{width:auto}
+.pvbar label{font-size:13px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pvbar input[type=checkbox]{width:18px;min-height:18px}
+.pvt{font-size:13px;border-collapse:collapse;width:100%}
+.pvt th,.pvt td{border:1px solid var(--line);padding:6px 9px;white-space:nowrap}
+.pvt th{background:var(--soft);text-align:left;font-weight:600}
+.pvt td{text-align:right;font-variant-numeric:tabular-nums}
+.pvt tr.tot td,.pvt td.tot{font-weight:800;background:var(--soft)}
+.pvout{max-height:520px;overflow:auto;border-radius:8px}
+.menu{position:fixed;z-index:80;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;display:grid;gap:2px;min-width:150px}
+.menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px}
+.menu button:hover{background:var(--soft)}
+.saved{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px}
+</style>
+  <div class="panel" id="pivot">
+    <div class="ph"><div><h2>Custom reports</h2><p class="sub">Drag fields into Rows, Columns, Values and Filters, like a pivot table. Tap a field to place it without dragging.</p></div></div>
+    <div class="pvbar">
+      <label for="pvSrc">Data</label><select id="pvSrc"><option value="subs">Submissions</option><option value="ints">Interviews</option><option value="jobs">Jobs</option><option value="plc">Placements</option><option value="act">Daily activity (CPF)</option></select>
+      <label for="pvAgg">Show</label><select id="pvAgg"><option value="count">Count</option><option value="sum">Sum</option><option value="avg">Average</option><option value="distinct">Count distinct</option><option value="min">Min</option><option value="max">Max</option></select>
+      <label><input type="checkbox" id="pvTop"> Use top filters</label>
+      <label><input type="checkbox" id="pvHeat"> Heatmap</label>
+      <label><input type="checkbox" id="pvSort"> Sort by total</label>
+      <button class="btn sec sm" id="pvCsv" type="button">Copy CSV</button>
+      <button class="btn sec sm" id="pvSave" type="button">Save report</button>
+      <button class="btn sec sm" id="pvClear" type="button">Clear</button>
+    </div>
+    <div class="pv">
+      <div class="pvf"><h3>Fields</h3><div id="pvFields"></div></div>
+      <div>
+        <div class="zones">
+          <div class="zone" data-z="filters"><h3>Filters</h3><div class="zc"></div></div>
+          <div class="zone" data-z="cols"><h3>Columns</h3><div class="zc"></div></div>
+          <div class="zone" data-z="rows"><h3>Rows</h3><div class="zc"></div></div>
+          <div class="zone" data-z="val"><h3>Values</h3><div class="zc"></div></div>
+        </div>
+        <div class="pvout" id="pvOut"></div>
+      </div>
+    </div>
+    <div class="saved" id="pvSaved"></div>
+  </div>
+</section>
+
+<style>
+.etabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.etabs button{border:0;background:none;padding:10px 14px;font-weight:600;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;color:var(--mut)}
+.etabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--y)}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fgrid label{font-size:13px;font-weight:600;display:block;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.req{color:var(--rj)}
+.bad{border-color:var(--rj)!important;background:color-mix(in srgb,var(--rj) 6%,var(--panel))!important}
+@media(max-width:1000px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.fgrid{grid-template-columns:1fr}}
+.fa{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.msg{font-size:13px;min-height:18px;margin-top:6px}.msg.err{color:var(--rj)}.msg.ok{color:var(--cs)}
+.etool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.etool input{flex:1;min-width:200px}
+.etbl{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.etbl .tbl th{position:sticky;top:0;z-index:1}
+.etbl td small{display:block;color:var(--mut);font-size:12px}
+.rowact{display:flex;gap:4px}
+.agrid input{min-height:34px;padding:4px 8px;width:80px;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-entry" hidden>
+  <div class="etabs" role="tablist" id="etabs"></div>
+  <div id="entryBody"></div>
+</section>
+
+<style>
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.calbar h2{margin-right:auto;font-size:20px}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;background:var(--panel);min-height:34px}
+.tg i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.tg[aria-pressed=false]{opacity:.45}
+.tgrid{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.tgh,.tad{display:grid;border-bottom:1px solid var(--line)}
+.tgh div{padding:8px 6px;font-size:13px;font-weight:700;text-align:center;border-left:1px solid var(--line)}
+.tgh div.today{color:var(--ink);background:color-mix(in srgb,var(--y) 22%,transparent)}
+.tad>div{border-left:1px solid var(--line);padding:4px;min-height:30px;display:flex;flex-direction:column;gap:2px}
+.tad>div:first-child,.tgh div:first-child{border-left:0;font-size:11px;color:var(--mut);font-weight:600}
+.tbody{max-height:68vh;overflow:auto}
+.tcols{display:grid;position:relative}
+.hrs div{height:var(--hh);font-size:11px;color:var(--mut);text-align:right;padding-right:6px;transform:translateY(-7px)}
+.dcol{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--hh) - 1px),var(--line) calc(var(--hh) - 1px) var(--hh))}
+.dcol.we{background-color:var(--soft)}
+.ev{position:absolute;border-radius:6px;padding:2px 5px;font-size:12px;line-height:1.25;overflow:hidden;cursor:pointer;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--panel));color:var(--ink)}
+.ev b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev span{color:var(--mut);white-space:nowrap}
+.ad{border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));border-radius:4px;padding:1px 5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--rj);z-index:2}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mgrid .h{font-size:13px;font-weight:700;color:var(--mut);padding:0 4px}
+.mc{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:110px;padding:5px 6px;display:flex;flex-direction:column;gap:2px;font-size:12px}
+.mc.out{opacity:.45}.mc.today{border:2px solid var(--y)}.mc.we{background:var(--soft)}
+.mc .dn{display:flex;justify-content:space-between;font-weight:700;font-size:13px}
+.mc .dn b{background:var(--navy);color:#fff;border-radius:9px;padding:0 7px;font-size:12px}
+@media(max-width:700px){.mc{min-height:62px}.mc .ad{display:none}}
+.agenda h3{font-size:14px;margin:14px 0 6px}
+.agenda .ai{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;margin-bottom:6px;cursor:pointer;font-size:14px}
+.agenda .ai span{color:var(--mut);font-size:13px}
+</style>
+<section class="view" id="v-calendar" hidden>
+  <div class="calbar">
+    <h2 id="calTitle"></h2>
+    <button class="btn sec" id="calPrev" type="button" aria-label="Previous">‹</button>
+    <button class="btn sec" id="calToday" type="button">Today</button>
+    <button class="btn sec" id="calNext" type="button" aria-label="Next">›</button>
+    <div class="seg" id="calViews"></div>
+  </div>
+  <div class="types" id="calTypes"></div>
+  <div id="calBody"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.kp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:3px solid var(--c,var(--mark))}
+.kp span{font-size:13px;color:var(--mut);font-weight:600}
+.kp b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.kp small{font-size:12px;color:var(--mut)}
+.sheet{font-size:12px;border-collapse:collapse;width:100%}
+.sheet th,.sheet td{border:1px solid var(--line);padding:5px 6px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet th{background:var(--soft);font-weight:700}
+.sheet thead tr:first-child th{background:var(--navy);color:#fff}
+.sheet td:first-child,.sheet th:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+.sheet thead th:first-child{background:var(--navy)}
+.sheet .z{color:var(--mut)}
+.sheet .hi{background:color-mix(in srgb,var(--y) 45%,transparent);font-weight:800}
+.sheet tr.grp td{background:var(--soft);font-weight:800;text-align:left}
+.sheet tr.tot td{font-weight:800;background:var(--soft)}
+.weeknav{display:flex;gap:6px;align-items:center}
+.lst{list-style:none;margin:0;padding:0;font-size:14px}
+.lst li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.lst li:last-child{border:0}.lst li span:last-child{color:var(--mut);white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.three{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-leaders" hidden></section>
+<section class="view" id="v-managers" hidden></section>
+<section class="view" id="v-progress" hidden></section>
+</div>
+</div>
+
+<style>
+.mod{position:fixed;inset:0;background:rgba(8,28,38,.55);z-index:70;display:grid;place-items:center;padding:16px}
+.mbox{background:var(--panel);border-radius:12px;padding:20px;max-width:520px;width:100%;border-top:4px solid var(--y);max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 10px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:0 0 14px}
+.dl dt{color:var(--mut)}.dl dd{margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw}
+</style>
+<div class="mod" id="mod" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="modT"><h3 id="modT"></h3><div id="modB"></div><div class="fa" id="modA"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+/* ---------- utilities ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s))return null;const[a,b,c]=s.slice(0,10).split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const fmtD=s=>{const d=typeof s==='string'?pd(s):s;return d?d.toLocaleDateString('en-US',{month:'short',day:'numeric'}):''};
+const today=()=>iso(new Date());
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const num=v=>{const n=parseFloat(String(v??'').replace(/[$,]/g,''));return isFinite(n)?n:0};
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+let toastT;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,3000)};
+
+/* ---------- options & schemas ---------- */
+const O={tz:['ET - Eastern','CT - Central','MT - Mountain','PT - Pacific','IST - India'],yn:['YES','NO','Pending'],
+cand:['Screening Scheduled','Screened','Pending Feedback - AM','Submitted to Client','Rejected - Pre Screening','Rejected - Post Screening','Rejected - Job Closed','On Hold - AM'],
+final:['Client Submittal','Screening Scheduled','Pending Feedback - AM','Rejected'],itype:['Contract','FTE','C2H'],
+istat:['Scheduled','Completed - Feedback Pending','Next Round','Offered','Rejected','Backout','On Hold'],jstat:['Open','On Hold','Closed','Filled'],
+country:['USA','Canada','India'],pstat:['Offer Accepted','Started','Active','Ended','Backout'],bill:['Not Started','Billing','Invoiced','On Hold','Stopped'],pcand:['Not Started','Active','Ended','Backout']};
+const SCH={
+subs:{name:'Submissions',one:'submission',date:'date',f:[['imsManager','Manager','sel',1,'mgr'],['date','Date','date',1],['endClient','End client name','text',1],['jobTitle','Job title','text',1],['candidate','Candidate name','text',1],['recruiter','Recruiter name','sel',1,'rec'],['leader','IMS Lead','sel',1,'lead'],['accountManager','Account manager','sel',1,'pod'],['screeningDate','Screening date','date'],['screeningTime','Screening time','time'],['timeZone','Time zone','sel',0,'tz'],['clientSubDate','Client submission date','date'],['clientSub','Client submission (YES/NO)','sel',0,'yn'],['candStatus','Candidate status','sel',0,'cand'],['finalStatus','Candidate final status','sel',1,'final']],cols:['date','candidate','endClient','recruiter','leader','accountManager','screeningDate','clientSub','finalStatus']},
+ints:{name:'Interviews',one:'interview',date:'intReceived',f:[['intReceived','INT received','date',1],['recruiter','Recruiter name','sel',1,'rec'],['leader','IMS Leader','sel',1,'lead'],['client','Client name','text',1],['jobTitle','Job title','text',1],['candidate','Candidate name','text',1],['type','Contract/FTE','sel',0,'itype'],['accountManager','Account manager','sel',1,'pod'],['interviewDate','Interview date','date'],['interviewTime','Interview time','time'],['timeZone','Time zone','sel',0,'tz'],['status','Status','sel',1,'istat'],['offerDate','Offer date','date'],['startDate','Start date','date'],['payRate','Pay rate','num'],['billRate','Bill rate','num'],['gm','GM/Fee','num'],['duration','Duration','text'],['remarks','Remarks','text']],cols:['intReceived','candidate','client','recruiter','leader','interviewDate','status','offerDate','startDate','gm']},
+jobs:{name:'Jobs',one:'job',date:'date',f:[['date','Date','date',1],['client','Client name','text',1],['jobTitle','Job title','text',1],['type','Contract/FTE','sel',0,'itype'],['openings','Openings','num',1],['leader','IMS Leader','sel',1,'lead'],['pod','POD name','sel',1,'pod'],['amSub','AM Sub','num'],['ecSubs','EC Subs','num'],['pay','Pay','text'],['city','City','text'],['state','State','text'],['status','Status','sel',1,'jstat'],['aeUpdate','AE update','text'],['recruiter','Assigned recruiter','sel',0,'rec'],['reqId','Req ID','text'],['remarks','Remarks','text'],['notes','Notes','text']],cols:['date','client','jobTitle','type','openings','leader','pod','amSub','ecSubs','status','recruiter']},
+plc:{name:'Placements',one:'placement',date:'startDate',f:[['country','Country','sel',0,'country'],['candidate','Candidate name','text',1],['role','Role','text',1],['client','Client','text',1],['recruiter','Recruiter name','sel',1,'rec'],['imsManager','IMS Manager','sel',1,'mgr'],['accountManager','Account manager','sel',1,'pod'],['status','Status','sel',1,'pstat'],['type','Type','sel',0,'itype'],['spread','Spread ($/hr)','num'],['fteAmount','FTE amount','num'],['pr','PR (pay rate)','num'],['offerDate','Offer date','date'],['startDate','Start date','date'],['billingStatus','Billing status','sel',0,'bill'],['candStatus','Candidate status','sel',0,'pcand']],cols:['candidate','role','client','recruiter','imsManager','status','type','spread','fteAmount','startDate','billingStatus']}};
+const LBL={};Object.values(SCH).forEach(s=>s.f.forEach(f=>LBL[f[0]]=LBL[f[0]]||f[1]));
+const SC={'Client Submittal':'var(--cs)','Screening Scheduled':'var(--ss)','Pending Feedback - AM':'var(--pf)','Rejected':'var(--rj)','Scheduled':'var(--ss)','Completed - Feedback Pending':'var(--pf)','Next Round':'var(--iv)','Offered':'var(--cs)','Backout':'var(--rj)','On Hold':'var(--oh)','Open':'var(--cs)','Closed':'var(--oh)','Filled':'var(--ss)','Offer Accepted':'var(--pf)','Started':'var(--cs)','Active':'var(--cs)','Ended':'var(--oh)','YES':'var(--cs)','NO':'var(--rj)','Pending':'var(--pf)'};
+
+/* ---------- roster (example team, editable in Data entry > Team setup) ---------- */
+const DEF_ROSTER=(()=>{const L={'Rutvik Pandit':'Matt Anderson','Yash Dahiya':'Matt Anderson','Khalid Rangrej':'Matt Anderson','Rajat Thakur':'Matt Anderson','Nikhil Gupta':'Vishal Reddy','Abhilas Das':'Vishal Reddy','Karan Somani':'Vishal Reddy'};
+const T=[['Rutvik Pandit','Jeremy McLone',['Rutvik Pandit','Anjali Pandey','Ishneet Kaur','Himani Chauhan']],['Yash Dahiya','Izzy Angelicchio',['Yash Dahiya','Drishti Dubey','Anushka Ambalkar','Smruti Nayak']],['Nikhil Gupta','Erin Krebs',['Nikhil Gupta','Ananya Singh','Anshika Tomar','Sachin Kumar','Naman Pandey']],['Abhilas Das','Rebecca Farno',['Abhilas Das','Tirth Shah','Balashisha Kharpran','Suhani Negi','Veena Verma']],['Khalid Rangrej','Nico Aimonetti',['Khalid Rangrej','Jitesh Yadav','Kartikeya Rautela','Himanshu Pal','Riya Dhek','Holisha Pradhan','Richa Rani']],['Karan Somani','Ricardo Gallardo',['Karan Somani','Mayank Manwal','Hardik Makwana','Shivam Keshav','Tanisha Shah','Ishita Gupta','Anurag Dwivedy','Ishna Rawat']],['Rajat Thakur','Allison McGauran',['Rajat Thakur','Dikshika Dwivedi','Rohan Choudhary','Pratik Suthar','Umang Purohit','Avni Gupta','Mayank Rana']]];
+const recs={};T.forEach(([l,p,rs])=>rs.forEach(r=>recs[r]={lead:l,pod:p}));
+return{leaders:L,recs,pods:['Jeremy McLone','Izzy Angelicchio','Erin Krebs','Rebecca Farno','Nico Aimonetti','Ricardo Gallardo','Allison McGauran']}})();
+const DEF_TGT={cpf:40,am:8,ec:3,int:1,starts:6};
+const roster=()=>S.cfg.roster&&S.cfg.roster.recs?S.cfg.roster:DEF_ROSTER;
+const tgt=()=>Object.assign({},DEF_TGT,S.cfg.targets||{});
+const leadOf=r=>(roster().recs[r]||{}).lead||'';
+const podOf=r=>(roster().recs[r]||{}).pod||'';
+const mgrOf=l=>roster().leaders[l]||'';
+const MGRS=()=>[...new Set(Object.values(roster().leaders))].sort();
+const LEADS=()=>Object.keys(roster().leaders);
+const RECS=()=>Object.keys(roster().recs).sort();
+const PODS=()=>roster().pods||[];
+const optList=k=>k==='mgr'?MGRS():k==='lead'?LEADS():k==='rec'?RECS():k==='pod'?PODS():O[k]||[];
+
+/* ---------- sample data (shown only while nothing has been saved) ---------- */
+function makeSample(){
+  let s=20261209;const rnd=()=>(s=s*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];const R=DEF_ROSTER,recs=Object.keys(R.recs),T=today();
+  const clients=['Bank of America','Wells Fargo','Cardinal Health','Humana','Verizon',"Lowe's",'UnitedHealth Group','Deloitte','Kaiser Permanente','AT&T','Capital One','Cigna'];
+  const titles=['Java Developer','Data Analyst','Project Manager','Business Analyst','DevOps Engineer','QA Automation Engineer','SAP FICO Consultant','Network Engineer','Help Desk Technician','Salesforce Developer','Scrum Master','Cloud Architect'];
+  const cities=[['Charlotte','NC'],['Dallas','TX'],['Columbus','OH'],['Louisville','KY'],['Atlanta','GA'],['Chicago','IL'],['Remote','US']];
+  const fn=['Aarav','Emily','Michael','Sarah','David','Jessica','Daniel','Ashley','James','Olivia','Robert','Sophia','William','Emma','Joseph','Ava','Thomas','Mia','Priya','Grace','Kevin','Neha','Brian','Laura'];
+  const ln=['Smith','Johnson','Brown','Garcia','Miller','Davis','Wilson','Moore','Taylor','Clark','Patel','Lee','Nguyen','Hall'];
+  const now=new Date(),wd=[];for(let i=84;i>=0;i--){const d=addD(now,-i);if(d.getDay()%6)wd.push(d)}
+  const tm=()=>pad(pick([9,10,11,12,13,14,15,16]))+':'+pick(['00','30']);const cap=d=>iso(d)>T?T:iso(d);
+  const J={},Sb={},I={},P={},A={};
+  for(let i=0;i<30;i++){const rc=pick(recs),c=pick(cities);J['sj'+i]={sample:true,date:iso(addD(now,-Math.floor(rnd()*80))),client:pick(clients),jobTitle:pick(titles),type:pick(['Contract','Contract','FTE','C2H']),openings:1+Math.floor(rnd()*3),leader:R.recs[rc].lead,pod:R.recs[rc].pod,amSub:'',ecSubs:'',pay:'$'+(45+Math.floor(rnd()*50))+'/hr',city:c[0],state:c[1],status:rnd()<.7?'Open':pick(['On Hold','Closed','Filled']),aeUpdate:'',recruiter:rc,reqId:'REQ-'+(4100+i),remarks:'',notes:''}}
+  const jk=Object.keys(J);
+  for(let i=0;i<360;i++){const d=pick(wd),job=J[pick(jk)],rc=rnd()<.6?job.recruiter:pick(recs),ld=R.recs[rc].lead,sd=addD(d,1+Math.floor(rnd()*3)),r=rnd();
+    let fs=iso(sd)>T?'Screening Scheduled':r<.4?'Client Submittal':r<.56?'Pending Feedback - AM':r<.62?'Screening Scheduled':'Rejected';
+    const o={sample:true,imsManager:R.leaders[ld],date:iso(d),endClient:job.client,jobTitle:job.jobTitle,candidate:pick(fn)+' '+pick(ln),recruiter:rc,leader:ld,accountManager:R.recs[rc].pod,screeningDate:iso(sd),screeningTime:tm(),timeZone:pick(O.tz.slice(0,4)),clientSubDate:'',clientSub:'Pending',candStatus:'Screening Scheduled',finalStatus:fs};
+    if(fs==='Client Submittal'){o.clientSub='YES';o.clientSubDate=cap(addD(sd,1));o.candStatus='Submitted to Client'}
+    if(fs==='Rejected'){o.clientSub='NO';o.candStatus=pick(O.cand.slice(4,7))}
+    if(fs==='Pending Feedback - AM')o.candStatus=rnd()<.6?'Pending Feedback - AM':'On Hold - AM';
+    Sb['ss'+i]=o}
+  let k=0;Object.values(Sb).filter(x=>x.clientSub==='YES').forEach(x=>{if(rnd()>.45)return;const ir=pd(x.clientSubDate),ird=cap(addD(ir,1+Math.floor(rnd()*3))),idt=addD(pd(ird),1+Math.floor(rnd()*6));
+    const pay=40+Math.floor(rnd()*40),bill=Math.round(pay*(1.3+rnd()*.2));let st=iso(idt)>T?'Scheduled':pick(['Completed - Feedback Pending','Next Round','Offered','Offered','Rejected','Scheduled']);
+    const o={sample:true,intReceived:ird,recruiter:x.recruiter,leader:x.leader,client:x.endClient,jobTitle:x.jobTitle,candidate:x.candidate,type:pick(['Contract','Contract','FTE']),accountManager:x.accountManager,interviewDate:iso(idt),interviewTime:tm(),timeZone:x.timeZone,status:st,offerDate:'',startDate:'',payRate:pay,billRate:bill,gm:bill-pay,duration:pick(['6 months','12 months','12+ months']),remarks:''};
+    if(st==='Offered'){o.offerDate=cap(addD(idt,2));o.startDate=iso(addD(pd(o.offerDate),7+Math.floor(rnd()*14)))}
+    I['si'+(k++)]=o});
+  let p=0;const mk=(x,off,start)=>{const st=start<=T?pick(['Started','Active','Active']):'Offer Accepted';const bo=rnd()<.1;const fte=x.type==='FTE';
+    P['sp'+(p++)]={sample:true,country:pick(['USA','USA','USA','Canada']),candidate:x.candidate,role:x.jobTitle,client:x.client,recruiter:x.recruiter,imsManager:R.leaders[x.leader],accountManager:x.accountManager,status:bo?'Backout':st,type:x.type,spread:fte?'':x.gm,fteAmount:fte?15000+Math.floor(rnd()*10)*1000:'',pr:fte?'':x.payRate,offerDate:off,startDate:start,billingStatus:bo?'Stopped':st==='Offer Accepted'?'Not Started':pick(['Billing','Invoiced']),candStatus:bo?'Backout':st==='Offer Accepted'?'Not Started':'Active'}};
+  Object.values(I).filter(x=>x.status==='Offered').forEach(x=>mk(x,x.offerDate,x.startDate));
+  for(let i=0;i<8;i++){const rc=pick(recs),ld=R.recs[rc].lead,off=addD(now,-20-Math.floor(rnd()*30)),pay=45+Math.floor(rnd()*35);mk({candidate:pick(fn)+' '+pick(ln),jobTitle:pick(titles),client:pick(clients),recruiter:rc,leader:ld,accountManager:R.recs[rc].pod,type:rnd()<.25?'FTE':'Contract',gm:Math.round(pay*.35),payRate:pay},iso(off),iso(addD(off,10+Math.floor(rnd()*10))))}
+  wd.slice(-60).forEach(d=>{const rows={};recs.forEach(r=>{if(rnd()<.08)return;rows[r]={jobs:2+Math.floor(rnd()*6),cpf:Math.floor(rnd()*7)}});A[iso(d)]={sample:true,date:iso(d),rows}});
+  return{subs:Sb,ints:I,jobs:J,plc:P,act:A};
+}
+
+/* ---------- storage: shared database when available, this browser otherwise ---------- */
+const KINDS=['subs','ints','jobs','plc','act'];
+const S={mode:'boot',db:null,user:null,uid:null,D:{subs:{},ints:{},jobs:{},plc:{},act:{}},cfg:{},ver:0,writable:true,ready:false};
+let SAMPLE=null;
+const hasData=()=>KINDS.some(k=>Object.keys(S.D[k]).length);
+let VC=null,VCv=-1;
+function view(){
+  if(VC&&VCv===S.ver)return VC;
+  const sample=!hasData()&&!lsGet('ims-start-empty');
+  const src=sample?(SAMPLE=SAMPLE||makeSample()):S.D;
+  const arr=k=>Object.entries(src[k]).map(([id,r])=>Object.assign({},r,{id}));
+  const V={sample,subs:arr('subs'),ints:arr('ints'),jobs:arr('jobs'),plc:arr('plc'),act:arr('act')};
+  V.actRows=V.act.flatMap(a=>Object.entries(a.rows||{}).map(([n,v])=>({date:a.date||a.id,recruiter:n,jobs:v.jobs,cpf:v.cpf})));
+  V.I=buildIdx(V);VC=V;VCv=S.ver;return V;
+}
+function buildIdx(V){
+  const I={cpf:{},jobs:{},am:{},ec:{},int:{},off:{},st:{},job:{}};const add=(o,k,n=1)=>o[k]=(o[k]||0)+n;
+  V.actRows.forEach(r=>{add(I.cpf,r.recruiter+'|'+r.date,num(r.cpf));add(I.jobs,r.recruiter+'|'+r.date,num(r.jobs))});
+  V.subs.forEach(r=>{add(I.am,r.recruiter+'|'+r.date);const jk=(r.endClient+'|'+r.jobTitle).toLowerCase().trim();I.job[jk]=I.job[jk]||{am:0,ec:0};I.job[jk].am++;if(r.clientSub==='YES'){add(I.ec,r.recruiter+'|'+(r.clientSubDate||r.date));I.job[jk].ec++}});
+  V.ints.forEach(r=>add(I.int,r.recruiter+'|'+r.intReceived));
+  V.plc.forEach(r=>{if(r.offerDate)add(I.off,r.recruiter+'|'+r.offerDate);if(r.startDate&&r.status!=='Backout')add(I.st,r.recruiter+'|'+r.startDate)});
+  return I;
+}
+const jobCounts=(V,j)=>V.I.job[(j.client+'|'+j.jobTitle).toLowerCase().trim()]||{am:0,ec:0};
+let rT=0;const bump=()=>{S.ver++;if(!rT)rT=requestAnimationFrame(()=>{rT=0;render(false)})};
+const saveLocal=()=>{if(S.mode!=='shared')lsSet('ims-suite-v2',{D:S.D,cfg:S.cfg})};
+const errMsg=e=>e&&e.code==='quota_exceeded'?'Storage is full. Delete old records or sample data, then try again.':e&&e.code==='invalid_argument'?'You have view-only access to the shared data.':'Could not save: '+((e&&(e.message||e.code))||'unknown error');
+async function put(kind,id,obj){
+  if(!S.writable){toast('You have view-only access.');throw new Error('ro')}
+  const o=JSON.parse(JSON.stringify(Object.assign({},obj,{updatedAt:Date.now(),by:S.uid||''})));delete o.id;
+  S.D[kind][id]=o;bump();
+  if(S.mode==='shared'){try{await S.db.collection(kind).doc(id).set(o)}catch(e){toast(errMsg(e));if(e&&e.code==='invalid_argument')S.writable=false;throw e}}else saveLocal();
+}
+async function delDoc(kind,id){delete S.D[kind][id];bump();if(S.mode==='shared'){try{await S.db.collection(kind).doc(id).delete()}catch(e){toast(errMsg(e))}}else saveLocal()}
+async function putCfg(id,obj){S.cfg[id]=obj;bump();if(S.mode==='shared'){try{await S.db.collection('config').doc(id).set(obj)}catch(e){toast(errMsg(e))}}else saveLocal()}
+function setSync(c,t){$('sync').className='sync '+c;$('sync').textContent=t}
+
+/* ---------- per-person preferences ---------- */
+const PDEF={nav:{pinned:true,col:false},cards:{order:[],size:{},hidden:[]},reports:[],cal:{view:'week',types:{scr:1,int:1,start:1,offer:1}},entry:'subs',pv:{src:'subs',rows:['_lead'],cols:['finalStatus'],val:null,agg:'count',filters:{},top:true,heat:true,sort:false}};
+let P=Object.assign(JSON.parse(JSON.stringify(PDEF)),lsGet('ims-prefs')||{});
+let pT;function saveP(){lsSet('ims-prefs',P);clearTimeout(pT);pT=setTimeout(()=>{if(S.db&&S.uid)S.db.collection('data/users/'+S.uid).doc('prefs').set(JSON.parse(JSON.stringify(P))).catch(()=>{})},1500)}
+
+/* ---------- scope & metrics ---------- */
+function sc(kind,r){const rec=r.recruiter||'';let lead,mgr,pod;
+  if(kind==='subs'){lead=r.leader||leadOf(rec);mgr=r.imsManager||mgrOf(lead);pod=r.accountManager||''}
+  else if(kind==='ints'){lead=r.leader||leadOf(rec);mgr=mgrOf(lead);pod=r.accountManager||''}
+  else if(kind==='plc'){lead=leadOf(rec);mgr=r.imsManager||mgrOf(lead);pod=r.accountManager||''}
+  else if(kind==='jobs'){lead=r.leader||leadOf(rec);mgr=mgrOf(lead);pod=r.pod||''}
+  else{lead=leadOf(rec);mgr=mgrOf(lead);pod=podOf(rec)}
+  return{rec,lead,mgr,pod}}
+const okF=(s,F)=>(!F.mgr||s.mgr===F.mgr)&&(!F.lead||s.lead===F.lead)&&(!F.pod||s.pod===F.pod)&&(!F.rec||s.rec===F.rec);
+const inR=(d,rg)=>!!d&&(!rg||(d>=rg[0]&&d<=rg[1]));
+function M(F,rg){const V=view(),T=today(),m={cpf:0,jw:0,am:0,ec:0,int:0,off:0,st:0,bo:0,rej:0,fte:0};
+  for(const r of V.actRows)if(inR(r.date,rg)&&okF(sc('act',r),F)){m.cpf+=num(r.cpf);m.jw+=num(r.jobs)}
+  for(const r of V.subs)if(okF(sc('subs',r),F)){if(inR(r.date,rg)){m.am++;if(r.finalStatus==='Rejected')m.rej++}if(r.clientSub==='YES'&&inR(r.clientSubDate||r.date,rg))m.ec++}
+  for(const r of V.ints)if(inR(r.intReceived,rg)&&okF(sc('ints',r),F))m.int++;
+  for(const r of V.plc)if(okF(sc('plc',r),F)){if(inR(r.offerDate,rg))m.off++;if(r.status!=='Backout'&&inR(r.startDate,rg)&&r.startDate<=T){m.st++;if(r.type==='FTE')m.fte+=num(r.fteAmount)}if(r.status==='Backout'&&inR(r.offerDate||r.startDate,rg))m.bo++}
+  return m}
+const activeSpread=F=>view().plc.filter(r=>okF(sc('plc',r),F)&&(r.status==='Started'||r.status==='Active')&&r.type!=='FTE').reduce((a,r)=>a+num(r.spread),0);
+const PER=[['today','Today'],['week','This week'],['lweek','Last week'],['month','This month'],['lmonth','Last month'],['quarter','This quarter'],['ytd','Year to date'],['all','All time']];
+const PREV={today:'yesterday',week:'last week',lweek:'week before',month:'last month',lmonth:'month before',quarter:'last quarter',ytd:'same time last year'};
+function rangeOf(p,back=0){const t=new Date();let a,b;
+  switch(p){case'today':a=b=addD(t,-back);break;
+  case'week':case'lweek':{const s=(p==='lweek'?1:0)+back;a=addD(monday(t),-7*s);b=addD(a,6);break}
+  case'month':case'lmonth':{const s=(p==='lmonth'?1:0)+back;a=new Date(t.getFullYear(),t.getMonth()-s,1);b=new Date(t.getFullYear(),t.getMonth()-s+1,0);break}
+  case'quarter':{const q=Math.floor(t.getMonth()/3)*3-3*back;a=new Date(t.getFullYear(),q,1);b=new Date(t.getFullYear(),q+3,0);break}
+  case'ytd':a=new Date(t.getFullYear()-back,0,1);b=new Date(t.getFullYear()-back,t.getMonth(),t.getDate());break;
+  default:return null}
+  return[iso(a),iso(b)]}
+const weekRg=(w)=>{const a=addD(monday(new Date()),-7*w);return[iso(a),iso(addD(a,6))]};
+const getF=()=>({mgr:$('fMgr').value,lead:$('fLead').value,pod:$('fPod').value,rec:$('fRec').value});
+const recsIn=F=>RECS().filter(r=>{const l=leadOf(r);return(!F.lead||l===F.lead)&&(!F.mgr||mgrOf(l)===F.mgr)&&(!F.pod||podOf(r)===F.pod)&&(!F.rec||r===F.rec)});
+const rgDays=rg=>rg?daysBetween(rg[0],rg[1])+1:0;
+const ratio=(a,b)=>b?a/b:0;
+const STAGES=[['CPF → AM screen','cpf','am',.2],['AM screen → EC sub','am','ec',.4],['EC sub → Interview','ec','int',.3],['Interview → Offer','int','off',.25],['Offer → Start','off','st',.8]];
+
+/* ---------- small chart helpers ---------- */
+function spark(vals){const mx=Math.max(1,...vals),n=vals.length;const pts=vals.map((v,i)=>`${(i/(n-1||1)*100).toFixed(1)},${(40-v/mx*36).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 100 42" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,42 ${pts} 100,42" fill="color-mix(in srgb,var(--mark) 12%,transparent)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--mark)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+const CH=new Map();
+function lineChart(el,labels,series){if(!el)return;CH.set(el,{labels,series});if(!el._ro){el._ro=new ResizeObserver(()=>drawLine(el));el._ro.observe(el)}drawLine(el)}
+function drawLine(el){const d=CH.get(el);if(!d)return;const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const l=34,r=56,t=14,b=26,iw=W-l-r,ih=H-t-b,n=d.labels.length;let mx=Math.max(1,...d.series.flatMap(s=>s.vals));const step=Math.pow(10,Math.floor(Math.log10(mx)));mx=Math.ceil(mx/step)*step;
+  const x=i=>l+(n<2?iw/2:i/(n-1)*iw),y=v=>t+ih-v/mx*ih;let h='';
+  for(let g=0;g<=4;g++){const v=mx*g/4,yy=y(v);h+=`<line x1="${l}" x2="${l+iw}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${l-6}" y="${yy+4}" text-anchor="end">${Math.round(v)}</text>`}
+  const ev=W<520?Math.ceil(n/4):Math.ceil(n/8);d.labels.forEach((lb,i)=>{if(i%ev===0||i===n-1)h+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(lb)}</text>`});
+  const ends=[];d.series.forEach(s=>{h+=`<polyline fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" stroke-linejoin="round" points="${s.vals.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;const lv=s.vals[n-1]||0;h+=`<circle cx="${x(n-1)}" cy="${y(lv)}" r="3.5" fill="${s.c}"/>`;ends.push({y:y(lv),v:lv,c:s.c})});
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
+  ends.forEach(e=>h+=`<text x="${l+iw+8}" y="${e.y+4}" style="fill:${e.c};font-weight:700">${e.v}</text>`);
+  el.innerHTML=h}
+const bars=(rows,max,c)=>rows.map(([lab,v,extra])=>`<div class="st"><span>${esc(lab)}</span><b>${v}</b><em>${extra??''}</em><div class="bar"><i style="width:${max?Math.min(100,v/max*100):0}%;${c?'--c:'+c:''}"></i></div></div>`).join('');
+
+/* ---------- modal ---------- */
+let modCb=null;
+function modal(title,body,actions){$('modT').textContent=title;$('modB').innerHTML=body;$('modA').innerHTML='';(actions||[['Close','sec',null]]).forEach(([t,cls,cb])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.type='button';b.textContent=t;b.onclick=()=>{$('mod').hidden=true;if(cb)cb()};$('modA').append(b)});$('mod').hidden=false;($('modB').querySelector('input')||$('modA').firstChild).focus()}
+const confirmBox=(msg,cb)=>modal('Please confirm',`<p>${esc(msg)}</p>`,[['Confirm','',cb],['Cancel','sec',null]]);
+$('mod').addEventListener('click',e=>{if(e.target===$('mod'))$('mod').hidden=true});
+
+/* ---------- navigation & sidebar ---------- */
+const IC={overview:'M3 3h6v6H3zM11 3h6v4h-6zM11 9h6v8h-6zM3 11h6v6H3z',entry:'M4 3h9l3 3v11H4zM7 8h6M7 11h6M7 14h4',calendar:'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4',leaders:'M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 17c0-3 2.5-5 5-5s5 2 5 5M14 9l2 2 3-4',managers:'M10 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 17c0-3 3-5 6-5s6 2 6 5M3 11h3M14 11h3',progress:'M3 17V9M8 17V5M13 17v-6M18 17V3'};
+const NAV=[['overview','Overview'],['entry','Data entry'],['calendar','Calendar'],['leaders','IMS Leader reports'],['managers','IMS Manager reports'],['progress','Team progress']];
+$('navList').innerHTML=NAV.map(([k,l])=>`<li><a href="#${k}" data-v="${k}" title="${l}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${IC[k]}"/></svg><span class="lbl">${l}</span></a></li>`).join('');
+function applyNav(){const b=document.body;b.classList.toggle('auto',!P.nav.pinned);b.classList.toggle('col',P.nav.pinned&&P.nav.col);
+  $('pinBtn').setAttribute('aria-pressed',String(P.nav.pinned));$('pinLbl').textContent=P.nav.pinned?'Pinned':'Auto-hide';
+  $('colBtn').hidden=!P.nav.pinned;$('colIco').setAttribute('d',P.nav.col?'M6 3l5 5-5 5':'M10 3 5 8l5 5');$('colLbl').textContent='Collapse'}
+$('colBtn').onclick=()=>{P.nav.col=!P.nav.col;saveP();applyNav();redrawCharts()};
+$('pinBtn').onclick=()=>{P.nav.pinned=!P.nav.pinned;if(!P.nav.pinned)document.body.classList.remove('peek');saveP();applyNav();redrawCharts()};
+$('hot').addEventListener('mouseenter',()=>document.body.classList.add('peek'));
+$('nav').addEventListener('mouseleave',()=>{if(!P.nav.pinned||innerWidth<=800)document.body.classList.remove('peek')});
+$('ham').onclick=()=>document.body.classList.toggle('peek');
+$('nav').addEventListener('click',e=>{if(e.target.closest('a')&&(innerWidth<=800||!P.nav.pinned))document.body.classList.remove('peek')});
+const redrawCharts=()=>setTimeout(()=>CH.forEach((v,el)=>drawLine(el)),220);
+const ROUTES=NAV.map(n=>n[0]);
+const route=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:'overview'};
+
+/* ---------- global filters ---------- */
+$('fPer').innerHTML=PER.map(([v,l])=>`<option value="${v}"${v==='week'?' selected':''}>${l}</option>`).join('');
+const opt=(list,first,cur)=>`<option value="">${esc(first)}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
+function fillFilters(){const m=$('fMgr').value,l=$('fLead').value,p=$('fPod').value,r=$('fRec').value;
+  $('fMgr').innerHTML=opt(MGRS(),'All managers',m);
+  const ls=LEADS().filter(x=>!m||mgrOf(x)===m);$('fLead').innerHTML=opt(ls,'All leaders',ls.includes(l)?l:'');
+  $('fPod').innerHTML=opt(PODS(),'All PODs',p);
+  const rs=recsIn({mgr:m,lead:$('fLead').value,pod:''});$('fRec').innerHTML=opt(rs,'All recruiters',rs.includes(r)?r:'')}
+['fPer','fMgr','fLead','fPod','fRec'].forEach(id=>$(id).addEventListener('change',()=>{fillFilters();render(true)}));
+const setFilter=(id,v)=>{if(id==='fLead'&&v)$('fMgr').value=mgrOf(v)||$('fMgr').value;fillFilters();$(id).value=v;fillFilters();render(true)};
+
+/* ---------- banner ---------- */
+function banner(){const V=view(),b=$('banner');let h='';
+  if(V.sample)h=`<b>Showing sample data so you can explore. It disappears as soon as your team saves its first real record.</b>${S.writable?`<button class="btn sm" data-b="load" type="button">Keep sample data to practise</button><button class="btn sec sm" data-b="empty" type="button">Start empty</button>`:''}`;
+  else if(V.subs.some(x=>x.sample)||V.ints.some(x=>x.sample)||V.act.some(x=>x.sample))h=`<b>Sample records are mixed in with your data.</b><button class="btn danger sm" data-b="rm" type="button">Remove sample data</button>`;
+  b.innerHTML=h;b.hidden=!h}
+$('banner').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.b;if(!k)return;
+  if(k==='empty'){lsSet('ims-start-empty',true);S.ver++;render(true)}
+  if(k==='load')loadSample();if(k==='rm')confirmBox('Remove every sample record for the whole team?',removeSample)});
+async function loadSample(){const smp=SAMPLE||makeSample(),jobs=[];KINDS.forEach(k=>Object.entries(smp[k]).forEach(([id,o])=>jobs.push([k,id,o])));
+  if(S.mode!=='shared'){jobs.forEach(([k,id,o])=>S.D[k][id]=o);saveLocal();bump();toast('Sample data saved in this browser');return}
+  let done=0;const go=async()=>{while(jobs.length){const [k,id,o]=jobs.shift();try{await S.db.collection(k).doc(id).set(o)}catch(e){toast(errMsg(e));jobs.length=0}done++;if(done%20===0)setSync('warn',`Saving sample ${done}…`)}};
+  await Promise.all([go(),go(),go()]);setSync('ok','Shared · live');toast('Sample data saved for the team')}
+async function removeSample(){const ids=[];KINDS.forEach(k=>Object.entries(S.D[k]).forEach(([id,o])=>{if(o.sample)ids.push([k,id])}));
+  ids.forEach(([k,id])=>delete S.D[k][id]);bump();
+  if(S.mode==='shared'){for(const [k,id] of ids){try{await S.db.collection(k).doc(id).delete()}catch(e){}}}else saveLocal();toast(ids.length+' sample records removed')}
+
+/* ================= OVERVIEW ================= */
+let editCards=false;
+function ovCtx(){const F=getF(),p=$('fPer').value,rg=rangeOf(p),rgp=p==='all'?null:rangeOf(p,1),V=view(),T=today();
+  const c={F,p,rg,rgp,V,T,m:M(F,rg),mp:rgp?M(F,rgp):null};
+  let wk,ld,rc;c.weeks=()=>wk=wk||Array.from({length:8},(_,i)=>M(F,weekRg(7-i)));
+  c.leads=()=>ld=ld||LEADS().filter(l=>(!F.mgr||mgrOf(l)===F.mgr)&&(!F.lead||l===F.lead)).map(l=>({n:l,m:M(Object.assign({},F,{lead:l}),rg)}));
+  c.recs=()=>rc=rc||recsIn(F).map(r=>({n:r,m:M(Object.assign({},F,{rec:r}),rg),w:M(Object.assign({},F,{rec:r}),weekRg(0))}));
+  return c}
+const LIM={S:3,M:5,L:10};
+const delta=(c,k)=>{if(!c.mp)return '';const d=c.m[k]-c.mp[k];return `<span class="${d>0?'up':d<0?'dn':''}">${d>0?'▲ +':d<0?'▼ −':'± '}${Math.abs(d)}</span> vs ${PREV[c.p]}`};
+function kpiCard(k,lab){return{t:lab,def:'S',r:(c,sz)=>{let h=`<div class="big">${c.m[k].toLocaleString()}</div><div class="delta">${delta(c,k)||'&nbsp;'}</div>`;
+  if(sz!=='S')h+=spark(c.weeks().map(w=>w[k]))+`<div class="delta">Last 8 weeks</div>`;
+  if(sz==='L'){const L=c.leads().map(x=>[x.n,x.m[k]]).sort((a,b)=>b[1]-a[1]);h+=`<div style="margin-top:10px">${bars(L,Math.max(1,...L.map(x=>x[1])))}</div>`}
+  return h}}}
+function ins(tone,value,text,items,action){return{tone,h:`<div class="big">${value}</div><p>${text}</p>${items&&items.length?`<ul>${items.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>`:''}${action?`<p class="act">${esc(action)}</p>`:''}`}}
+const CARDS={
+  k_open:{t:'Open jobs',def:'S',r:(c,sz)=>{const js=c.V.jobs.filter(j=>j.status==='Open'&&okF(sc('jobs',j),c.F));const op=js.reduce((a,j)=>a+num(j.openings),0);
+    let h=`<div class="big">${js.length}</div><div class="delta">${op} openings across ${new Set(js.map(j=>j.client)).size} clients</div>`;
+    if(sz!=='S'){const by={};js.forEach(j=>by[j.client]=(by[j.client]||0)+num(j.openings));const L=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,LIM[sz]);h+=`<div style="margin-top:10px">${bars(L,Math.max(1,...L.map(x=>x[1])))}</div>`}return h}},
+  k_cpf:kpiCard('cpf','CPF'),k_am:kpiCard('am','AM screens'),k_ec:kpiCard('ec','EC subs'),k_int:kpiCard('int','Interviews'),k_off:kpiCard('off','Offers'),k_st:kpiCard('st','Starts'),
+  k_spread:{t:'Active spread',def:'S',r:(c)=>`<div class="big">${money(activeSpread(c.F))}<span style="font-size:15px">/hr</span></div><div class="delta">≈ ${money(activeSpread(c.F)*40)} gross margin a week · FTE fees ${PER.find(x=>x[0]===c.p)[1].toLowerCase()}: ${money(c.m.fte)}</div>`},
+  c_funnel:{t:'Conversion funnel',def:'M',r:(c)=>{const m=c.m;return `<div class="legend"><span>Benchmark in brackets</span></div>`+STAGES.map(([l,a,b,bm])=>{const r=ratio(m[b],m[a]);return `<div class="st"><span>${l} <span class="mut">(${Math.round(bm*100)}%)</span></span><b>${m[a]?Math.round(r*100)+'%':'—'}</b><em>${m[b]}/${m[a]}</em><div class="bar"><i style="width:${Math.min(100,r*100)}%;--c:${!m[a]?'var(--oh)':r>=bm?'var(--cs)':r>=bm*.7?'var(--pf)':'var(--rj)'}"></i></div></div>`}).join('')}},
+  c_trend:{t:'Weekly trend',def:'M',r:()=>`<div class="legend"><span><i style="background:var(--mark)"></i>AM screens</span><span><i style="background:var(--cs)"></i>EC subs</span><span><i style="background:var(--iv)"></i>Interviews</span></div><div class="fig" style="min-height:220px"><svg data-chart="trend"></svg></div>`,
+    after:(c,el)=>{const w=Array.from({length:12},(_,i)=>M(c.F,weekRg(11-i)));lineChart(el.querySelector('[data-chart]'),Array.from({length:12},(_,i)=>fmtD(weekRg(11-i)[0])),[{c:'var(--mark)',vals:w.map(x=>x.am)},{c:'var(--cs)',vals:w.map(x=>x.ec)},{c:'var(--iv)',vals:w.map(x=>x.int)}])}},
+  c_leaders:{t:'IMS Leaders: EC subs',def:'M',r:(c,sz)=>{const L=c.leads().map(x=>[x.n,x.m.ec,pct(x.m.ec,x.m.am)+' conv.']).sort((a,b)=>b[1]-a[1]).slice(0,sz==='S'?4:20);return L.length?bars(L,Math.max(1,...L.map(x=>x[1])),'var(--cs)')+`<p class="act">Open IMS Leader reports for detail</p>`:'<p class="mut">No leaders in scope.</p>'}},
+  c_top:{t:'Top recruiters',def:'M',r:(c,sz)=>{const L=c.recs().filter(x=>x.m.ec||x.m.am).sort((a,b)=>b.m.ec-a.m.ec||b.m.am-a.m.am).slice(0,LIM[sz]+2);return L.length?bars(L.map(x=>[x.n,x.m.ec,x.m.am+' AM']),Math.max(1,...L.map(x=>x.m.ec)),'var(--cs)'):'<p class="mut">No activity in this period.</p>'}},
+  c_today:{t:'Today\'s schedule',def:'M',r:(c,sz)=>{const ev=calEvents(c.F).filter(e=>e.d===c.T&&(e.k==='scr'||e.k==='int')).sort((a,b)=>(a.t||'').localeCompare(b.t||''));
+    return `<div class="big">${ev.length}</div><p class="delta">${ev.filter(e=>e.k==='scr').length} screenings · ${ev.filter(e=>e.k==='int').length} interviews</p><ul class="lst">${ev.slice(0,LIM[sz]+1).map(e=>`<li><span><b>${esc(e.t||'—')}</b> ${esc(e.title)}</span><span>${e.k==='scr'?'Screening':'Interview'} · ${esc(e.who)}</span></li>`).join('')}</ul>`}},
+  i_target:{t:'Below weekly EC target',def:'S',ins:(c,sz)=>{const tg=tgt().ec,L=c.recs().filter(x=>x.w.ec<tg).sort((a,b)=>a.w.ec-b.w.ec);return ins(L.length?'var(--pf)':'var(--cs)',L.length+' of '+c.recs().length,`recruiters have fewer than ${tg} EC subs this week.`,L.slice(0,LIM[sz]).map(x=>[x.n,x.w.ec+' EC · '+x.w.am+' AM']),L.length?'Review sourcing with their leader mid-week, not on Friday.':'Everyone is on target.')}},
+  i_stale:{t:'Stale open jobs',def:'S',ins:(c,sz)=>{const L=c.V.jobs.filter(j=>j.status==='Open'&&okF(sc('jobs',j),c.F)&&j.date&&daysBetween(j.date,c.T)>=7&&!num(j.ecSubs)&&!jobCounts(c.V,j).ec).sort((a,b)=>a.date.localeCompare(b.date));
+    return ins(L.length?'var(--rj)':'var(--cs)',L.length,'open jobs are 7+ days old with no EC submission.',L.slice(0,LIM[sz]).map(j=>[j.client+' · '+j.jobTitle,daysBetween(j.date,c.T)+' days']),L.length?'Re-assign recruiters or ask the AM if the req is still live.':'')}},
+  i_feedback:{t:'Feedback overdue from AMs',def:'S',ins:(c,sz)=>{const L=c.V.subs.filter(s=>s.finalStatus==='Pending Feedback - AM'&&okF(sc('subs',s),c.F)&&s.screeningDate&&daysBetween(s.screeningDate,c.T)>2);const by={};L.forEach(s=>by[s.accountManager]=(by[s.accountManager]||0)+1);
+    return ins(L.length?'var(--pf)':'var(--cs)',L.length,'screened candidates have waited over 2 days for AM feedback.',Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,LIM[sz]).map(([a,n])=>[a,n+' waiting']),L.length?'Chase the AMs at the top of this list today.':'')}},
+  i_intupd:{t:'Interviews needing an update',def:'S',ins:(c,sz)=>{const L=c.V.ints.filter(i=>i.status==='Scheduled'&&i.interviewDate&&i.interviewDate<c.T&&okF(sc('ints',i),c.F));
+    return ins(L.length?'var(--pf)':'var(--cs)',L.length,'interviews are past their date but still marked Scheduled.',L.slice(0,LIM[sz]).map(i=>[i.candidate+' · '+i.client,fmtD(i.interviewDate)]),L.length?'Recruiters should log the outcome so the funnel stays true.':'')}},
+  i_starts:{t:'Starts in the next 14 days',def:'S',ins:(c,sz)=>{const e=iso(addD(new Date(),14)),L=c.V.plc.filter(p=>p.status==='Offer Accepted'&&p.startDate>=c.T&&p.startDate<=e&&okF(sc('plc',p),c.F)).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+    return ins('var(--ss)',L.length,'accepted offers are due to start soon.',L.slice(0,LIM[sz]).map(p=>[p.candidate+' · '+p.client,fmtD(p.startDate)]),L.length?'Confirm documents and background checks to avoid backouts.':'')}},
+  i_backout:{t:'Backouts',def:'S',ins:(c,sz)=>{const L=c.V.plc.filter(p=>p.status==='Backout'&&inR(p.offerDate||p.startDate,c.rg)&&okF(sc('plc',p),c.F));
+    return ins(L.length?'var(--rj)':'var(--cs)',L.length,`placements backed out (${PER.find(x=>x[0]===c.p)[1].toLowerCase()}), against ${c.m.off} offers.`,L.slice(0,LIM[sz]).map(p=>[p.candidate+' · '+p.client,p.recruiter]),L.length?'Add a check-in between offer and start for every new hire.':'')}},
+  i_weak:{t:'Weakest funnel stage',def:'S',ins:(c)=>{const m=c.m;let w=null;STAGES.forEach(([l,a,b,bm])=>{if(m[a]<3)return;const g=ratio(m[b],m[a])/bm;if(!w||g<w.g)w={l,g,r:ratio(m[b],m[a]),bm}});
+    if(!w)return ins('var(--oh)','—','Not enough activity in this period to judge conversion.');
+    const tip={'CPF → AM screen':'Tighten profile quality before sending to AMs.','AM screen → EC sub':'Align with AMs on what gets a candidate submitted.','EC sub → Interview':'Ask clients for feedback; review submittal write-ups.','Interview → Offer':'Prep candidates harder before interviews.','Offer → Start':'Close candidates on counter-offers and start dates.'}[w.l];
+    return ins(w.g>=1?'var(--cs)':'var(--rj)',Math.round(w.r*100)+'%',`${w.l} converts at ${Math.round(w.r*100)}% against a ${Math.round(w.bm*100)}% benchmark.`,null,tip)}},
+  i_pod:{t:'POD rejection rate',def:'S',ins:(c,sz)=>{const by={};c.V.subs.filter(s=>inR(s.date,c.rg)&&okF(sc('subs',s),c.F)).forEach(s=>{const k=s.accountManager||'—';by[k]=by[k]||[0,0];by[k][0]++;if(s.finalStatus==='Rejected')by[k][1]++});
+    const L=Object.entries(by).filter(x=>x[1][0]>=4).map(([k,v])=>[k,v[1]/v[0],v]).sort((a,b)=>b[1]-a[1]);if(!L.length)return ins('var(--oh)','—','Not enough screens per POD yet.');
+    return ins(L[0][1]>.4?'var(--rj)':'var(--pf)',Math.round(L[0][1]*100)+'%',`of ${L[0][0]}'s AM screens were rejected, the highest of any POD.`,L.slice(0,LIM[sz]).map(([k,r,v])=>[k,Math.round(r*100)+'% of '+v[0]]),'Hold a quick calibration on job requirements with this AM.')}},
+  i_client:{t:'Client concentration',def:'S',ins:(c,sz)=>{const by={};let t=0;c.V.subs.filter(s=>s.clientSub==='YES'&&inR(s.clientSubDate||s.date,c.rg)&&okF(sc('subs',s),c.F)).forEach(s=>{by[s.endClient]=(by[s.endClient]||0)+1;t++});
+    const L=Object.entries(by).sort((a,b)=>b[1]-a[1]);if(!t)return ins('var(--oh)','—','No EC subs in this period.');
+    return ins(L[0][1]/t>.35?'var(--pf)':'var(--cs)',Math.round(L[0][1]/t*100)+'%',`of EC subs went to ${L[0][0]}.`,L.slice(0,LIM[sz]).map(([k,n])=>[k,n+' subs']),L[0][1]/t>.35?'Spread effort to more clients to reduce risk.':'Submissions are well spread across clients.')}},
+  i_idle:{t:'No CPF in last 2 working days',def:'S',ins:(c,sz)=>{const days=[];for(let d=addD(new Date(),-1);days.length<2;d=addD(d,-1))if(d.getDay()%6)days.push(iso(d));
+    const L=recsIn(c.F).filter(r=>!days.some(d=>num(c.V.I.cpf[r+'|'+d])));return ins(L.length?'var(--pf)':'var(--cs)',L.length,`recruiters logged no CPF on ${days.map(fmtD).join(' or ')}.`,L.slice(0,LIM[sz]).map(r=>[r,leadOf(r)]),L.length?'Check for leave, missing entries or a blocked pipeline.':'')}}};
+const DEF_ORDER=Object.keys(CARDS);
+function cardOrder(){const o=(P.cards.order||[]).filter(k=>CARDS[k]);DEF_ORDER.forEach(k=>{if(!o.includes(k))o.push(k)});return o}
+function renderOverview(){
+  const c=ovCtx(),hid=P.cards.hidden||[];
+  $('ovSub').textContent=`${PER.find(x=>x[0]===c.p)[1]}${c.rg?' · '+fmtD(c.rg[0])+' – '+fmtD(c.rg[1]):''}${scopeText(c.F)}`;
+  $('cards').classList.toggle('editing',editCards);$('custBtn').textContent=editCards?'Done':'Customize cards';$('resetCards').hidden=!editCards;
+  const hc=$('hiddenCards');hc.hidden=!editCards||!hid.length;hc.innerHTML=hid.filter(k=>CARDS[k]).map(k=>`<button class="btn sec sm" data-show="${k}" type="button">+ ${esc(CARDS[k].t)}</button>`).join('');
+  const afters=[];
+  $('cards').innerHTML=cardOrder().filter(k=>!hid.includes(k)).map(k=>{const d=CARDS[k],sz=P.cards.size[k]||d.def;let body,tone='';
+    try{if(d.ins){const o=d.ins(c,sz);body=o.h;tone=o.tone}else body=d.r(c,sz);if(d.after)afters.push([k,d])}catch(e){body='<p class="mut">Could not compute this card.</p>'}
+    return `<article class="card sz-${sz}${d.ins?' ins':''}" data-card="${k}"${tone?` style="--tone:${tone}"`:''}${editCards?' draggable="true"':''}><div class="ch"><span class="t">${esc(d.t)}</span><span class="ctl">${['S','M','L'].map(s=>`<button type="button" data-sz="${s}" aria-pressed="${s===sz}" title="${{S:'Small',M:'Medium',L:'Large'}[s]}">${s}</button>`).join('')}<button type="button" data-hide title="Hide card">×</button></span></div>${body}</article>`}).join('');
+  afters.forEach(([k,d])=>{const el=$('cards').querySelector(`[data-card="${k}"]`);if(el)d.after(c,el)});
+  renderPivot();
+}
+const scopeText=F=>{const p=[F.mgr&&'Manager '+F.mgr,F.lead&&'Leader '+F.lead,F.pod&&'POD '+F.pod,F.rec&&F.rec].filter(Boolean);return p.length?' · '+p.join(', '):' · Whole team'};
+$('custBtn').onclick=()=>{editCards=!editCards;renderOverview()};
+$('resetCards').onclick=()=>{P.cards={order:[],size:{},hidden:[]};saveP();renderOverview()};
+$('hiddenCards').onclick=e=>{const k=e.target.closest('[data-show]')?.dataset.show;if(!k)return;P.cards.hidden=P.cards.hidden.filter(x=>x!==k);saveP();renderOverview()};
+$('cards').addEventListener('click',e=>{const card=e.target.closest('[data-card]');if(!card)return;const k=card.dataset.card;
+  const sz=e.target.closest('[data-sz]');if(sz){P.cards.size[k]=sz.dataset.sz;saveP();renderOverview();return}
+  if(e.target.closest('[data-hide]')){P.cards.hidden=[...(P.cards.hidden||[]),k];saveP();renderOverview();return}
+  if(!editCards&&k==='c_leaders')location.hash='leaders'});
+let dragCard=null;
+$('cards').addEventListener('dragstart',e=>{const c=e.target.closest('[data-card]');if(!editCards||!c)return;dragCard=c.dataset.card;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','card')});
+$('cards').addEventListener('dragover',e=>{if(!dragCard)return;e.preventDefault();const c=e.target.closest('[data-card]');document.querySelectorAll('.card.over').forEach(x=>x!==c&&x.classList.remove('over'));if(c&&c.dataset.card!==dragCard)c.classList.add('over')});
+$('cards').addEventListener('drop',e=>{if(!dragCard)return;e.preventDefault();const c=e.target.closest('[data-card]');const o=cardOrder().filter(k=>k!==dragCard);const i=c?o.indexOf(c.dataset.card):o.length;o.splice(i<0?o.length:i,0,dragCard);P.cards.order=o;saveP();dragCard=null;renderOverview()});
+$('cards').addEventListener('dragend',()=>{dragCard=null;document.querySelectorAll('.card.drag,.card.over').forEach(x=>x.classList.remove('drag','over'))});
+
+/* ---------- pivot report builder ---------- */
+const DER=[['_month','Month'],['_week','Week of'],['_wday','Weekday'],['_mgr','IMS Manager (team)'],['_lead','IMS Leader (team)'],['_pod','POD (team)']];
+const SKIP=['remarks','notes','aeUpdate','duration'];
+function pvFields(src){const base=src==='act'?[['date','Date','date'],['recruiter','Recruiter name','sel'],['jobs','Jobs worked','num'],['cpf','CPF','num']]:SCH[src].f.filter(f=>!SKIP.includes(f[0])).map(f=>[f[0],f[1],f[2]]);return base.concat(DER.map(d=>[d[0],d[1],'der']))}
+const fLabel=(src,k)=>(pvFields(src).find(f=>f[0]===k)||[k,k])[1];
+const isNum=(src,k)=>(pvFields(src).find(f=>f[0]===k)||[])[2]==='num';
+function pvRows(src){const V=view(),list=src==='act'?V.actRows:V[src],dk=src==='act'?'date':SCH[src].date;
+  return list.map(r=>{const d=src==='plc'?(r.offerDate||r.startDate):r[dk],s=sc(src,r),dt=pd(d);return Object.assign({},r,{_d:d,_s:s,_month:d?d.slice(0,7):'',_week:dt?iso(monday(dt)):'',_wday:dt?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getDay()]:'',_mgr:s.mgr,_lead:s.lead,_pod:s.pod})})}
+function pvData(){const pv=P.pv,F=getF(),rg=rangeOf($('fPer').value);let rows=pvRows(pv.src);
+  if(pv.top)rows=rows.filter(r=>okF(r._s,F)&&(!rg||inR(r._d,rg)));
+  Object.entries(pv.filters||{}).forEach(([k,v])=>{if(v!=='')rows=rows.filter(r=>String(r[k]??'')===v)});
+  const rk=r=>pv.rows.map(k=>String(r[k]??'')||'(blank)').join(' / ')||'Total',ck=r=>pv.cols.map(k=>String(r[k]??'')||'(blank)').join(' / ')||(pv.val?fLabel(pv.src,pv.val):'Records');
+  const A=()=>({n:0,s:0,mn:Infinity,mx:-Infinity,set:new Set()}),cell={},rt={},ct={},g=A(),add=(a,r)=>{const v=pv.val?r[pv.val]:1;if(pv.val&&(v===''||v==null))return;const x=num(v);a.n++;a.s+=x;a.mn=Math.min(a.mn,x);a.mx=Math.max(a.mx,x);a.set.add(String(v))};
+  const RK=new Set(),CK=new Set();
+  rows.forEach(r=>{const a=rk(r),b=ck(r);RK.add(a);CK.add(b);add(cell[a+'\u0001'+b]=cell[a+'\u0001'+b]||A(),r);add(rt[a]=rt[a]||A(),r);add(ct[b]=ct[b]||A(),r);add(g,r)});
+  const out=a=>{if(!a||!a.n)return null;switch(pv.agg){case'sum':return a.s;case'avg':return a.s/a.n;case'min':return a.mn;case'max':return a.mx;case'distinct':return a.set.size;default:return a.n}};
+  let R=[...RK],C=[...CK].sort();R.sort(pv.sort?(a,b)=>(out(rt[b])||0)-(out(rt[a])||0):(a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  return{R,C,v:(a,b)=>out(cell[a+'\u0001'+b]),rt:a=>out(rt[a]),ct:b=>out(ct[b]),g:out(g),n:rows.length}}
+const fmtV=v=>v==null?'':Number.isInteger(v)?v.toLocaleString():v.toLocaleString(undefined,{maximumFractionDigits:2});
+function renderPivot(){const pv=P.pv;$('pvSrc').value=pv.src;$('pvAgg').value=pv.agg;$('pvTop').checked=pv.top;$('pvHeat').checked=pv.heat;$('pvSort').checked=pv.sort;
+  const used=new Set([...pv.rows,...pv.cols,...Object.keys(pv.filters||{}),pv.val].filter(Boolean));
+  $('pvFields').innerHTML=pvFields(pv.src).map(([k,l,t])=>`<span class="chip${t==='num'?' num':''}" draggable="true" data-f="${k}" tabindex="0" role="button" style="${used.has(k)?'opacity:.55':''}">${esc(l)}</span>`).join('');
+  const rowsAll=pvRows(pv.src),chip=(k,z)=>{let extra='';if(z==='filters'){const vals=[...new Set(rowsAll.map(r=>String(r[k]??'')))].sort().slice(0,300);extra=`<select data-fv="${k}" aria-label="Filter ${esc(fLabel(pv.src,k))}"><option value="">All</option>${vals.map(v=>`<option${pv.filters[k]===v?' selected':''} value="${esc(v)}">${esc(v||'(blank)')}</option>`).join('')}</select>`}
+    return `<span class="chip${isNum(pv.src,k)?' num':''}" draggable="true" data-f="${k}" data-from="${z}">${esc(fLabel(pv.src,k))}${extra}<button type="button" data-rm="${z}" data-k="${k}" aria-label="Remove">×</button></span>`};
+  const Z={filters:Object.keys(pv.filters||{}),cols:pv.cols,rows:pv.rows,val:pv.val?[pv.val]:[]},HINT={filters:'Drop to filter',cols:'Drop to split across',rows:'Drop to list down',val:'Drop a number to sum; empty counts records'};
+  document.querySelectorAll('#pivot .zone').forEach(z=>{const k=z.dataset.z;z.querySelector('.zc').innerHTML=Z[k].map(f=>chip(f,k)).join('')||`<span class="hint">${HINT[k]}</span>`});
+  const d=pvData();let mx=0;if(pv.heat)d.R.forEach(a=>d.C.forEach(b=>{const v=d.v(a,b);if(v>mx)mx=v}));
+  const C=d.C.slice(0,40);
+  $('pvOut').innerHTML=!d.n?'<div class="empty">No records match. Change the data source or filters.</div>':`<table class="pvt"><thead><tr><th>${esc(pv.rows.map(k=>fLabel(pv.src,k)).join(' / ')||'')}${pv.cols.length?' \\ '+esc(pv.cols.map(k=>fLabel(pv.src,k)).join(' / ')):''}</th>${C.map(c=>`<th class="n">${esc(c)}</th>`).join('')}${pv.cols.length?'<th class="n">Total</th>':''}</tr></thead><tbody>${d.R.map(a=>`<tr><th>${esc(a)}</th>${C.map(b=>{const v=d.v(a,b);return `<td style="${pv.heat&&v?`background:color-mix(in srgb,var(--y) ${Math.round(v/mx*70)}%,transparent)`:''}">${fmtV(v)}</td>`}).join('')}${pv.cols.length?`<td class="tot">${fmtV(d.rt(a))}</td>`:''}</tr>`).join('')}<tr class="tot"><th>Total</th>${C.map(b=>`<td>${fmtV(d.ct(b))}</td>`).join('')}${pv.cols.length?`<td>${fmtV(d.g)}</td>`:''}</tr></tbody></table>${d.C.length>40?'<p class="sub">Showing the first 40 columns.</p>':''}`;
+  const PRE=[['EC subs by leader × week',{src:'subs',rows:['_lead'],cols:['_week'],val:null,agg:'count',filters:{clientSub:'YES'},top:false,heat:true,sort:true}],['Interviews by client × status',{src:'ints',rows:['client'],cols:['status'],val:null,agg:'count',filters:{},top:true,heat:true,sort:true}],['Spread by manager × status',{src:'plc',rows:['imsManager'],cols:['status'],val:'spread',agg:'sum',filters:{},top:false,heat:true,sort:false}],['CPF by recruiter × weekday',{src:'act',rows:['recruiter'],cols:['_wday'],val:'cpf',agg:'sum',filters:{},top:true,heat:true,sort:true}]];
+  $('pvSaved').innerHTML=`<span class="mut">Quick reports:</span>${PRE.map((p,i)=>`<button class="btn sec sm" data-pre="${i}" type="button">${p[0]}</button>`).join('')}${P.reports.length?`<span class="mut" style="margin-left:8px">Saved:</span>`:''}${P.reports.map((r,i)=>`<span class="chip" style="cursor:pointer" data-load="${i}">${esc(r.name)}<button type="button" data-del="${i}" aria-label="Delete saved report">×</button></span>`).join('')}`;
+  $('pvSaved')._pre=PRE}
+function pvPlace(k,z,from){const pv=P.pv;if(from){if(from==='filters')delete pv.filters[k];else if(from==='val')pv.val=null;else pv[from]=pv[from].filter(x=>x!==k)}
+  if(z==='filters')pv.filters[k]=pv.filters[k]??'';else if(z==='val'){pv.val=k;if(isNum(pv.src,k)&&pv.agg==='count')pv.agg='sum';if(!isNum(pv.src,k)&&['sum','avg','min','max'].includes(pv.agg))pv.agg='distinct'}else if(!pv[z].includes(k)){pv.rows=pv.rows.filter(x=>x!==k);pv.cols=pv.cols.filter(x=>x!==k);pv[z].push(k)}
+  saveP();renderPivot()}
+const pvEl=$('pivot');let dragF=null;
+pvEl.addEventListener('dragstart',e=>{const c=e.target.closest('[data-f]');if(!c)return;dragF={k:c.dataset.f,from:c.dataset.from||''};e.dataTransfer.setData('text/plain',c.dataset.f);e.dataTransfer.effectAllowed='move'});
+pvEl.addEventListener('dragover',e=>{const z=e.target.closest('.zone');if(!dragF)return;if(z){e.preventDefault();z.classList.add('over')}});
+pvEl.addEventListener('dragleave',e=>{const z=e.target.closest('.zone');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+pvEl.addEventListener('drop',e=>{const z=e.target.closest('.zone');if(!z||!dragF)return;e.preventDefault();z.classList.remove('over');pvPlace(dragF.k,z.dataset.z,dragF.from);dragF=null});
+pvEl.addEventListener('dragend',()=>{if(dragF&&dragF.from){pvPlace(dragF.k,null,dragF.from)}dragF=null;document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'))});
+function pvMenu(k,x,y,from){closeMenu();const m=document.createElement('div');m.className='menu';m.id='pvMenu';m.innerHTML=[['rows','Add to Rows'],['cols','Add to Columns'],['val','Use as Value'],['filters','Add as Filter']].filter(z=>z[0]!==from).map(([z,l])=>`<button type="button" data-z="${z}">${l}</button>`).join('');m.style.left=Math.min(x,innerWidth-170)+'px';m.style.top=Math.min(y,innerHeight-180)+'px';m.onclick=e=>{const z=e.target.closest('[data-z]');if(z){pvPlace(k,z.dataset.z,from);closeMenu()}};document.body.append(m);m.querySelector('button').focus()}
+const closeMenu=()=>$('pvMenu')?.remove();
+document.addEventListener('click',e=>{if(!e.target.closest('#pvMenu')&&!e.target.closest('[data-f]'))closeMenu()});
+pvEl.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){pvPlace(rm.dataset.k,null,rm.dataset.rm);return}
+  const pre=e.target.closest('[data-pre]');if(pre){P.pv=JSON.parse(JSON.stringify($('pvSaved')._pre[+pre.dataset.pre][1]));saveP();renderPivot();return}
+  const del=e.target.closest('[data-del]');if(del){P.reports.splice(+del.dataset.del,1);saveP();renderPivot();return}
+  const ld=e.target.closest('[data-load]');if(ld){P.pv=JSON.parse(JSON.stringify(P.reports[+ld.dataset.load].pv));saveP();renderPivot();return}
+  const f=e.target.closest('[data-f]');if(f&&!e.target.closest('select')){const r=f.getBoundingClientRect();pvMenu(f.dataset.f,r.left,r.bottom+4,f.dataset.from||'')}});
+pvEl.addEventListener('keydown',e=>{const f=e.target.closest('[data-f]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=f.getBoundingClientRect();pvMenu(f.dataset.f,r.left,r.bottom+4,f.dataset.from||'')}});
+pvEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.fv){P.pv.filters[t.dataset.fv]=t.value;saveP();renderPivot();return}
+  if(t.id==='pvSrc'){P.pv={src:t.value,rows:[],cols:[],val:null,agg:'count',filters:{},top:P.pv.top,heat:P.pv.heat,sort:P.pv.sort}}
+  if(t.id==='pvAgg')P.pv.agg=t.value;if(t.id==='pvTop')P.pv.top=t.checked;if(t.id==='pvHeat')P.pv.heat=t.checked;if(t.id==='pvSort')P.pv.sort=t.checked;saveP();renderPivot()});
+$('pvClear').onclick=()=>{Object.assign(P.pv,{rows:[],cols:[],val:null,agg:'count',filters:{}});saveP();renderPivot()};
+$('pvSave').onclick=()=>modal('Save report','<label for="rName" style="font-size:13px;font-weight:600">Report name</label><input id="rName" maxlength="60" placeholder="e.g. Weekly EC subs by POD">',[['Save','',()=>{const n=$('rName').value.trim()||'Report '+(P.reports.length+1);P.reports.push({name:n,pv:JSON.parse(JSON.stringify(P.pv))});saveP();renderPivot();toast('Report saved')}],['Cancel','sec',null]]);
+$('pvCsv').onclick=async()=>{const d=pvData(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const lines=[['',...d.C,...(P.pv.cols.length?['Total']:[])].map(q).join(','),...d.R.map(a=>[a,...d.C.map(b=>d.v(a,b)??''),...(P.pv.cols.length?[d.rt(a)]:[])].map(q).join(','))];await copyText(lines.join('\r\n'),'pivot report')};
+async function copyText(t,what){try{await navigator.clipboard.writeText(t);toast(`Copied ${what} – paste into Excel or Sheets`)}catch(e){toast('The browser blocked copying')}}
+
+/* ================= DATA ENTRY ================= */
+const ETABS=[['subs','Submissions'],['ints','Interviews'],['jobs','Jobs'],['plc','Placements'],['act','Daily CPF'],['team','Team setup']];
+let entryBuilt=null,editing=null,eQ='',actDate=today(),actLead='';
+function buildEntry(){entryBuilt=P.entry;
+  $('etabs').innerHTML=ETABS.map(([k,l])=>`<button type="button" role="tab" data-et="${k}" aria-selected="${k===P.entry}">${l}</button>`).join('');
+  const k=P.entry,b=$('entryBody');
+  if(SCH[k]){const s=SCH[k];
+    b.innerHTML=`<div class="panel"><div class="ph"><div><h2 id="fTitle">New ${s.one}</h2><p class="sub">Fields marked <span class="req">*</span> are required. Choosing a recruiter fills in their leader, manager and POD.</p></div></div>
+    <form id="eForm" novalidate><div class="fgrid">${s.f.map(([key,l,t,r,o])=>`<div><label for="f_${key}">${esc(l)}${r?' <span class="req">*</span>':''}</label>${t==='sel'?`<select id="f_${key}">${opt(optList(o),'Select','')}</select>`:`<input id="f_${key}" type="${t==='num'?'number':t}"${t==='num'?' step="any" min="0"':''}${t==='text'?' maxlength="200"':''}>`}</div>`).join('')}</div>
+    <div class="fa"><button class="btn" id="eSave" type="submit"${S.writable?'':' disabled'}>Save ${s.one}</button><button class="btn sec" id="eClear" type="button">Clear</button><button class="btn danger" id="eDel" type="button" hidden>Delete</button></div><div class="msg" id="eMsg" role="alert"></div></form></div>
+    <div class="panel"><div class="ph"><div><h2>${s.name}</h2><p class="sub" id="eCount"></p></div></div>
+    <div class="etool"><input id="eSearch" type="search" placeholder="Search ${s.name.toLowerCase()}…" aria-label="Search" value="${esc(eQ)}"><button class="btn sec" id="eCsv" type="button">Copy CSV</button><button class="btn sec" id="eDl" type="button" hidden>Download CSV</button><button class="btn sec" id="eImp" type="button">Paste from Excel</button></div>
+    <div id="impBox" hidden class="panel" style="background:var(--soft)"><p class="sub">Copy rows from your spreadsheet <b>including the header row</b> and paste them here. Columns are matched by name: ${esc(s.f.map(f=>f[1]).join(', '))}.</p><textarea id="impTxt" aria-label="Pasted rows"></textarea><div class="fa"><button class="btn" id="impGo" type="button">Check and import</button><span class="msg" id="impMsg"></span></div></div>
+    <div class="etbl" id="eTbl"></div></div>`;
+    clearForm();
+    $('eForm').addEventListener('submit',saveForm);$('eClear').onclick=clearForm;$('eDel').onclick=()=>{const id=editing;confirmBox('Delete this record? This cannot be undone.',async()=>{await delDoc(k,id);clearForm();toast('Deleted')})};
+    $('eSearch').oninput=e=>{eQ=e.target.value;refreshEntry()};$('eCsv').onclick=()=>copyText(csvOf(k),s.name);$('eDl').onclick=()=>downloadCsv(k);
+    if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{if(d&&$('eDl'))$('eDl').hidden=false}).catch(()=>{});else $('eDl').hidden=false;
+    $('eImp').onclick=()=>{$('impBox').hidden=!$('impBox').hidden};$('impGo').onclick=()=>importPaste(k);
+    const rec=$('f_recruiter');if(rec)rec.addEventListener('change',()=>{const r=rec.value,l=leadOf(r);if(!r)return;if($('f_leader')&&l)$('f_leader').value=l;if($('f_imsManager')&&mgrOf(l))$('f_imsManager').value=mgrOf(l);const p=podOf(r);if($('f_accountManager')&&p&&!$('f_accountManager').value)$('f_accountManager').value=p;if($('f_pod')&&p&&!$('f_pod').value)$('f_pod').value=p});
+    const ld=$('f_leader');if(ld&&$('f_imsManager'))ld.addEventListener('change',()=>{const m=mgrOf(ld.value);if(m)$('f_imsManager').value=m});
+    const fs=$('f_finalStatus');if(fs)fs.addEventListener('change',()=>{if(fs.value==='Client Submittal'){$('f_clientSub').value='YES';if(!$('f_clientSubDate').value)$('f_clientSubDate').value=today()}if(fs.value==='Rejected')$('f_clientSub').value='NO'});
+    ['payRate','billRate'].forEach(x=>{const el=$('f_'+x);if(el)el.addEventListener('input',()=>{const p=num($('f_payRate').value),b=num($('f_billRate').value);if(p&&b)$('f_gm').value=+(b-p).toFixed(2)})});
+    b.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>el.classList.remove('bad')));
+    refreshEntry();
+  }else if(k==='act')buildAct();else buildTeam();
+}
+function refreshEntry(){if(!SCH[P.entry]){if(P.entry==='team')return;return}
+  const k=P.entry,s=SCH[k],V=view(),q=eQ.trim().toLowerCase();
+  const rows=V[k].filter(r=>!q||s.f.some(([f])=>String(r[f]??'').toLowerCase().includes(q))).sort((a,b)=>String(b[s.date]||'').localeCompare(String(a[s.date]||''))||(b.updatedAt||0)-(a.updatedAt||0));
+  $('eCount').textContent=`${rows.length} of ${V[k].length} records${V.sample?' · sample data, read-only':''}`;
+  const cell=(r,c)=>{const v=r[c];if(c==='finalStatus'||c==='status'||c==='clientSub')return v?`<span class="pill" style="--c:${SC[v]||'var(--oh)'}">${esc(v)}</span>`:'—';
+    if(c==='candidate'&&k!=='plc')return `<b>${esc(v)}</b><small>${esc(r.jobTitle)}</small>`;
+    if((c==='amSub'||c==='ecSubs')&&k==='jobs'){const jc=jobCounts(V,r);return v!==''&&v!=null?esc(v):`${c==='amSub'?jc.am:jc.ec} <small style="display:inline">auto</small>`}
+    if(['spread','fteAmount','gm'].includes(c))return v!==''&&v!=null?money(num(v)):'—';
+    if(/date|Date|intReceived/.test(c))return v?`<span class="nw">${esc(fmtD(v))}</span>`:'—';
+    return esc(v||'—')};
+  $('eTbl').innerHTML=rows.length?`<table class="tbl"><thead><tr>${s.cols.map(c=>`<th>${esc(LBL[c])}</th>`).join('')}<th>Updated</th><th></th></tr></thead><tbody>${rows.slice(0,400).map(r=>`<tr>${s.cols.map(c=>`<td class="${['openings','amSub','ecSubs','spread','fteAmount','gm'].includes(c)?'n':''}">${cell(r,c)}</td>`).join('')}<td class="nw"><span class="mut" data-by="${esc(r.by||'')}">${r.updatedAt?new Date(r.updatedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'—'}</span></td><td><div class="rowact"><button class="btn sec sm" data-ed="${esc(r.id)}" type="button">Edit</button><button class="btn danger sm" data-dl="${esc(r.id)}" type="button">Delete</button></div></td></tr>`).join('')}</tbody></table>${rows.length>400?'<p class="sub" style="padding:8px">Showing the newest 400. Use search to narrow.</p>':''}`:'<div class="empty">No records yet. Add one above or paste from Excel.</div>';
+  resolveNames();
+}
+async function resolveNames(){if(!S.user)return;const els=[...document.querySelectorAll('[data-by]')].filter(e=>e.dataset.by);if(!els.length)return;const ids=[...new Set(els.map(e=>e.dataset.by))];
+  try{const ps=await S.user.profiles(ids);els.forEach(e=>{const n=ps[e.dataset.by]?.name;if(n&&!e.dataset.done){e.dataset.done=1;e.textContent+=' · '+n}})}catch(e){}}
+$('entryBody').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]'),dl=e.target.closest('[data-dl]');const k=P.entry;
+  if((ed||dl)&&view().sample){toast('Sample rows are read-only. Use "Keep sample data" in the banner to practise editing.');return}
+  if(ed)loadForm(k,ed.dataset.ed);if(dl){const id=dl.dataset.dl;confirmBox('Delete this record? This cannot be undone.',async()=>{await delDoc(k,id);if(editing===id)clearForm();toast('Deleted')})}});
+$('etabs').addEventListener('click',e=>{const t=e.target.closest('[data-et]');if(!t)return;P.entry=t.dataset.et;saveP();editing=null;eQ='';buildEntry()});
+function clearForm(){editing=null;const k=P.entry,s=SCH[k];if(!s)return;$('eForm').reset();$('fTitle').textContent='New '+s.one;$('eSave').textContent='Save '+s.one;$('eDel').hidden=true;$('eMsg').textContent='';
+  const F=getF();if($('f_'+s.date))$('f_'+s.date).value=today();
+  if(k==='subs'){$('f_clientSub').value='Pending'}if(k==='jobs')$('f_status').value='Open';if(k==='ints')$('f_status').value='Scheduled';
+  if(F.lead&&$('f_leader'))$('f_leader').value=F.lead;if(F.mgr&&$('f_imsManager'))$('f_imsManager').value=F.mgr;if(F.rec&&$('f_recruiter')){$('f_recruiter').value=F.rec;$('f_recruiter').dispatchEvent(new Event('change'))}}
+function loadForm(k,id){const r=S.D[k][id];if(!r)return;editing=id;const s=SCH[k];s.f.forEach(([f,,t,,o])=>{const el=$('f_'+f);if(!el)return;const v=r[f]??'';if(t==='sel'&&v&&![...el.options].some(x=>x.value===v)){const op=document.createElement('option');op.textContent=v;el.append(op)}el.value=v});
+  $('fTitle').textContent='Edit '+s.one;$('eSave').textContent='Update '+s.one;$('eDel').hidden=false;$('eMsg').textContent='';$('eForm').scrollIntoView({behavior:'smooth',block:'start'})}
+async function saveForm(e){e.preventDefault();const k=P.entry,s=SCH[k],d={},miss=[];
+  s.f.forEach(([f,l,t,r])=>{const el=$('f_'+f);el.classList.remove('bad');let v=el.value.trim();if(t==='num'&&v!=='')v=num(v);d[f]=v;if(r&&(v===''||v==null))miss.push(f)});
+  if(d.screeningTime&&!d.timeZone)miss.push('timeZone');if(d.interviewTime&&!d.timeZone)miss.push('timeZone');
+  if(miss.length){miss.forEach(f=>$('f_'+f).classList.add('bad'));$('f_'+miss[0]).focus();$('eMsg').className='msg err';$('eMsg').textContent='Please fill: '+[...new Set(miss)].map(f=>LBL[f]).join(', ')+'.';return}
+  const id=editing||newId(),prev=editing?S.D[k][editing]:null;
+  try{await put(k,id,Object.assign({},prev||{},d,{sample:prev?!!prev.sample:false}));const was=editing;clearForm();$('eMsg').className='msg ok';$('eMsg').textContent=was?'Updated.':'Saved.';refreshEntry()}catch(err){$('eMsg').className='msg err';$('eMsg').textContent=errMsg(err)}}
+function csvOf(k){const s=SCH[k],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [s.f.map(f=>q(f[1])).join(','),...view()[k].map(r=>s.f.map(([f])=>q(r[f])).join(','))].join('\r\n')}
+async function downloadCsv(k){const fn=`IMS_${SCH[k].name}_${today()}.csv`,data='\ufeff'+csvOf(k);if(window.claude&&window.claude.use){try{const d=await window.claude.use('downloads');await d.save({filename:fn,data})}catch(e){toast('Download was cancelled')}return}const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+const NK=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+const ALIAS={subs:{manager:'imsManager',imsmanager:'imsManager',submitteddate:'date',imslead:'leader',imsleader:'leader',clientsubmissionyesno:'clientSub',clientsubmission:'clientSub',clientsubmittal:'clientSub',endclient:'endClient',clientname:'endClient',candidatestatus:'candStatus',candidatefinalstatus:'finalStatus',recruiter:'recruiter',recruitername:'recruiter'},ints:{intreceived:'intReceived',contractfte:'type',gmfee:'gm',imslead:'leader'},jobs:{contractfte:'type',podname:'pod',amsub:'amSub',amsubs:'amSub',ecsubs:'ecSubs',assignedrecruiter:'recruiter',reqid:'reqId',aeupdate:'aeUpdate'},plc:{candidatename:'candidate',pr:'pr',recruitername:'recruiter',imsmanager:'imsManager',ftemount:'fteAmount',fteamount:'fteAmount'}};
+function ndate(s){s=String(s||'').trim();if(!s)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad(m[1])+'-'+pad(m[2])}if(/^\d{5}$/.test(s)){return iso(new Date(Date.UTC(1899,11,30)+(+s)*864e5+new Date().getTimezoneOffset()*6e4))}const t=Date.parse(s);return isNaN(t)?'':iso(new Date(t))}
+function ntime(s){s=String(s||'').trim();const m=s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return'';let h=+m[1];const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return pad(h)+':'+(m[2]||'00')}
+async function importPaste(k){const s=SCH[k],txt=$('impTxt').value.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(txt.length<2){$('impMsg').textContent='Paste a header row and at least one data row.';return}
+  const head=txt[0].split('\t'),map=head.map(h=>{const n=NK(h);const f=s.f.find(f=>NK(f[1])===n||NK(f[0])===n);return f?f[0]:(ALIAS[k]&&ALIAS[k][n])||null});
+  const seen=new Set();const used=map.map(m=>{if(!m||seen.has(m))return null;seen.add(m);return m});
+  if(!used.some(Boolean)){$('impMsg').textContent='No column names matched. Check the header row.';return}
+  const rows=txt.slice(1).map(l=>{const c=l.split('\t'),o={sample:false};s.f.forEach(([f])=>o[f]='');used.forEach((f,i)=>{if(!f)return;let v=(c[i]||'').trim();const t=s.f.find(x=>x[0]===f)[2];if(t==='date')v=ndate(v);if(t==='time')v=ntime(v);if(t==='num')v=v===''?'':num(v);o[f]=v});return o});
+  modal('Import '+rows.length+' rows?',`<p>Matched columns: ${esc(used.filter(Boolean).map(f=>LBL[f]).join(', '))}.</p><p class="mut">Not matched: ${esc(head.filter((h,i)=>!used[i]).join(', ')||'none')}.</p>`,[['Import','',async()=>{let n=0;for(const o of rows){try{await put(k,newId(),o);n++}catch(e){break}}$('impTxt').value='';$('impBox').hidden=true;toast(n+' rows imported')}],['Cancel','sec',null]])}
+function buildAct(){const b=$('entryBody');
+  b.innerHTML=`<div class="panel"><div class="ph"><div><h2>Daily CPF and jobs worked</h2><p class="sub">One row per recruiter, like your weekly sheet. AM screens and EC subs come from Submissions automatically, so there is no double entry.</p></div></div>
+  <div class="etool" style="max-width:640px"><div style="flex:1"><label for="aDate" style="font-size:13px;font-weight:600">Date</label><input id="aDate" type="date" value="${actDate}"></div><div style="flex:1"><label for="aLead" style="font-size:13px;font-weight:600">IMS Leader</label><select id="aLead">${opt(LEADS(),'All leaders',actLead)}</select></div></div>
+  <div class="scroll" id="aGrid"></div><div class="fa"><button class="btn" id="aSave" type="button"${S.writable?'':' disabled'}>Save day</button><span class="msg" id="aMsg"></span></div></div>`;
+  $('aDate').onchange=e=>{actDate=e.target.value||today();drawAct()};$('aLead').onchange=e=>{actLead=e.target.value;drawAct()};$('aSave').onclick=saveAct;drawAct()}
+function drawAct(){const V=view(),doc=(V.sample?SAMPLE.act:S.D.act)[actDate]||{rows:{}},rs=RECS().filter(r=>!actLead||leadOf(r)===actLead);
+  $('aGrid').innerHTML=`<table class="tbl agrid"><thead><tr><th>Recruiter</th><th>IMS Leader</th><th>POD</th><th class="n">Jobs worked</th><th class="n">CPF</th><th class="n">AM screens</th><th class="n">EC subs</th></tr></thead><tbody>${rs.map(r=>{const v=(doc.rows||{})[r]||{};return `<tr><td class="nw">${esc(r)}</td><td class="nw mut">${esc(leadOf(r))}</td><td class="nw mut">${esc(podOf(r))}</td><td class="n"><input type="number" min="0" data-a="jobs" data-r="${esc(r)}" value="${esc(v.jobs??'')}" aria-label="Jobs worked by ${esc(r)}"></td><td class="n"><input type="number" min="0" data-a="cpf" data-r="${esc(r)}" value="${esc(v.cpf??'')}" aria-label="CPF by ${esc(r)}"></td><td class="n">${V.I.am[r+'|'+actDate]||0}</td><td class="n">${V.I.ec[r+'|'+actDate]||0}</td></tr>`}).join('')}</tbody></table>`}
+async function saveAct(){const base=S.D.act[actDate]||{date:actDate,rows:{}},rows=Object.assign({},base.rows||{});
+  document.querySelectorAll('#aGrid input').forEach(i=>{const r=i.dataset.r;rows[r]=Object.assign({},rows[r]||{});rows[r][i.dataset.a]=i.value===''?'':num(i.value)});
+  Object.keys(rows).forEach(r=>{if(rows[r].jobs===''&&rows[r].cpf==='')delete rows[r]});
+  try{await put('act',actDate,{date:actDate,rows,sample:false});$('aMsg').className='msg ok';$('aMsg').textContent='Saved '+fmtD(actDate)+'.'}catch(e){$('aMsg').className='msg err';$('aMsg').textContent=errMsg(e)}}
+function buildTeam(){const R=roster(),T=tgt(),old=(lsGet('ims-demo-v1')||{}).records||[],oldN=old.filter(r=>!r.dummy).length;
+  $('entryBody').innerHTML=`<div class="two"><div class="panel"><h2>Team structure</h2><p class="sub">One line each. Reports, filters and the CPF grid follow this. ${S.cfg.roster?'':'This is an example team built from your sheet; edit it to match.'}</p>
+  <label for="tLead" style="font-size:13px;font-weight:600">IMS Leader | IMS Manager</label><textarea id="tLead">${esc(Object.entries(R.leaders).map(([l,m])=>l+' | '+m).join('\n'))}</textarea>
+  <label for="tRec" style="font-size:13px;font-weight:600;display:block;margin-top:10px">Recruiter | IMS Leader | POD</label><textarea id="tRec" style="min-height:240px">${esc(Object.entries(R.recs).map(([r,v])=>r+' | '+v.lead+' | '+v.pod).join('\n'))}</textarea>
+  <label for="tPod" style="font-size:13px;font-weight:600;display:block;margin-top:10px">Account managers (PODs)</label><textarea id="tPod" style="min-height:120px">${esc(R.pods.join('\n'))}</textarea>
+  <div class="fa"><button class="btn" id="tSave" type="button"${S.writable?'':' disabled'}>Save team</button><span class="msg" id="tMsg"></span></div></div>
+  <div><div class="panel"><h2>Weekly targets per recruiter</h2><p class="sub">Used for target bars and the "below target" insight.</p><div class="fgrid" style="grid-template-columns:1fr 1fr">${[['cpf','CPF per week'],['am','AM screens per week'],['ec','EC subs per week'],['int','Interviews per week'],['starts','Team starts per month']].map(([k,l])=>`<div><label for="tg_${k}">${l}</label><input id="tg_${k}" type="number" min="0" value="${T[k]}"></div>`).join('')}</div><div class="fa"><button class="btn" id="tgSave" type="button"${S.writable?'':' disabled'}>Save targets</button></div></div>
+  <div class="panel"><h2>Data</h2><p class="sub">${S.mode==='shared'?'Records are stored in this page\'s shared database, so everyone with access sees the same data live.':'Shared storage is not available in this view, so records are kept in this browser only.'}</p>
+  <div class="fa">${oldN?`<button class="btn sec" id="tOld" type="button">Import ${oldN} records from the earlier version</button>`:''}<button class="btn danger" id="tRmS" type="button">Remove sample data</button></div></div></div></div>`;
+  $('tSave').onclick=()=>{const leaders={},recs={},bad=[];$('tLead').value.split('\n').forEach(l=>{const[a,b]=l.split('|').map(x=>(x||'').trim());if(a)leaders[a]=b||''});
+    $('tRec').value.split('\n').forEach(l=>{const[a,b,c]=l.split('|').map(x=>(x||'').trim());if(a){recs[a]={lead:b||'',pod:c||''};if(b&&!leaders[b])bad.push(b)}});
+    const pods=$('tPod').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    putCfg('roster',{leaders,recs,pods});fillFilters();$('tMsg').className='msg '+(bad.length?'err':'ok');$('tMsg').textContent=bad.length?'Saved, but these leaders have no manager line: '+[...new Set(bad)].join(', '):'Team saved.'};
+  $('tgSave').onclick=()=>{const o={};['cpf','am','ec','int','starts'].forEach(k=>o[k]=num($('tg_'+k).value));putCfg('targets',o);toast('Targets saved')};
+  $('tRmS').onclick=()=>confirmBox('Remove every sample record for the whole team?',removeSample);
+  if($('tOld'))$('tOld').onclick=async()=>{let n=0;for(const r of old.filter(r=>!r.dummy)){try{await put('subs',newId(),{imsManager:r.imsManager,date:r.submittedDate,endClient:r.endClient,jobTitle:r.jobTitle,candidate:r.candidate,recruiter:r.recruiter,leader:r.leader,accountManager:r.accountManager,screeningDate:r.screeningDate||'',screeningTime:r.screeningTime||'',timeZone:r.timeZone||'',clientSubDate:r.clientSubmissionDate||'',clientSub:r.clientSubmission||'',candStatus:r.rejectionReason||'',finalStatus:r.finalStatus,sample:false});n++}catch(e){break}}toast(n+' records imported')}}
+
+/* ================= CALENDAR ================= */
+const CT={scr:['Screenings','var(--ss)'],int:['Interviews','var(--iv)'],start:['Starts','var(--cs)'],offer:['Offers','var(--pf)']};
+const CV=[['day','Day'],['3day','3 days'],['work','Work week'],['week','Week'],['month','Month'],['agenda','Agenda']];
+let calCur=new Date();const H0=7,H1=21,HH=46;
+function calEvents(F){const V=view(),ev=[];
+  V.subs.forEach(r=>{if(r.screeningDate&&okF(sc('subs',r),F))ev.push({k:'scr',d:r.screeningDate,t:r.screeningTime||'',dur:30,title:r.candidate,sub:r.endClient+' · '+r.jobTitle,who:r.recruiter,tz:r.timeZone,src:['subs',r.id],st:r.finalStatus})});
+  V.ints.forEach(r=>{if(r.interviewDate&&okF(sc('ints',r),F))ev.push({k:'int',d:r.interviewDate,t:r.interviewTime||'',dur:60,title:r.candidate,sub:r.client+' · '+r.jobTitle,who:r.recruiter,tz:r.timeZone,src:['ints',r.id],st:r.status})});
+  V.plc.forEach(r=>{if(!okF(sc('plc',r),F))return;if(r.startDate&&r.status!=='Backout')ev.push({k:'start',d:r.startDate,t:'',title:r.candidate+' starts',sub:r.client+' · '+r.role,who:r.recruiter,src:['plc',r.id],st:r.status});if(r.offerDate)ev.push({k:'offer',d:r.offerDate,t:'',title:r.candidate+' offer',sub:r.client+' · '+r.role,who:r.recruiter,src:['plc',r.id],st:r.status})});
+  return ev}
+function calRange(v){const t=new Date(calCur.getFullYear(),calCur.getMonth(),calCur.getDate());
+  if(v==='day')return[t];if(v==='3day')return[0,1,2].map(i=>addD(t,i));if(v==='work')return[0,1,2,3,4].map(i=>addD(monday(t),i));if(v==='week')return[0,1,2,3,4,5,6].map(i=>addD(monday(t),i));return[]}
+function renderCalendar(){const v=P.cal.view,F=getF(),T=today(),types=P.cal.types,ev=calEvents(F).filter(e=>types[e.k]),by={};ev.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+  $('calViews').innerHTML=CV.map(([k,l])=>`<button type="button" data-cv="${k}" aria-pressed="${k===v}">${l}</button>`).join('');
+  $('calTypes').innerHTML=Object.entries(CT).map(([k,[l,c]])=>`<button type="button" class="tg" data-ct="${k}" aria-pressed="${!!types[k]}" style="--c:${c}"><i></i>${l}</button>`).join('');
+  const b=$('calBody');
+  if(v==='month'){const m0=new Date(calCur.getFullYear(),calCur.getMonth(),1),m1=new Date(calCur.getFullYear(),calCur.getMonth()+1,0);$('calTitle').textContent=m0.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+    for(let d=monday(m0);d<=m1||d.getDay()!==1;d=addD(d,1)){const k=iso(d),a=(by[k]||[]).sort((x,y)=>(x.t||'').localeCompare(y.t||''));h+=`<div class="mc${d.getMonth()!==m0.getMonth()?' out':''}${k===T?' today':''}${d.getDay()%6===0?' we':''}"><div class="dn">${d.getDate()}${a.length?`<b>${a.length}</b>`:''}</div>${a.slice(0,4).map(e=>evChip(e)).join('')}${a.length>4?`<button class="btn sec sm" data-day="${k}" type="button">+${a.length-4} more</button>`:''}</div>`}
+    b.innerHTML=`<div class="mgrid">${h}</div>`;return}
+  if(v==='agenda'){const s=new Date(calCur.getFullYear(),calCur.getMonth(),calCur.getDate());$('calTitle').textContent=fmtD(s)+' – '+fmtD(addD(s,13));let h='';
+    for(let i=0;i<14;i++){const k=iso(addD(s,i)),a=(by[k]||[]).sort((x,y)=>(x.t||'zz').localeCompare(y.t||'zz'));if(!a.length)continue;h+=`<h3>${pd(k).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})} · ${a.length}</h3>`+a.map(e=>`<div class="ai" style="--c:${CT[e.k][1]}" data-ev="${esc(e.src.join('|'))}" data-k="${e.k}"><b>${esc(e.t||'All day')}${e.tz?' <span>'+esc(e.tz.split(' ')[0])+'</span>':''}</b><div><b>${esc(e.title)}</b> <span>${CT[e.k][0].replace(/s$/,'')} · ${esc(e.sub)} · ${esc(e.who)}</span></div></div>`).join('')}
+    b.innerHTML=`<div class="agenda">${h||'<div class="empty">Nothing scheduled in these two weeks.</div>'}</div>`;return}
+  const days=calRange(v);$('calTitle').textContent=days.length===1?days[0].toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):fmtD(days[0])+' – '+fmtD(days[days.length-1])+', '+days[0].getFullYear();
+  const cols=`56px repeat(${days.length},minmax(${days.length>5?90:120}px,1fr))`;
+  let h=`<div class="tgrid" style="--hh:${HH}px"><div class="scroll"><div style="min-width:${56+days.length*(days.length>5?90:120)}px"><div class="tgh" style="grid-template-columns:${cols}"><div></div>${days.map(d=>`<div class="${iso(d)===T?'today':''}">${d.toLocaleDateString('en-US',{weekday:'short'})} ${d.getDate()} <span class="mut">(${(by[iso(d)]||[]).length})</span></div>`).join('')}</div>`;
+  h+=`<div class="tad" style="grid-template-columns:${cols}"><div>All day</div>${days.map(d=>`<div>${(by[iso(d)]||[]).filter(e=>!e.t).map(e=>evChip(e)).join('')}</div>`).join('')}</div>`;
+  h+=`<div class="tbody" id="tBody"><div class="tcols" style="grid-template-columns:${cols}"><div class="hrs">${Array.from({length:H1-H0},(_,i)=>`<div>${i?((H0+i)%12||12)+(H0+i<12?' am':' pm'):''}</div>`).join('')}</div>`;
+  days.forEach(d=>{const k=iso(d),a=(by[k]||[]).filter(e=>e.t).map(e=>{const[hh,mm]=e.t.split(':').map(Number);const s=Math.max(H0*60,Math.min((H1*60)-20,hh*60+(mm||0)));return Object.assign({},e,{s,e2:s+e.dur})}).sort((x,y)=>x.s-y.s);
+    const cl=[];let grp=[],end=0;const flush=()=>{const n=Math.max(1,...grp.map(g=>g.col+1));grp.forEach(g=>g.n=n);grp=[]};
+    a.forEach(e=>{if(grp.length&&e.s>=end){flush();cl.length=0}let c=cl.findIndex(x=>x<=e.s);if(c<0){c=cl.length;cl.push(0)}cl[c]=e.e2;e.col=c;grp.push(e);end=Math.max(end,e.e2)});if(grp.length)flush();
+    const nowM=new Date().getHours()*60+new Date().getMinutes();
+    h+=`<div class="dcol${d.getDay()%6===0?' we':''}" style="height:${(H1-H0)*HH}px">${k===T&&nowM>=H0*60&&nowM<=H1*60?`<div class="now" style="top:${(nowM-H0*60)/60*HH}px"></div>`:''}${a.map(e=>`<div class="ev" data-ev="${esc(e.src.join('|'))}" data-k="${e.k}" style="--c:${CT[e.k][1]};top:${(e.s-H0*60)/60*HH+1}px;height:${Math.max(22,e.dur/60*HH-2)}px;left:calc(${e.col/e.n*100}% + 2px);width:calc(${100/e.n}% - 4px)" title="${esc(e.t+' '+e.title+' · '+e.sub)}"><b>${esc(e.title)}</b><span>${esc(e.t)} ${esc((e.tz||'').split(' ')[0])} · ${esc(e.who)}</span></div>`).join('')}</div>`});
+  h+=`</div></div></div></div></div>`;b.innerHTML=h;const tb=$('tBody');if(tb)tb.scrollTop=HH*1.5}
+const evChip=e=>`<div class="ad" style="--c:${CT[e.k][1]}" data-ev="${esc(e.src.join('|'))}" data-k="${e.k}" title="${esc(e.title+' · '+e.sub)}">${e.t?esc(e.t)+' ':''}${esc(e.title)}</div>`;
+$('calViews').onclick=e=>{const b=e.target.closest('[data-cv]');if(b){P.cal.view=b.dataset.cv;saveP();renderCalendar()}};
+$('calTypes').onclick=e=>{const b=e.target.closest('[data-ct]');if(b){P.cal.types[b.dataset.ct]=P.cal.types[b.dataset.ct]?0:1;saveP();renderCalendar()}};
+const calStep=dir=>{const v=P.cal.view;if(v==='month')calCur=new Date(calCur.getFullYear(),calCur.getMonth()+dir,1);else calCur=addD(calCur,dir*({day:1,'3day':3,work:7,week:7,agenda:14}[v]));renderCalendar()};
+$('calPrev').onclick=()=>calStep(-1);$('calNext').onclick=()=>calStep(1);$('calToday').onclick=()=>{calCur=new Date();renderCalendar()};
+$('calBody').addEventListener('click',e=>{const day=e.target.closest('[data-day]');if(day){calCur=pd(day.dataset.day);P.cal.view='day';saveP();renderCalendar();return}
+  const ev=e.target.closest('[data-ev]');if(!ev)return;const[k,id]=ev.dataset.ev.split('|');const V=view(),r=V[k].find(x=>x.id===id);if(!r)return;
+  modal(CT[ev.dataset.k][0].replace(/s$/,'')+': '+(r.candidate||''),`<dl class="dl">${SCH[k].f.filter(([f])=>r[f]!==''&&r[f]!=null).map(([f,l])=>`<dt>${esc(l)}</dt><dd>${esc(/date|Date|intReceived/.test(f)?fmtD(r[f]):r[f])}</dd>`).join('')}</dl>`,V.sample?[['Close','sec',null]]:[['Edit in Data entry','',()=>{P.entry=k;saveP();location.hash='entry';setTimeout(()=>{buildEntry();loadForm(k,id)},30)}],['Close','sec',null]])});
+
+/* ================= REPORTS ================= */
+const MET=[['cpf','CPF'],['am','AM screens'],['ec','EC subs'],['int','Interviews'],['off','Offers'],['st','Starts']];
+const kpiRow=(m,mp,extra)=>`<div class="kpis">${MET.map(([k,l])=>{const d=mp?m[k]-mp[k]:null;return `<div class="kp"><span>${l}</span><b>${m[k].toLocaleString()}</b><small>${d==null?'&nbsp;':`<span class="${d>0?'up':d<0?'dn':''}">${d>0?'+':d<0?'−':'±'}${Math.abs(d)}</span> vs ${PREV[$('fPer').value]}`}</small></div>`}).join('')}${extra||''}</div>`;
+function metricTable(rows,label,click,showTarget){const T=tgt(),p=$('fPer').value,rg=rangeOf(p),wks=rg?Math.max(1,rgDays(rg)/7):null;
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>${label}</th>${showTarget?'<th class="n">Recruiters</th>':''}${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→EC</th><th class="n">EC→Int</th><th class="n">Rejected</th>${wks?'<th style="min-width:130px">EC vs target</th>':''}</tr></thead><tbody>${rows.map(r=>{const m=r.m,tg=wks?T.ec*(r.nr||1)*wks:0,att=tg?m.ec/tg:0;
+    return `<tr${click?` class="click" data-pick="${esc(r.n)}"`:''}><td class="nw"><b>${esc(r.n)}</b>${r.sub?`<small class="mut" style="display:block">${esc(r.sub)}</small>`:''}</td>${showTarget?`<td class="n">${r.nr}</td>`:''}${MET.map(([k])=>`<td class="n">${m[k]}</td>`).join('')}<td class="n">${pct(m.ec,m.am)}</td><td class="n">${pct(m.int,m.ec)}</td><td class="n">${pct(m.rej,m.am)}</td>${wks?`<td><div class="bar" title="${Math.round(att*100)}%"><i style="width:${Math.min(100,att*100)}%;--c:${att>=1?'var(--cs)':att>=.7?'var(--pf)':'var(--rj)'}"></i></div><small class="mut">${m.ec} of ${Math.round(tg)}</small></td>`:''}</tr>`}).join('')||`<tr><td colspan="12" class="mut">No one in scope.</td></tr>`}</tbody></table></div>`}
+let sheetWk=0;
+function weekSheet(recs,groupBy){const V=view(),I=V.I,ws=addD(monday(new Date()),-7*sheetWk),days=[0,1,2,3,4].map(i=>iso(addD(ws,i))),all=[0,1,2,3,4,5,6].map(i=>iso(addD(ws,i))),T=tgt();
+  const g=(o,r,d)=>num(o[r+'|'+d]),sum=(o,r)=>all.reduce((a,d)=>a+g(o,r,d),0),c=v=>`<td class="${v?'':'z'}">${v}</td>`;
+  const tot={days:days.map(()=>[0,0,0]),t:[0,0,0,0,0,0,0]};let body='',last=null;
+  const ordered=groupBy?[...recs].sort((a,b)=>(groupBy(a)||'').localeCompare(groupBy(b)||'')||a.localeCompare(b)):recs;
+  ordered.forEach(r=>{if(groupBy&&groupBy(r)!==last){last=groupBy(r);body+=`<tr class="grp"><td colspan="23">${esc(last||'—')}</td></tr>`}
+    const t=[sum(I.jobs,r),sum(I.cpf,r),sum(I.am,r),sum(I.ec,r),sum(I.int,r),sum(I.off,r),sum(I.st,r)];t.forEach((v,i)=>tot.t[i]+=v);
+    body+=`<tr><td class="nw">${esc(r)}</td>${days.map((d,i)=>{const a=[g(I.cpf,r,d),g(I.am,r,d),g(I.ec,r,d)];a.forEach((v,j)=>tot.days[i][j]+=v);return c(a[0])+c(a[1])+c(a[2])}).join('')}${t.map((v,i)=>i===3?`<td class="${v<T.ec?'hi':''}">${v}</td>`:c(v)).join('')}</tr>`});
+  body+=`<tr class="tot"><td>Total</td>${tot.days.map(a=>a.map(v=>`<td>${v}</td>`).join('')).join('')}${tot.t.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+  return `<div class="ph"><div><h2>Weekly sheet</h2><p class="sub">Week of ${fmtD(ws)} · yellow EC subs are below the weekly target of ${T.ec}</p></div><div class="weeknav"><button class="btn sec sm" data-wk="1" type="button">‹ Prev week</button><button class="btn sec sm" data-wk="0" type="button">This week</button><button class="btn sec sm" data-wk="-1" type="button">Next ›</button></div></div>
+  <div class="scroll"><table class="sheet"><thead><tr><th>Recruiter</th>${days.map(d=>`<th colspan="3">${pd(d).toLocaleDateString('en-US',{weekday:'long'})}</th>`).join('')}<th colspan="7">Total</th></tr><tr><th></th>${days.map(()=>'<th>CPF</th><th>AM</th><th>EC</th>').join('')}<th>Jobs</th><th>CPF</th><th>AM</th><th>EC</th><th>Int</th><th>Offers</th><th>Starts</th></tr></thead><tbody>${body}</tbody></table></div>`}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){const v=+w.dataset.wk;sheetWk=v===0?0:Math.max(0,sheetWk+v);render(true);return}
+  const pk=e.target.closest('[data-pick]');if(pk){const r=route();if(r==='leaders')setFilter('fLead',pk.dataset.pick);else if(r==='managers')setFilter('fMgr',pk.dataset.pick);else if(r==='progress')setFilter('fRec',pk.dataset.pick)}
+  const clr=e.target.closest('[data-clear]');if(clr){$(clr.dataset.clear).value='';fillFilters();render(true)}});
+function pipeLists(F){const V=view(),T=today();
+  const fb=V.subs.filter(s=>s.finalStatus==='Pending Feedback - AM'&&okF(sc('subs',s),F)).sort((a,b)=>(a.screeningDate||'').localeCompare(b.screeningDate||''));
+  const up=V.ints.filter(i=>i.interviewDate>=T&&okF(sc('ints',i),F)).sort((a,b)=>(a.interviewDate+a.interviewTime).localeCompare(b.interviewDate+b.interviewTime));
+  const jb=V.jobs.filter(j=>j.status==='Open'&&okF(sc('jobs',j),F)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const L=(a,f)=>a.length?`<ul class="lst">${a.slice(0,8).map(f).join('')}</ul>${a.length>8?`<p class="sub">+${a.length-8} more</p>`:''}`:'<p class="mut">None.</p>';
+  return `<div class="three"><div class="panel"><h2>Waiting on AM feedback · ${fb.length}</h2>${L(fb,s=>`<li><span>${esc(s.candidate)} · ${esc(s.endClient)}</span><span>${s.screeningDate?daysBetween(s.screeningDate,T)+'d':''} · ${esc(s.accountManager)}</span></li>`)}</div>
+  <div class="panel"><h2>Upcoming interviews · ${up.length}</h2>${L(up,i=>`<li><span>${esc(i.candidate)} · ${esc(i.client)}</span><span>${esc(fmtD(i.interviewDate))} ${esc(i.interviewTime||'')}</span></li>`)}</div>
+  <div class="panel"><h2>Open jobs · ${jb.length}</h2>${L(jb,j=>{const jc=jobCounts(V,j);return `<li><span>${esc(j.client)} · ${esc(j.jobTitle)}</span><span>${jc.am} AM · ${jc.ec} EC</span></li>`})}</div></div>`}
+function renderLeaders(){const el=$('v-leaders'),F=getF(),p=$('fPer').value,rg=rangeOf(p),rgp=p==='all'?null:rangeOf(p,1);
+  const rows=LEADS().filter(l=>!F.mgr||mgrOf(l)===F.mgr).map(l=>{const f={mgr:'',lead:l,pod:F.pod,rec:''};return{n:l,sub:mgrOf(l),nr:recsIn(f).length,m:M(f,rg)}}).sort((a,b)=>b.m.ec-a.m.ec);
+  let h=`<div class="panel"><div class="ph"><div><h2>All IMS Leaders</h2><p class="sub">${PER.find(x=>x[0]===p)[1]} · click a leader for their detailed report</p></div></div>${metricTable(rows,'IMS Leader',true,true)}</div>`;
+  if(F.lead){const f={mgr:'',lead:F.lead,pod:F.pod,rec:F.rec},m=M(f,rg),team=M({mgr:F.mgr},rg),nT=Math.max(1,recsIn({mgr:F.mgr}).length),nL=Math.max(1,recsIn(f).length);
+    h=`<div class="ph"><div><h2 style="font-size:22px">${esc(F.lead)}</h2><p class="sub">IMS Leader · manager ${esc(mgrOf(F.lead)||'—')} · ${recsIn({lead:F.lead}).length} recruiters · ${PER.find(x=>x[0]===p)[1]}</p></div><button class="btn sec" data-clear="fLead" type="button">All leaders</button></div>`
+    +kpiRow(m,rgp?M(f,rgp):null)
+    +`<div class="two"><div class="panel"><h2>Conversion against the team</h2><p class="sub">Team figure is the average across ${esc(F.mgr||'the whole team')}</p><table class="tbl"><thead><tr><th>Stage</th><th class="n">${esc(F.lead.split(' ')[0])}</th><th class="n">Team</th><th class="n">Benchmark</th></tr></thead><tbody>${STAGES.map(([l,a,b,bm])=>{const r=ratio(m[b],m[a]),t=ratio(team[b],team[a]);return `<tr><td>${l}</td><td class="n" style="color:${!m[a]?'':r>=t?'var(--cs)':'var(--rj)'};font-weight:700">${m[a]?Math.round(r*100)+'%':'—'}</td><td class="n">${team[a]?Math.round(t*100)+'%':'—'}</td><td class="n mut">${Math.round(bm*100)}%</td></tr>`}).join('')}<tr><td>EC subs per recruiter</td><td class="n" style="font-weight:700">${(m.ec/nL).toFixed(1)}</td><td class="n">${(team.ec/nT).toFixed(1)}</td><td></td></tr></tbody></table></div>
+    <div class="panel"><h2>Weekly trend</h2><div class="legend"><span><i style="background:var(--mark)"></i>AM screens</span><span><i style="background:var(--cs)"></i>EC subs</span><span><i style="background:var(--iv)"></i>Interviews</span></div><div class="fig"><svg id="ldTrend"></svg></div></div></div>`
+    +`<div class="panel"><h2>Recruiters</h2><p class="sub">Click a recruiter to filter everything to them</p>${metricTable(recsIn({lead:F.lead,pod:F.pod}).map(r=>({n:r,sub:podOf(r),nr:1,m:M({rec:r},rg)})).sort((a,b)=>b.m.ec-a.m.ec),'Recruiter',false,false).replace(/<tr>(?=<td class="nw"><b>)/g,'<tr>')}</div>`
+    +`<div class="panel">${weekSheet(recsIn({lead:F.lead}))}</div>`+pipeLists(f)}
+  el.innerHTML=h;const s=$('ldTrend');if(s){const f={lead:F.lead,pod:F.pod,rec:F.rec},w=Array.from({length:12},(_,i)=>M(f,weekRg(11-i)));lineChart(s,Array.from({length:12},(_,i)=>fmtD(weekRg(11-i)[0])),[{c:'var(--mark)',vals:w.map(x=>x.am)},{c:'var(--cs)',vals:w.map(x=>x.ec)},{c:'var(--iv)',vals:w.map(x=>x.int)}])}}
+function renderManagers(){const el=$('v-managers'),F=getF(),p=$('fPer').value,rg=rangeOf(p),rgp=p==='all'?null:rangeOf(p,1),V=view();
+  const rows=MGRS().map(mg=>{const f={mgr:mg,pod:F.pod};return{n:mg,sub:LEADS().filter(l=>mgrOf(l)===mg).length+' leaders',nr:recsIn(f).length,m:M(f,rg)}});
+  let h=`<div class="panel"><div class="ph"><div><h2>All IMS Managers</h2><p class="sub">${PER.find(x=>x[0]===p)[1]} · click a manager for their detailed report</p></div></div>${metricTable(rows,'IMS Manager',true,true)}</div>`;
+  if(F.mgr){const f={mgr:F.mgr,lead:F.lead,pod:F.pod,rec:F.rec},m=M(f,rg);
+    const pl=V.plc.filter(r=>okF(sc('plc',r),f)),act=pl.filter(r=>r.status==='Started'||r.status==='Active'),bs={};pl.forEach(r=>bs[r.billingStatus||'—']=(bs[r.billingStatus||'—']||0)+1);
+    const pods=PODS().map(pd0=>{const s=V.subs.filter(x=>inR(x.date,rg)&&okF(sc('subs',x),Object.assign({},f,{pod:pd0})));const mm=M(Object.assign({},f,{pod:pd0}),rg);return{n:pd0,am:s.length,ec:mm.ec,rej:s.filter(x=>x.finalStatus==='Rejected').length,fb:s.filter(x=>x.finalStatus==='Pending Feedback - AM').length,int:mm.int,st:mm.st}}).filter(x=>x.am||x.int||x.st);
+    h=`<div class="ph"><div><h2 style="font-size:22px">${esc(F.mgr)}</h2><p class="sub">IMS Manager · ${LEADS().filter(l=>mgrOf(l)===F.mgr).length} leaders · ${recsIn({mgr:F.mgr}).length} recruiters · ${PER.find(x=>x[0]===p)[1]}</p></div><button class="btn sec" data-clear="fMgr" type="button">All managers</button></div>`
+    +kpiRow(m,rgp?M(f,rgp):null,`<div class="kp" style="--c:var(--cs)"><span>Active spread</span><b>${money(act.filter(r=>r.type!=='FTE').reduce((a,r)=>a+num(r.spread),0))}/hr</b><small>${act.length} on billing</small></div>`)
+    +`<div class="panel"><h2>IMS Leaders under ${esc(F.mgr)}</h2><p class="sub">Click a leader to open their report</p>${metricTable(LEADS().filter(l=>mgrOf(l)===F.mgr).map(l=>{const ff={lead:l,pod:F.pod};return{n:l,nr:recsIn(ff).length,m:M(ff,rg)}}).sort((a,b)=>b.m.ec-a.m.ec),'IMS Leader',false,true).replace(/<tr>(?=<td class="nw"><b>)/g,()=>'<tr>')}</div>`
+    +`<div class="two"><div class="panel"><h2>PODs (account managers)</h2><p class="sub">AM screens from this manager's team, by POD</p><div class="scroll"><table class="tbl"><thead><tr><th>POD</th><th class="n">AM screens</th><th class="n">EC subs</th><th class="n">Rejected</th><th class="n">Awaiting feedback</th><th class="n">Interviews</th><th class="n">Starts</th></tr></thead><tbody>${pods.map(x=>`<tr><td class="nw">${esc(x.n)}</td><td class="n">${x.am}</td><td class="n">${x.ec}</td><td class="n">${pct(x.rej,x.am)}</td><td class="n" style="${x.fb>2?'color:var(--pf);font-weight:700':''}">${x.fb}</td><td class="n">${x.int}</td><td class="n">${x.st}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No activity.</td></tr>'}</tbody></table></div></div>
+    <div class="panel"><h2>Billing status</h2><p class="sub">All placements for this team</p>${bars(Object.entries(bs).sort((a,b)=>b[1]-a[1]),Math.max(1,...Object.values(bs)))}<p class="sub" style="margin-top:10px">FTE fees in period: <b>${money(m.fte)}</b> · Backouts: <b>${m.bo}</b></p></div></div>`
+    +`<div class="panel"><h2>Placements</h2><div class="scroll"><table class="tbl"><thead><tr><th>Candidate</th><th>Client</th><th>Recruiter</th><th>Type</th><th>Status</th><th class="n">Spread</th><th class="n">FTE amount</th><th>Start</th><th>Billing</th></tr></thead><tbody>${pl.sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||'')).slice(0,30).map(r=>`<tr><td class="nw">${esc(r.candidate)}</td><td class="nw">${esc(r.client)}</td><td class="nw">${esc(r.recruiter)}</td><td>${esc(r.type)}</td><td><span class="pill" style="--c:${SC[r.status]||'var(--oh)'}">${esc(r.status)}</span></td><td class="n">${r.spread?money(num(r.spread)):'—'}</td><td class="n">${r.fteAmount?money(num(r.fteAmount)):'—'}</td><td class="nw">${esc(fmtD(r.startDate))}</td><td>${esc(r.billingStatus||'')}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">No placements.</td></tr>'}</tbody></table></div></div>`
+    +`<div class="panel">${weekSheet(recsIn({mgr:F.mgr}),leadOf)}</div>`+pipeLists(f)}
+  el.innerHTML=h}
+function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(1,recsIn(F).length),V=view();
+  const wk=M(F,weekRg(0)),mo=M(F,rangeOf('month')),dW=(new Date().getDay()+6)%7+1,dimo=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate(),wkM=dimo/7;
+  const prog=(lab,v,t,elapsed)=>{const r=t?v/t:0,exp=elapsed;return `<div class="st"><span>${lab}</span><b>${v} / ${Math.round(t)}</b><em>${pct(v,t)}</em><div class="bar" style="position:relative"><i style="width:${Math.min(100,r*100)}%;--c:${r>=exp?'var(--cs)':r>=exp*.7?'var(--pf)':'var(--rj)'}"></i><span style="position:absolute;top:-3px;bottom:-3px;left:${Math.min(100,exp*100)}%;width:2px;background:var(--ink)" title="Where you should be by today"></span></div></div>`};
+  const months=Array.from({length:6},(_,i)=>{const d=new Date(new Date().getFullYear(),new Date().getMonth()-5+i,1);return{l:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}),m:M(F,[iso(d),iso(new Date(d.getFullYear(),d.getMonth()+1,0))])}});
+  const rg=rangeOf($('fPer').value),top=recsIn(F).map(r=>({n:r,m:M({rec:r},rg)})).sort((a,b)=>b.m.ec-a.m.ec||b.m.am-a.m.am).slice(0,10);
+  const cl={};V.subs.filter(s=>inR(s.date,rg)&&okF(sc('subs',s),F)).forEach(s=>{const c=cl[s.endClient]=cl[s.endClient]||{am:0,ec:0,int:0};c.am++;if(s.clientSub==='YES')c.ec++});V.ints.filter(i=>inR(i.intReceived,rg)&&okF(sc('ints',i),F)).forEach(i=>{const c=cl[i.client]=cl[i.client]||{am:0,ec:0,int:0};c.int++});
+  const clients=Object.entries(cl).sort((a,b)=>b[1].ec-a[1].ec||b[1].am-a[1].am).slice(0,10);
+  el.innerHTML=`<div class="ph"><div><h2 style="font-size:22px">Team progress</h2><p class="sub">${esc(scopeText(F).slice(3))} · ${nr} recruiters · targets from Data entry › Team setup</p></div></div>
+  <div class="two"><div class="panel"><h2>This week against target</h2><p class="sub">Day ${Math.min(dW,5)} of 5 · the black tick is where the team should be by today</p>${prog('CPF',wk.cpf,T.cpf*nr,Math.min(dW,5)/5)}${prog('AM screens',wk.am,T.am*nr,Math.min(dW,5)/5)}${prog('EC subs',wk.ec,T.ec*nr,Math.min(dW,5)/5)}${prog('Interviews',wk.int,T.int*nr,Math.min(dW,5)/5)}</div>
+  <div class="panel"><h2>This month against target</h2><p class="sub">Day ${new Date().getDate()} of ${dimo}</p>${prog('CPF',mo.cpf,T.cpf*nr*wkM,new Date().getDate()/dimo)}${prog('AM screens',mo.am,T.am*nr*wkM,new Date().getDate()/dimo)}${prog('EC subs',mo.ec,T.ec*nr*wkM,new Date().getDate()/dimo)}${prog('Interviews',mo.int,T.int*nr*wkM,new Date().getDate()/dimo)}${prog('Starts',mo.st,T.starts,new Date().getDate()/dimo)}</div></div>
+  <div class="panel"><h2>12-week trend</h2><div class="legend"><span><i style="background:var(--mark)"></i>AM screens</span><span><i style="background:var(--cs)"></i>EC subs</span><span><i style="background:var(--iv)"></i>Interviews</span><span><i style="background:var(--pf)"></i>Starts</span></div><div class="fig" style="min-height:280px"><svg id="pgTrend"></svg></div></div>
+  <div class="panel"><h2>Month by month</h2><div class="scroll"><table class="tbl"><thead><tr><th>Month</th>${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→EC</th><th class="n">EC→Int</th><th class="n">FTE fees</th></tr></thead><tbody>${months.map(x=>`<tr><td class="nw">${x.l}</td>${MET.map(([k])=>`<td class="n">${x.m[k]}</td>`).join('')}<td class="n">${pct(x.m.ec,x.m.am)}</td><td class="n">${pct(x.m.int,x.m.ec)}</td><td class="n">${money(x.m.fte)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="two"><div class="panel"><h2>Leaderboard</h2><p class="sub">${PER.find(x=>x[0]===$('fPer').value)[1]} · by EC subs</p><div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>Recruiter</th><th class="n">CPF</th><th class="n">AM</th><th class="n">EC</th><th class="n">Int</th><th class="n">Starts</th></tr></thead><tbody>${top.map((r,i)=>`<tr class="click" data-pick="${esc(r.n)}"><td>${i+1}</td><td class="nw">${esc(r.n)}<small class="mut" style="display:block">${esc(leadOf(r.n))}</small></td><td class="n">${r.m.cpf}</td><td class="n">${r.m.am}</td><td class="n"><b>${r.m.ec}</b></td><td class="n">${r.m.int}</td><td class="n">${r.m.st}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="panel"><h2>Clients</h2><p class="sub">Where the team's work is going</p><div class="scroll"><table class="tbl"><thead><tr><th>Client</th><th class="n">AM screens</th><th class="n">EC subs</th><th class="n">Interviews</th><th class="n">AM→EC</th></tr></thead><tbody>${clients.map(([c,v])=>`<tr><td class="nw">${esc(c)}</td><td class="n">${v.am}</td><td class="n">${v.ec}</td><td class="n">${v.int}</td><td class="n">${pct(v.ec,v.am)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">No activity.</td></tr>'}</tbody></table></div></div></div>
+  <div class="panel">${weekSheet(recsIn(F),podOf)}</div>`;
+  const w=Array.from({length:12},(_,i)=>M(F,weekRg(11-i)));lineChart($('pgTrend'),Array.from({length:12},(_,i)=>fmtD(weekRg(11-i)[0])),[{c:'var(--mark)',vals:w.map(x=>x.am)},{c:'var(--cs)',vals:w.map(x=>x.ec)},{c:'var(--iv)',vals:w.map(x=>x.int)},{c:'var(--pf)',vals:w.map(x=>x.st)}])}
+
+/* ================= render & boot ================= */
+const TITLES={overview:'Overview',entry:'Data entry',calendar:'Calendar',leaders:'IMS Leader reports',managers:'IMS Manager reports',progress:'Team progress'};
+let lastRoute=null;
+function render(full){const r=route();
+  if(r!==lastRoute){full=true;lastRoute=r;ROUTES.forEach(n=>$('v-'+n).hidden=n!==r);document.querySelectorAll('#navList a').forEach(a=>a.dataset.v===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));$('pageTitle').textContent=TITLES[r];CH.forEach((v,el)=>{if(!document.body.contains(el))CH.delete(el)});if(r!=='entry')entryBuilt=null;window.scrollTo(0,0)}
+  $('fbar').hidden=r==='entry';$('perBox').style.visibility=r==='calendar'?'hidden':'';
+  banner();
+  try{if(r==='overview')renderOverview();else if(r==='entry'){if(full||entryBuilt!==P.entry)buildEntry();else refreshEntry()}else if(r==='calendar')renderCalendar();else if(r==='leaders')renderLeaders();else if(r==='managers')renderManagers();else renderProgress()}catch(e){console.error(e);$('v-'+r).insertAdjacentHTML('afterbegin','<div class="banner">Something went wrong drawing this view. Try another filter.</div>')}
+}
+window.addEventListener('hashchange',()=>render(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('mod').hidden=true;closeMenu();document.body.classList.remove('peek')}});
+
+const local=lsGet('ims-suite-v2');if(local&&local.D){KINDS.forEach(k=>S.D[k]=local.D[k]||{});S.cfg=local.cfg||{}}
+applyNav();fillFilters();render(true);
+if(window.claude&&window.claude.use){
+  claude.use('user').then(async u=>{if(!u)return;S.user=u;const me=await u.me();S.uid=me.id;$('who').innerHTML=`<img alt="" src="${esc(me.avatarUrl)}"><span></span>`;$('who').querySelector('span').textContent=me.name||'';
+    const w=await u.can('data.write');if(w===false){S.writable=false;setSync('warn','View only');render(true)}
+    if(S.db&&S.uid)loadPrefs()}).catch(()=>{});
+  claude.use('db').then(db=>{if(!db){S.mode='local';setSync('warn','Saved in this browser only');return}
+    S.mode='shared';S.db=db;S.D={subs:{},ints:{},jobs:{},plc:{},act:{}};S.cfg={};bump();setSync('','Loading shared data…');
+    const pend=new Set([...KINDS,'config']);const tm=setTimeout(()=>{if(pend.size)setSync('warn',"Shared data can't be reached yet")},10000);
+    [...KINDS,'config'].forEach(k=>db.collection(k).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]=d.data());if(k==='config'){S.cfg=o;fillFilters()}else S.D[k]=o;
+      if(!snap.metadata.fromCache&&pend.delete(k)&&!pend.size){clearTimeout(tm);S.ready=true;if(S.writable)setSync('ok','Shared · live')}bump()},err=>{pend.delete(k);setSync('warn','Shared data unavailable');bump()}));
+    if(S.uid)loadPrefs()}).catch(()=>{S.mode='local';setSync('warn','Saved in this browser only')});
+}else{S.mode='local';setSync('warn','Saved in this browser only')}
+let prefsLoaded=false;
+function loadPrefs(){if(prefsLoaded)return;prefsLoaded=true;S.db.collection('data/users/'+S.uid).doc('prefs').get().then(s=>{if(s.exists){const d=s.data();P=Object.assign(JSON.parse(JSON.stringify(PDEF)),JSON.parse(JSON.stringify(d)));lsSet('ims-prefs',P);applyNav();render(true)}}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
