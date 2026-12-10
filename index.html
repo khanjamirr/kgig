@@ -1257,6 +1257,11 @@ window.addEventListener('beforeunload',e=>{if(TDdirty){e.preventDefault();e.retu
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('mod').hidden){if(!$('mod').dataset.lock)$('mod').hidden=true}else if(!$('ov').hidden)closeDrawer();closeMenu();document.body.classList.remove('peek')}});
 
 /* ================= sign-in and start-up ================= */
+// Accepts https://ref.supabase.co, …/rest/v1/, …/auth/v1, a bare "ref.supabase.co" or the dashboard link, and returns https://ref.supabase.co
+function normUrl(u){u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;let x;try{x=new URL(u)}catch(e){return u}
+  const m=x.pathname.match(/\/project\/([a-z0-9]{15,})/i);if(/(^|\.)supabase\.com$/i.test(x.hostname)&&m)return 'https://'+m[1].toLowerCase()+'.supabase.co';return x.origin}
+const fromFile=()=>!!(window.IMS_CONFIG&&window.IMS_CONFIG.supabaseUrl);
+function badUrlMsg(){return fromFile()?'The database address in index.html looks wrong. Set supabaseUrl to the Project URL only, like https://abcd.supabase.co':'The database address looks wrong. It should be the Project URL only, like https://abcd.supabase.co'}
 function gate(id,msg){['gLoading','gSetup','gLogin','gPending'].forEach(x=>$(x).hidden=x!==id);document.body.classList.remove('in');if(id==='gLoading'&&msg)$('gLoadTxt').textContent=msg}
 const LOCAL='ims.local';
 const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v&&!v.includes('@')?v+'@'+LOCAL:v};
@@ -1270,6 +1275,7 @@ function loginMode(){const who=$('lEmail').value.trim().toLowerCase(),isAdm=who=
   $('lBtn').textContent=!resetMode?'Sign in':isAdm?'Restore admin password':isMail?'Send reset link':'Continue';
   $('lAlt').innerHTML=resetMode?'<button class="link" type="button" id="lBack">Back to sign in</button>':'<button class="link" type="button" id="lForgot">Forgot password?</button>'}
 $('lEmail').addEventListener('input',()=>{if(resetMode)loginMode()});
+$('lMsg').addEventListener('click',e=>{if(e.target.id==='lFix'){const ls=lsGet('ims-sb')||{};gate('gSetup');$('sUrl').value=ls.url||'';$('sKey').value=ls.key||'';$('sMsg').textContent='';$('sUrl').focus()}});
 $('lAlt').addEventListener('click',e=>{const id=e.target.id;if(id==='lForgot')resetMode=true;else if(id==='lBack')resetMode=false;else return;$('lMsg').textContent='';loginMode();($('lKeyF').hidden?$('lEmail'):$('lKey')).focus()});
 $('gLogin').addEventListener('submit',async e=>{e.preventDefault();const who=$('lEmail').value.trim(),email=toEmail(who),pass=$('lPass').value,m=$('lMsg');m.className='gmsg err';
   if(!who){m.textContent='Enter your username or email.';return}
@@ -1281,13 +1287,16 @@ $('gLogin').addEventListener('submit',async e=>{e.preventDefault();const who=$('
       const{error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;showLogin('If that email has an account, a reset link is on its way.',true);return}
     if(!pass)throw new Error('Enter your password.');
     const{data,error}=await S.sb.auth.signInWithPassword({email,password:pass});if(error)throw error;$('lPass').value='';await enter(data.user)}
-  catch(err){m.className='gmsg err';m.textContent=/Invalid login/i.test(err.message||'')?'That username and password do not match.':/Email not confirmed/i.test(err.message||'')?'Please confirm your email first. Check your inbox.':errMsg(err)}
+  catch(err){const t=err.message||'';m.className='gmsg err';
+    if(/Invalid path|Invalid API key|No API key|Failed to fetch/i.test(t)){m.textContent=/API key/i.test(t)?'The anon key is not right. Copy the "anon public" key from Supabase › Project Settings › API.':/Failed to fetch/i.test(t)?'Cannot reach the database. Check the Project URL and your internet connection.':badUrlMsg();
+      if(!fromFile())m.insertAdjacentHTML('beforeend',' <button class="link" type="button" id="lFix">Change database details</button>')}
+    else m.textContent=/Invalid login/i.test(t)?'That username and password do not match.':/Email not confirmed/i.test(t)?'Please confirm your email first. Check your inbox.':errMsg(err)}
   finally{$('lBtn').disabled=false}});
 function showPending(){gate('gPending');$('pTxt').textContent=S.profile&&!S.profile.active?'Your account has been deactivated. Contact your administrator.':'Your account is ready, but an administrator still needs to give you a role. You will get in as soon as they do.'}
 $('pRetry').onclick=async()=>{const{data:{session}}=await S.sb.auth.getSession();if(session)enter(session.user);else showLogin()};
 $('pOut').onclick=signOut;
-$('gSetup').addEventListener('submit',e=>{e.preventDefault();const url=$('sUrl').value.trim().replace(/\/+$/,''),key=$('sKey').value.trim();
-  if(!/^https:\/\/.+/.test(url)){$('sMsg').textContent='The Project URL should start with https://';return}if(key.length<30){$('sMsg').textContent='That does not look like the anon key.';return}
+$('gSetup').addEventListener('submit',e=>{e.preventDefault();const url=normUrl($('sUrl').value),key=$('sKey').value.trim();
+  if(!/^https:\/\/[^/]+$/.test(url)){$('sMsg').textContent='Paste the Project URL from Project Settings › API, like https://abcd.supabase.co';return}if(key.length<30){$('sMsg').textContent='That does not look like the anon key.';return}
   lsSet('ims-sb',{url,key});location.reload()});
 let entered=false;
 async function enter(user){S.uid=user.id;S.email=user.email||'';gate('gLoading','Loading your workspace…');
@@ -1301,7 +1310,7 @@ async function enter(user){S.uid=user.id;S.email=user.email||'';gate('gLoading',
   try{await loadAll()}catch(e){setSync('warn','Could not load data');toast(errMsg(e))}
   subscribe();render(true);mustChange()}
 const mustChange=()=>{if(S.profile&&S.profile.must_change_password)changePw('forced')};
-async function boot(){applyNav();const c=window.IMS_CONFIG||{},ls=lsGet('ims-sb')||{},url=c.supabaseUrl||ls.url,key=c.supabaseAnonKey||ls.key;
+async function boot(){applyNav();const c=window.IMS_CONFIG||{},ls=lsGet('ims-sb')||{},url=normUrl(c.supabaseUrl||ls.url),key=String(c.supabaseAnonKey||ls.key||'').trim();
   if(!window.supabase||!supabase.createClient){gate('gSetup');$('sMsg').textContent='Could not load the Supabase library. Check the internet connection and reload.';return}
   if(!url||!key){gate('gSetup');setTimeout(()=>$('sUrl').focus(),30);return}
   S.conn={url,key};S.sb=supabase.createClient(url,key);
