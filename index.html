@@ -94,13 +94,13 @@ body.in .gate{display:none}
     </form>
     <form id="gLogin" hidden novalidate>
       <h1 id="lTitle">Sign in</h1>
-      <p id="lSub">Use the email and password your administrator gave you.</p>
-      <div class="fld" id="lNameF" hidden><label for="lName">Your name</label><input id="lName" autocomplete="name"></div>
-      <div class="fld"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username"></div>
+      <p id="lSub">Use the username or email and password your administrator gave you.</p>
+      <div class="fld"><label for="lEmail">Username or email</label><input id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
       <div class="fld" id="lPassF"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password"></div>
+      <div class="fld" id="lKeyF" hidden><label for="lKey">Admin recovery key</label><input id="lKey" type="password" autocomplete="off"><div class="help">Restores the admin account to the default password, passcode1.</div></div>
       <button class="btn" type="submit" id="lBtn">Sign in</button>
       <div class="gmsg" id="lMsg" role="alert"></div>
-      <div class="galt" id="lAlt"><button class="link" type="button" id="lForgot">Forgot password?</button> · <button class="link" type="button" id="lSignup">Create an account</button></div>
+      <div class="galt" id="lAlt"><button class="link" type="button" id="lForgot">Forgot password?</button></div>
     </form>
     <div id="gPending" hidden>
       <h1>Waiting for access</h1>
@@ -723,9 +723,9 @@ const trend3=(F,id)=>{const w=Array.from({length:12},(_,i)=>M(F,weekRg(11-i)));l
 const TLEG='<div class="legend"><span><i style="background:var(--mark)"></i>AM screens</span><span><i style="background:var(--cs)"></i>EC subs</span><span><i style="background:var(--iv)"></i>Interviews</span></div>';
 
 /* ================= modal, menu ================= */
-function modal(title,body,actions){$('modT').textContent=title;$('modB').innerHTML=body;$('modA').innerHTML='';(actions||[['Close','ghost',null]]).forEach(([t,cls,cb])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.type='button';b.textContent=t;b.onclick=async()=>{if(cb){const r=await cb();if(r===false)return}$('mod').hidden=true};$('modA').append(b)});$('mod').hidden=false;setTimeout(()=>($('modB').querySelector('input')||$('modA').lastChild).focus(),20)}
+function modal(title,body,actions){delete $('mod').dataset.lock;$('modT').textContent=title;$('modB').innerHTML=body;$('modA').innerHTML='';(actions||[['Close','ghost',null]]).forEach(([t,cls,cb])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.type='button';b.textContent=t;b.onclick=async()=>{if(cb){const r=await cb();if(r===false)return}$('mod').hidden=true};$('modA').append(b)});$('mod').hidden=false;setTimeout(()=>($('modB').querySelector('input')||$('modA').lastChild).focus(),20)}
 const confirmBox=(msg,cb,label='Confirm')=>modal('Are you sure?',`<p>${esc(msg)}</p>`,[['Cancel','ghost',null],[label,'',cb]]);
-$('mod').addEventListener('click',e=>{if(e.target===$('mod'))$('mod').hidden=true});
+$('mod').addEventListener('click',e=>{if(e.target===$('mod')&&!$('mod').dataset.lock)$('mod').hidden=true});
 function popMenu(anchor,items){closeMenu();const m=document.createElement('div');m.className='menu';m.id='popMenu';m.setAttribute('role','menu');
   items.forEach(([l,cb])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=l;b.onclick=()=>{closeMenu();cb()};m.append(b)});
   document.body.append(m);const r=anchor.getBoundingClientRect();m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';m.querySelector('button').focus()}
@@ -765,12 +765,15 @@ $('fReset').onclick=()=>{['fMgr','fLead','fPod','fRec'].forEach(id=>$(id).value=
 const setFilter=(id,v)=>{if(id==='fLead'&&v)$('fMgr').value=mgrOf(v)||'';fillFilters();$(id).value=v;fillFilters();render(true)};
 
 /* ================= notice ================= */
+let keyDefault=false;
 function notice(){const V=view(),b=$('notice');let h='';
   if(V.sample)h=`<i></i><span>You are looking at <b>sample data</b>. It goes away as soon as your team saves its first real record.</span>${isAdmin()?`<button class="btn ghost sm" data-b="load" type="button">Save sample to practise</button>`:''}<button class="btn ghost sm" data-b="empty" type="button">Hide sample</button>`;
   else if(isAdmin()&&KINDS.some(k=>Object.values(S.D[k]).some(x=>x.sample)))h=`<i></i><span>Sample records are mixed in with your data.</span><button class="btn danger sm" data-b="rm" type="button">Remove sample data</button>`;
+  if(!h&&isAdmin()&&keyDefault)h=`<i></i><span>The admin recovery key is still the default, <b>passcode1</b>. Anyone who knows it could reset the admin password.</span><button class="btn ghost sm" data-b="key" type="button">Change it</button>`;
   b.innerHTML=h;b.hidden=!h}
 $('notice').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.b;if(!k)return;
   if(k==='empty'){lsSet('ims-start-empty',true);S.ver++;render(true)}
+  if(k==='key'){P.set='data';saveP();location.hash='settings';setTimeout(()=>{renderSettings(true);$('rkNew')?.focus()},50)}
   if(k==='load')loadSample();if(k==='rm')confirmBox('Remove every sample record for the whole team?',removeSample,'Remove')});
 async function loadSample(){const smp=SAMPLE||makeSample();setSync('warn','Saving sample');
   try{for(const k of ['subs','ints','jobs','plc']){const rows=Object.values(smp[k]).map(o=>Object.assign(toRow(k,o),{id:newId(),is_sample:true}));for(let i=0;i<rows.length;i+=500){const{error}=await S.sb.from(TBL[k]).insert(rows.slice(i,i+500));if(error)throw error}}
@@ -1165,11 +1168,15 @@ function setData(){const conn=S.conn||{},fromFile=!!(window.IMS_CONFIG&&window.I
   $('setBody').innerHTML=`<div class="two"><div class="panel"><h2>Database</h2><p class="sub">Connected to Supabase. Everyone signed in sees the same data, live.</p><dl class="dl"><dt>Project</dt><dd>${esc(conn.url||'')}</dd>${counts.map(([l,n])=>`<dt>${esc(l)}</dt><dd>${n.toLocaleString()}</dd>`).join('')}</dl>
   ${!fromFile?'<button class="btn ghost sm" id="dDisc" type="button">Change database</button>':'<p class="help">The connection is set inside index.html.</p>'}</div>
   <div class="panel"><h2>Sample data</h2><p class="sub">Practice records marked as sample. Admins can add or remove them for everyone.</p><div class="mact">${isAdmin()?'<button class="btn ghost" id="dLoadS" type="button">Add sample data</button><button class="btn danger" id="dRmS" type="button">Remove sample data</button>':'<span class="mut">Only admins can change sample data.</span>'}</div>
+  ${isAdmin()?`<h2 style="margin-top:20px">Admin recovery key</h2><p class="sub" id="rkState">If the admin password is lost, enter <b>admin</b> on the sign-in page, choose “Forgot password?” and type this key. The admin password goes back to passcode1.</p>
+  <div class="addrow"><label class="sr" for="rkNew">New recovery key</label><input id="rkNew" type="password" placeholder="New recovery key" autocomplete="new-password"><button class="btn ghost" id="rkSave" type="button">Change key</button></div><p class="help">Keep it somewhere safe, away from this app. If every way in is lost, run <code>select public.ensure_admin_account(true);</code> in the Supabase SQL Editor.</p>`:''}
   <h2 style="margin-top:20px">Export everything</h2><p class="sub">One CSV file per sheet.</p><div class="mact">${['subs','ints','jobs','plc'].map(k=>`<button class="btn ghost sm" data-exp="${k}" type="button">${SCH[k].name}</button>`).join('')}</div></div></div>`;
   const $b=$('setBody');$b.onclick=e=>{const x=e.target.closest('[data-exp]');if(x)downloadFile(`IMS_${SCH[x.dataset.exp].name}_${today()}.csv`,csvOf(x.dataset.exp));
     if(e.target.id==='dDisc')confirmBox('Disconnect from this database on this browser? You will need the URL and key again.',()=>{localStorage.removeItem('ims-sb');S.sb.auth.signOut().finally(()=>location.reload())},'Disconnect');
     if(e.target.id==='dLoadS')confirmBox('Add about 450 sample records for the whole team? You can remove them later.',loadSample,'Add sample');
-    if(e.target.id==='dRmS')confirmBox('Remove every sample record for the whole team?',removeSample,'Remove')}}
+    if(e.target.id==='dRmS')confirmBox('Remove every sample record for the whole team?',removeSample,'Remove');
+    if(e.target.id==='rkSave'){const v=$('rkNew').value;if(v.length<8){toast('Use at least 8 characters for the recovery key.');return}confirmBox('Change the admin recovery key? The old key stops working.',async()=>{const{error}=await S.sb.rpc('set_recovery_key',{p_key:v});if(error){toast(errMsg(error));return}$('rkNew').value='';keyDefault=false;notice();setData();toast('Recovery key changed')},'Change key')}};
+  if(isAdmin())S.sb.rpc('recovery_key_is_default').then(({data})=>{keyDefault=!!data;const el=$('rkState');if(el&&data)el.insertAdjacentHTML('beforeend',' <b class="dirty">It is still the default (passcode1). Change it.</b>')},()=>{})}
 /* users, roles, activity log (admins) */
 async function loadAdmin(){$('setBody').innerHTML='<div class="panel"><div class="spin"></div></div>';
   const[a,b,c,d]=await Promise.all([S.sb.from('profiles').select('*').order('display_name'),S.sb.from('roles').select('*').order('is_admin',{ascending:false}).order('name'),S.sb.from('role_permissions').select('*'),P.set==='log'?S.sb.from('audit_log').select('*').order('at',{ascending:false}).limit(200):Promise.resolve({data:[]})]);
@@ -1179,32 +1186,33 @@ async function loadAdmin(){$('setBody').innerHTML='<div class="panel"><div class
 const roleName=id=>(ADM.roles.find(r=>r.id===id)||{}).name||'No role (waiting)';
 function setUsers(){const R=ADM.roles,pend=ADM.profiles.filter(p=>!p.role_id&&p.active);
   $('setBody').innerHTML=`<div class="sgrid">${pend.length?`<div class="notice" style="margin:0"><i></i><span><b>${pend.length} ${pend.length===1?'person is':'people are'} waiting for access.</b> Give them a role below.</span></div>`:''}
-  <div class="panel"><div class="ph"><div><h2>Add a user</h2><p class="sub">They sign in with this email and the temporary password, then change it from their menu.</p></div></div>
-  <div class="fgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><label for="nuName">Name</label><input id="nuName" autocomplete="off"></div><div><label for="nuEmail">Email</label><input id="nuEmail" type="email" autocomplete="off"></div>
+  <div class="panel"><div class="ph"><div><h2>Add a user</h2><p class="sub">Give them a username (or their email) and a temporary password. They choose their own password at first sign-in.</p></div></div>
+  <div class="fgrid" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><label for="nuName">Name</label><input id="nuName" autocomplete="off"></div><div><label for="nuEmail">Username or email</label><input id="nuEmail" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="e.g. riya.dhek"></div>
   <div><label for="nuPass">Temporary password</label><div style="display:flex;gap:6px"><input id="nuPass" autocomplete="new-password"><button class="btn ghost sm" id="nuGen" type="button" title="Generate a password">Generate</button></div></div><div><label for="nuRole">Role</label><select id="nuRole">${R.map(r=>`<option value="${r.id}"${r.name==='Recruiter'?' selected':''}>${esc(r.name)}</option>`).join('')}</select></div></div>
   <div class="mact" style="align-items:center"><button class="btn" id="nuAdd" type="button">Create user</button><span class="msg" id="nuMsg"></span></div></div>
-  <div class="tcard"><div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Last seen</th><th></th></tr></thead><tbody>${ADM.profiles.map(p=>`<tr data-uid="${p.id}"><td><input data-u="display_name" value="${esc(p.display_name)}" aria-label="Name" style="min-width:150px"></td><td class="nw">${esc(p.email||'')}${p.id===S.uid?' <span class="pill">You</span>':''}</td>
+  <div class="tcard"><div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Username or email</th><th>Role</th><th>Active</th><th>Last seen</th><th></th></tr></thead><tbody>${ADM.profiles.map(p=>`<tr data-uid="${p.id}"><td><input data-u="display_name" value="${esc(p.display_name)}" aria-label="Name" style="min-width:150px"></td><td class="nw">${esc(loginName(p.email))}${p.id===S.uid?' <span class="pill">You</span>':''}${p.must_change_password?' <span class="pill" style="--c:var(--pf)">Temporary password</span>':''}</td>
     <td><select data-u="role_id" aria-label="Role" style="min-width:160px"><option value="">No role (waiting)</option>${R.map(r=>`<option value="${r.id}"${r.id===p.role_id?' selected':''}>${esc(r.name)}</option>`).join('')}</select></td>
     <td><label class="sw"><input type="checkbox" data-u="active"${p.active?' checked':''} aria-label="Active"><span></span></label></td><td class="nw mut">${p.last_seen_at?new Date(p.last_seen_at).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Never'}</td>
-    <td class="nw"><button class="btn sm" data-usave type="button" hidden>Save</button> <button class="btn ghost sm" data-ureset type="button">Send reset link</button></td></tr>`).join('')}</tbody></table></div><div class="tfoot">Deactivated users cannot sign in or see data. The last active admin cannot be removed.</div></div></div>`;
+    <td class="nw"><button class="btn sm" data-usave type="button" hidden>Save</button> <button class="btn ghost sm" data-upw type="button">Set password</button>${String(p.email||'').endsWith('@'+LOCAL)?'':' <button class="btn ghost sm" data-ureset type="button">Email reset link</button>'}</td></tr>`).join('')}</tbody></table></div><div class="tfoot">Set password gives someone a new temporary password; they choose their own at next sign-in. Deactivated users cannot sign in or see data. The last active admin cannot be removed.</div></div></div>`;
   const b=$('setBody');
-  $('nuGen').onclick=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=crypto.getRandomValues(new Uint32Array(12));$('nuPass').value=[...a].map(x=>c[x%c.length]).join('')};
+  $('nuGen').onclick=()=>{$('nuPass').value=genPw()};
   $('nuAdd').onclick=addUser;
   b.oninput=b.onchange=e=>{const tr=e.target.closest('[data-uid]');if(tr)tr.querySelector('[data-usave]').hidden=false};
   b.onclick=async e=>{const tr=e.target.closest('[data-uid]');if(!tr)return;const p=ADM.profiles.find(x=>x.id===tr.dataset.uid);
     if(e.target.closest('[data-usave]')){const upd={display_name:tr.querySelector('[data-u=display_name]').value.trim(),role_id:tr.querySelector('[data-u=role_id]').value||null,active:tr.querySelector('[data-u=active]').checked};
       const{error}=await S.sb.from('profiles').update(upd).eq('id',p.id);if(error){toast(errMsg(error));return}Object.assign(p,upd);tr.querySelector('[data-usave]').hidden=true;toast('User updated');loadProfiles()}
+    if(e.target.closest('[data-upw]'))setPwDialog(p);
     if(e.target.closest('[data-ureset]'))confirmBox(`Email a password reset link to ${p.email}?`,async()=>{const{error}=await S.sb.auth.resetPasswordForEmail(p.email,{redirectTo:location.origin+location.pathname});toast(error?errMsg(error):'Reset link sent to '+p.email)},'Send link')}}
-async function addUser(){const name=$('nuName').value.trim(),email=$('nuEmail').value.trim(),pass=$('nuPass').value,role=$('nuRole').value,msg=$('nuMsg');msg.className='msg err';
-  if(!name||!email||!pass){msg.textContent='Fill in name, email and a temporary password.';return}if(pass.length<8){msg.textContent='Use at least 8 characters for the password.';return}
+const genPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=crypto.getRandomValues(new Uint32Array(12));return [...a].map(x=>c[x%c.length]).join('')};
+async function addUser(){const name=$('nuName').value.trim(),login=$('nuEmail').value.trim(),pass=$('nuPass').value,role=$('nuRole').value,msg=$('nuMsg');msg.className='msg err';
+  if(!name||!login||!pass){msg.textContent='Fill in name, username or email, and a temporary password.';return}if(pass.length<8){msg.textContent='Use at least 8 characters for the password.';return}
   $('nuAdd').disabled=true;msg.className='msg';msg.textContent='Creating…';
-  try{const tmp=supabase.createClient(S.conn.url,S.conn.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'ims-tmp-signup'}});
-    const{data,error}=await tmp.auth.signUp({email,password:pass,options:{data:{display_name:name}}});if(error)throw error;
-    if(!data.user||(data.user.identities&&data.user.identities.length===0))throw new Error('That email already has an account.');
-    const{error:e2}=await S.sb.from('profiles').update({role_id:role,display_name:name,active:true}).eq('id',data.user.id);if(e2)throw e2;
-    msg.className='msg ok';msg.textContent=data.session?`Created. ${name} can sign in now.`:`Created. ${name} must first confirm the email Supabase sent them.`;
-    ['nuName','nuEmail','nuPass'].forEach(id=>$(id).value='');await loadAdmin();$('nuMsg').className='msg ok';$('nuMsg').textContent=msg.textContent}
+  try{const{error}=await S.sb.rpc('admin_create_user',{p_login:login,p_name:name,p_password:pass,p_role:role});if(error)throw error;
+    const t=`Created. ${name} signs in as "${loginName(toEmail(login))}" with the temporary password.`;['nuName','nuEmail','nuPass'].forEach(id=>$(id).value='');await loadAdmin();loadProfiles();$('nuMsg').className='msg ok';$('nuMsg').textContent=t}
   catch(e){msg.className='msg err';msg.textContent=errMsg(e)}finally{if($('nuAdd'))$('nuAdd').disabled=false}}
+function setPwDialog(p){const me=p.id===S.uid;modal('Set a new password for '+(p.display_name||loginName(p.email)),`<p>${me?'This changes your own password.':'Share it with them privately. They will be asked to choose their own at next sign-in.'}</p><div class="fld"><label for="spw">New password</label><div style="display:flex;gap:6px"><input id="spw" autocomplete="new-password" value="${esc(genPw())}"><button class="btn ghost sm" id="spwGen" type="button">Generate</button><button class="btn ghost sm" id="spwCopy" type="button">Copy</button></div></div><div class="msg err" id="spwMsg"></div>`,
+  [['Cancel','ghost',null],['Set password','',async()=>{const v=$('spw').value;if(v.length<8){$('spwMsg').textContent='Use at least 8 characters.';return false}const{error}=await S.sb.rpc('admin_set_password',{p_user:p.id,p_password:v});if(error){$('spwMsg').textContent=errMsg(error);return false}toast('Password set for '+(p.display_name||loginName(p.email)));loadAdmin()}]]);
+  $('spwGen').onclick=()=>$('spw').value=genPw();$('spwCopy').onclick=()=>copyText($('spw').value,'password')}
 function setRoles(){const R=ADM.roles,role=R.find(r=>r.id===selRole)||R[0];if(!role){$('setBody').innerHTML='<div class="panel">No roles.</div>';return}
   const pm=Object.fromEntries(ADM.perms.filter(p=>p.role_id===role.id).map(p=>[p.module,p])),users=ADM.profiles.filter(p=>p.role_id===role.id),adm=role.is_admin;
   $('setBody').innerHTML=`<div class="rolegrid"><div class="panel"><h2>Roles</h2><p class="sub">Pick a role to set what it can open and change.</p><div class="rolel">${R.map(r=>`<button type="button" data-role="${r.id}" aria-pressed="${r.id===role.id}">${esc(r.name)}<small>${ADM.profiles.filter(p=>p.role_id===r.id).length} users${r.is_admin?' · full access':''}</small></button>`).join('')}</div>
@@ -1227,9 +1235,13 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
   $('setBody').innerHTML=`<div class="tcard"><div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Record</th></tr></thead><tbody>${ADM.log.map(l=>`<tr><td class="nw mut">${new Date(l.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td class="nw">${esc(names[l.user_id]||'System')}</td><td class="nw">${esc(TN[l.table_name]||l.table_name)} ${esc(AN[l.action]||l.action)}</td><td>${esc(l.summary||'')}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty"><b>No changes yet</b>Every add, edit and delete will show here.</div></td></tr>'}</tbody></table></div><div class="tfoot">Latest 200 changes. Sample data is not logged.</div></div>`}
 
 /* ================= account ================= */
-function whoChip(){const n=(S.profile&&S.profile.display_name)||S.email;$('uAv').textContent=initials(n);$('uName').textContent=n;$('uRole').textContent=S.role?S.role.name:''}
+function whoChip(){const n=(S.profile&&S.profile.display_name)||loginName(S.email);$('uAv').textContent=initials(n);$('uName').textContent=n;$('uRole').textContent=S.role?S.role.name:''}
 $('userBtn').onclick=()=>popMenu($('userBtn'),[['Change password',changePw],['Sign out',signOut]]);
-function changePw(recovery){modal(recovery?'Choose a new password':'Change password',`<div class="fld"><label for="pw1">New password</label><input id="pw1" type="password" autocomplete="new-password"></div><div class="fld"><label for="pw2">Repeat new password</label><input id="pw2" type="password" autocomplete="new-password"></div><p class="help">At least 8 characters.</p><div class="msg err" id="pwMsg"></div>`,[['Cancel','ghost',null],['Save password','',async()=>{const a=$('pw1').value,b=$('pw2').value;if(a.length<8){$('pwMsg').textContent='Use at least 8 characters.';return false}if(a!==b){$('pwMsg').textContent='The two passwords do not match.';return false}const{error}=await S.sb.auth.updateUser({password:a});if(error){$('pwMsg').textContent=errMsg(error);return false}toast('Password changed')}]])}
+function changePw(mode){const forced=mode==='forced',rec=mode===true;
+  modal(forced?'Choose your own password':rec?'Choose a new password':'Change password',`${forced?'<p>Your password was set by an administrator or is the default. Please choose your own before you continue.</p>':''}<div class="fld"><label for="pw1">New password</label><input id="pw1" type="password" autocomplete="new-password"></div><div class="fld"><label for="pw2">Repeat new password</label><input id="pw2" type="password" autocomplete="new-password"></div><p class="help">At least 8 characters. Don't reuse passcode1.</p><div class="msg err" id="pwMsg"></div>`,
+  [...(forced?[['Sign out','ghost',signOut]]:[['Cancel','ghost',null]]),['Save password','',async()=>{const a=$('pw1').value,b=$('pw2').value;if(a.length<8){$('pwMsg').textContent='Use at least 8 characters.';return false}if(a!==b){$('pwMsg').textContent='The two passwords do not match.';return false}if(a==='passcode1'){$('pwMsg').textContent='Choose something other than the default password.';return false}
+    const{error}=await S.sb.auth.updateUser({password:a});if(error){$('pwMsg').textContent=errMsg(error);return false}await S.sb.rpc('password_changed');if(S.profile)S.profile.must_change_password=false;toast('Password changed')}]]);
+  if(forced)$('mod').dataset.lock='1';else delete $('mod').dataset.lock}
 async function signOut(){try{await S.sb.auth.signOut()}catch(e){}location.hash='';location.reload()}
 
 /* ================= render ================= */
@@ -1242,28 +1254,34 @@ function render(full){if(!document.body.classList.contains('in'))return;const r=
   catch(e){console.error(e);$('v-'+r).insertAdjacentHTML('afterbegin','<div class="notice"><i></i><span>Something went wrong drawing this page. Try changing a filter or reloading.</span></div>')}}
 window.addEventListener('hashchange',()=>render(true));
 window.addEventListener('beforeunload',e=>{if(TDdirty){e.preventDefault();e.returnValue=''}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('mod').hidden)$('mod').hidden=true;else if(!$('ov').hidden)closeDrawer();closeMenu();document.body.classList.remove('peek')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('mod').hidden){if(!$('mod').dataset.lock)$('mod').hidden=true}else if(!$('ov').hidden)closeDrawer();closeMenu();document.body.classList.remove('peek')}});
 
 /* ================= sign-in and start-up ================= */
 function gate(id,msg){['gLoading','gSetup','gLogin','gPending'].forEach(x=>$(x).hidden=x!==id);document.body.classList.remove('in');if(id==='gLoading'&&msg)$('gLoadTxt').textContent=msg}
-let signupMode=false,resetMode=false;
-function showLogin(msg,ok){signupMode=false;resetMode=false;loginMode();gate('gLogin');$('lMsg').className='gmsg '+(ok?'ok':'err');$('lMsg').textContent=msg||'';setTimeout(()=>$('lEmail').focus(),30)}
-function loginMode(){$('lTitle').textContent=signupMode?'Create an account':resetMode?'Reset your password':'Sign in';
-  $('lSub').textContent=signupMode?'The first account becomes the admin. Later accounts wait until an admin gives them a role.':resetMode?'We will email you a link to choose a new password.':'Use the email and password your administrator gave you.';
-  $('lNameF').hidden=!signupMode;$('lPassF').hidden=resetMode;$('lBtn').textContent=signupMode?'Create account':resetMode?'Send reset link':'Sign in';$('lPass').autocomplete=signupMode?'new-password':'current-password';
-  $('lAlt').innerHTML=signupMode||resetMode?'<button class="link" type="button" id="lBack">Back to sign in</button>':'<button class="link" type="button" id="lForgot">Forgot password?</button> · <button class="link" type="button" id="lSignup">Create an account</button>'}
-$('lAlt').addEventListener('click',e=>{const id=e.target.id;if(id==='lForgot'){resetMode=true;signupMode=false}else if(id==='lSignup'){signupMode=true;resetMode=false}else if(id==='lBack'){signupMode=resetMode=false}else return;$('lMsg').textContent='';loginMode()});
-$('gLogin').addEventListener('submit',async e=>{e.preventDefault();const email=$('lEmail').value.trim(),pass=$('lPass').value,m=$('lMsg');m.className='gmsg err';
-  if(!email){m.textContent='Enter your email.';return}
+const LOCAL='ims.local';
+const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v&&!v.includes('@')?v+'@'+LOCAL:v};
+const loginName=e=>String(e||'').toLowerCase().endsWith('@'+LOCAL)?String(e).slice(0,-LOCAL.length-1):String(e||'');
+let resetMode=false;
+function showLogin(msg,ok){resetMode=false;loginMode();gate('gLogin');$('lMsg').className='gmsg '+(ok?'ok':'err');$('lMsg').textContent=msg||'';setTimeout(()=>$('lEmail').focus(),30)}
+function loginMode(){const who=$('lEmail').value.trim().toLowerCase(),isAdm=who==='admin'||who==='admin@'+LOCAL,isMail=who.includes('@')&&!who.endsWith('@'+LOCAL);
+  $('lTitle').textContent=resetMode?'Reset your password':'Sign in';
+  $('lSub').textContent=!resetMode?'Use the username or email and password your administrator gave you.':isAdm?'Enter the admin recovery key to restore the admin password to passcode1.':isMail?'We will email you a link to choose a new password.':'Type your username or email. People with a username (no email) can ask an admin to set a new password.';
+  $('lPassF').hidden=resetMode;$('lKeyF').hidden=!(resetMode&&isAdm);
+  $('lBtn').textContent=!resetMode?'Sign in':isAdm?'Restore admin password':isMail?'Send reset link':'Continue';
+  $('lAlt').innerHTML=resetMode?'<button class="link" type="button" id="lBack">Back to sign in</button>':'<button class="link" type="button" id="lForgot">Forgot password?</button>'}
+$('lEmail').addEventListener('input',()=>{if(resetMode)loginMode()});
+$('lAlt').addEventListener('click',e=>{const id=e.target.id;if(id==='lForgot')resetMode=true;else if(id==='lBack')resetMode=false;else return;$('lMsg').textContent='';loginMode();($('lKeyF').hidden?$('lEmail'):$('lKey')).focus()});
+$('gLogin').addEventListener('submit',async e=>{e.preventDefault();const who=$('lEmail').value.trim(),email=toEmail(who),pass=$('lPass').value,m=$('lMsg');m.className='gmsg err';
+  if(!who){m.textContent='Enter your username or email.';return}
   $('lBtn').disabled=true;m.className='gmsg';m.textContent='Please wait…';
-  try{if(resetMode){const{error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;showLogin('If that email has an account, a reset link is on its way.',true);return}
-    if(!pass){throw new Error('Enter your password.')}
-    if(signupMode){const name=$('lName').value.trim();if(!name)throw new Error('Enter your name.');if(pass.length<8)throw new Error('Use at least 8 characters for the password.');
-      const{data,error}=await S.sb.auth.signUp({email,password:pass,options:{data:{display_name:name}}});if(error)throw error;
-      if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error('That email already has an account. Sign in instead.');
-      if(!data.session){showLogin('Account created. Confirm the email we sent you, then sign in.',true);return}await enter(data.session.user);return}
+  try{if(resetMode){
+      if(email==='admin@'+LOCAL){const key=$('lKey').value;if(!key)throw new Error('Enter the admin recovery key.');const{data,error}=await S.sb.rpc('recover_admin',{p_key:key});if(error)throw error;
+        if(!data)throw new Error('That recovery key is not right.');$('lKey').value='';$('lEmail').value='admin';showLogin('Admin password restored. Sign in with admin and passcode1, then choose a new password.',true);return}
+      if(email.endsWith('@'+LOCAL)){m.className='gmsg';m.textContent='Accounts with a username have no email for reset links. Ask an admin: Settings › Users › Set password.';return}
+      const{error}=await S.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;showLogin('If that email has an account, a reset link is on its way.',true);return}
+    if(!pass)throw new Error('Enter your password.');
     const{data,error}=await S.sb.auth.signInWithPassword({email,password:pass});if(error)throw error;$('lPass').value='';await enter(data.user)}
-  catch(err){m.className='gmsg err';m.textContent=/Invalid login/i.test(err.message||'')?'That email and password do not match.':/Email not confirmed/i.test(err.message||'')?'Please confirm your email first. Check your inbox.':errMsg(err)}
+  catch(err){m.className='gmsg err';m.textContent=/Invalid login/i.test(err.message||'')?'That username and password do not match.':/Email not confirmed/i.test(err.message||'')?'Please confirm your email first. Check your inbox.':errMsg(err)}
   finally{$('lBtn').disabled=false}});
 function showPending(){gate('gPending');$('pTxt').textContent=S.profile&&!S.profile.active?'Your account has been deactivated. Contact your administrator.':'Your account is ready, but an administrator still needs to give you a role. You will get in as soon as they do.'}
 $('pRetry').onclick=async()=>{const{data:{session}}=await S.sb.auth.getSession();if(session)enter(session.user);else showLogin()};
@@ -1275,12 +1293,14 @@ let entered=false;
 async function enter(user){S.uid=user.id;S.email=user.email||'';gate('gLoading','Loading your workspace…');
   let ok;try{ok=await loadMe()}catch(e){showLogin(errMsg(e));return}
   if(!ok){showPending();return}
-  if(entered){document.body.classList.add('in');render(true);return}entered=true;
+  if(entered){document.body.classList.add('in');render(true);mustChange();return}entered=true;
   document.body.classList.add('in');whoChip();await loadPrefs();applyNav();buildNav();fillFilters();
   S.sb.rpc('touch_last_seen').then(()=>{},()=>{});
+  if(isAdmin())S.sb.rpc('recovery_key_is_default').then(({data})=>{keyDefault=!!data;notice()},()=>{});
   render(true);
   try{await loadAll()}catch(e){setSync('warn','Could not load data');toast(errMsg(e))}
-  subscribe();render(true)}
+  subscribe();render(true);mustChange()}
+const mustChange=()=>{if(S.profile&&S.profile.must_change_password)changePw('forced')};
 async function boot(){applyNav();const c=window.IMS_CONFIG||{},ls=lsGet('ims-sb')||{},url=c.supabaseUrl||ls.url,key=c.supabaseAnonKey||ls.key;
   if(!window.supabase||!supabase.createClient){gate('gSetup');$('sMsg').textContent='Could not load the Supabase library. Check the internet connection and reload.';return}
   if(!url||!key){gate('gSetup');setTimeout(()=>$('sUrl').focus(),30);return}
