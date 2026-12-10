@@ -633,7 +633,7 @@ function buildIdx(V){
 }
 const jobCounts=(V,j)=>V.I.job[(j.client+'|'+j.jobTitle).toLowerCase().trim()]||{am:0,ec:0};
 let rT=0;const bump=()=>{S.ver++;if(!rT)rT=requestAnimationFrame(()=>{rT=0;render(false)})};
-const errMsg=e=>{const m=(e&&(e.message||e.error_description||e.code))||'unknown error';if(/row-level security|permission denied/i.test(m))return 'You do not have permission to do that.';if(/Failed to fetch|NetworkError/i.test(m))return 'Cannot reach the database. Check the connection.';return m};
+const errMsg=e=>{const m=(e&&(e.message||e.error_description||e.code))||'unknown error';if(/permission denied for (table|function|schema|sequence|relation)/i.test(m))return 'The database is missing access rights ('+m+'). Run the latest supabase_schema.sql again in Supabase › SQL Editor.';if(/row-level security/i.test(m))return 'You do not have permission to do that.';if(/Failed to fetch|NetworkError/i.test(m))return 'Cannot reach the database. Check the connection.';return m};
 async function put(kind,id,obj){
   if(!can(kind,'edit')){toast('You do not have edit access to '+SCH[kind].name+'.');throw new Error('You do not have edit access.')}
   const prev=S.D[kind][id];S.D[kind][id]=Object.assign({},obj,{id,updatedAt:Date.now(),by:S.uid});bump();
