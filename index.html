@@ -456,6 +456,13 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:800}
 .rolegrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
 @media(max-width:860px){.rolegrid{grid-template-columns:1fr}}
 .dirty{color:var(--pf);font-weight:700}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;background:var(--soft);transition:border-color .15s,background .15s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 6%,var(--soft))}
+.drop b{display:block;font-size:16px;margin-bottom:4px}
+.drop input{display:none}
+.uphead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.uphead .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.okc{color:var(--cs);font-weight:700}.noc{color:var(--rj);font-weight:700}
 </style>
 <section class="view" id="v-settings" hidden>
   <div class="ehead"><div class="tabs" role="tablist" id="stabs"></div></div>
@@ -653,7 +660,7 @@ const MODS=[['overview','Overview',0],['calendar','Calendar',0],['leaders','IMS 
 const ENTRY=['subs','ints','jobs','plc','act'];
 const isAdmin=()=>!!(S.role&&S.role.is_admin);
 const can=(m,need='view')=>{if(isAdmin())return true;const p=S.perms[m];return!!p&&(need==='edit'?p.can_edit:(p.can_view||p.can_edit))};
-const canRoute=r=>r==='entry'?ENTRY.some(m=>can(m)):r==='settings'?(can('settings')||isAdmin()):can(r);
+const canRoute=r=>r==='entry'?ENTRY.some(m=>can(m)):r==='settings'?(can('settings')||isAdmin()||ENTRY.some(m=>can(m,'edit'))):can(r);
 async function loadMe(){const{data:p,error}=await S.sb.from('profiles').select('*').eq('id',S.uid).maybeSingle();if(error)throw error;S.profile=p;S.role=null;S.perms={};
   if(p&&p.role_id){const[{data:r},{data:pm}]=await Promise.all([S.sb.from('roles').select('*').eq('id',p.role_id).maybeSingle(),S.sb.from('role_permissions').select('*').eq('role_id',p.role_id)]);S.role=r||null;(pm||[]).forEach(x=>S.perms[x.module]=x)}
   return !!(p&&p.active&&S.role)}
@@ -980,8 +987,9 @@ $('dDel').onclick=()=>{const k=P.entry,id=editing;confirmBox('Delete this '+SCH[
 function csvOf(k){const s=SCH[k],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [s.f.map(f=>q(f[1])).join(','),...view()[k].map(r=>s.f.map(([f])=>q(r[f])).join(','))].join('\r\n')}
 /* import from Excel */
 const NK=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
-const ALIAS={subs:{manager:'imsManager',imsmanager:'imsManager',submitteddate:'date',imslead:'leader',imsleader:'leader',clientsubmissionyesno:'clientSub',clientsubmission:'clientSub',clientsubmittal:'clientSub',endclient:'endClient',clientname:'endClient',candidatestatus:'candStatus',candidatefinalstatus:'finalStatus',recruiter:'recruiter'},ints:{intreceived:'intReceived',contractfte:'type',gmfee:'gm',imslead:'leader'},jobs:{contractfte:'type',podname:'pod',amsub:'amSub',amsubs:'amSub',ecsubs:'ecSubs',assignedrecruiter:'recruiter',reqid:'reqId',aeupdate:'aeUpdate'},plc:{candidatename:'candidate',recruitername:'recruiter',imsmanager:'imsManager',fteamount:'fteAmount'}};
-function ndate(s){s=String(s||'').trim();if(!s)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad(m[1])+'-'+pad(m[2])}if(/^\d{5}$/.test(s))return iso(new Date(Date.UTC(1899,11,30)+(+s)*864e5+new Date().getTimezoneOffset()*6e4));const t=Date.parse(s);return isNaN(t)?'':iso(new Date(t))}
+const ALIAS={subs:{manager:'imsManager',imsmanager:'imsManager',submitteddate:'date',imslead:'leader',imsleader:'leader',clientsubmissionyesno:'clientSub',clientsubmission:'clientSub',clientsubmittal:'clientSub',endclient:'endClient',clientname:'endClient',candidatestatus:'candStatus',candidatefinalstatus:'finalStatus',recruiter:'recruiter'},ints:{intreceived:'intReceived',contractfte:'type',gmfee:'gm',imslead:'leader'},jobs:{contractfte:'type',podname:'pod',amsub:'amSub',amsubs:'amSub',ecsubs:'ecSubs',assignedrecruiter:'recruiter',reqid:'reqId',aeupdate:'aeUpdate'},plc:{candidatename:'candidate',recruitername:'recruiter',imsmanager:'imsManager',fteamount:'fteAmount'},act:{activitydate:'date',day:'date',recruiter:'recruiter',rcname:'recruiter',recruitername:'recruiter',jobsworked:'jobs',jobs:'jobs',cpf:'cpf'}};
+function ndate(s){s=String(s||'').trim();if(!s)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad(m[1])+'-'+pad(m[2])}if(/^\d{5}(\.\d+)?$/.test(s))return serialDate(+s);const t=Date.parse(s);return isNaN(t)?'':iso(new Date(t))}
+function serialDate(v){const d=new Date(Math.round((Math.floor(v)-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
 function ntime(s){s=String(s||'').trim();const m=s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return'';let h=+m[1];const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return pad(h)+':'+(m[2]||'00')}
 function importDialog(k){const s=SCH[k];modal('Import '+s.name.toLowerCase()+' from Excel',`<p>In Excel, select your rows <b>including the header row</b>, copy, and paste below. Columns are matched by their names.</p><textarea id="impTxt" aria-label="Pasted rows" placeholder="Paste here"></textarea><p class="help">Recognised columns: ${esc(s.f.map(f=>f[1]).join(', '))}.</p><div class="msg err" id="impMsg"></div>`,[['Cancel','ghost',null],['Import','',()=>importPaste(k)]])}
 async function importPaste(k){const s=SCH[k],txt=$('impTxt').value.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(txt.length<2){$('impMsg').textContent='Paste a header row and at least one data row.';return false}
@@ -1122,7 +1130,7 @@ function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(
   const w=Array.from({length:12},(_,i)=>M(F,weekRg(11-i)));lineChart($('pgTrend'),Array.from({length:12},(_,i)=>fmtD(weekRg(11-i)[0])),[{c:'var(--mark)',vals:w.map(x=>x.am)},{c:'var(--cs)',vals:w.map(x=>x.ec)},{c:'var(--iv)',vals:w.map(x=>x.int)}])}
 
 /* ================= SETTINGS ================= */
-const STABS=[['team','Team',()=>can('settings')],['targets','Targets',()=>can('settings')],['users','Users',isAdmin],['roles','Roles and permissions',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>can('settings')]];
+const STABS=[['team','Team',()=>can('settings')],['targets','Targets',()=>can('settings')],['users','Users',isAdmin],['roles','Roles and permissions',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>can('settings')||SHEETS.some(([k])=>can(k,'edit'))]];
 let TD=null,TDdirty=false,ADM=null,selRole=null,tSearch='';
 function renderSettings(full){const tabs=STABS.filter(t=>t[2]());if(!tabs.some(t=>t[0]===P.set))P.set=tabs[0]?tabs[0][0]:'team';
   $('stabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-st="${k}" aria-selected="${k===P.set}">${l}</button>`).join('');
@@ -1164,14 +1172,68 @@ function setTargets(){const T=tgt(),ed=can('settings','edit');
   <div class="fgrid">${[['cpf','CPF per week','Profiles sent per recruiter'],['am','AM screens per week','Submissions screened by AMs'],['ec','EC subs per week','Submitted to the end client'],['int','Interviews per week','Interviews received'],['starts','Team starts per month','For the whole team, not per recruiter']].map(([k,l,h])=>`<div><label for="tg_${k}">${l}</label><input id="tg_${k}" type="number" min="0" value="${T[k]}"${ed?'':' disabled'}><div class="help">${h}</div></div>`).join('')}</div>
   ${ed?'<div class="mact"><button class="btn" id="tgSave" type="button">Save targets</button></div>':''}</div>`;
   if(ed)$('tgSave').onclick=async()=>{const o={};['cpf','am','ec','int','starts'].forEach(k=>o[k]=num($('tg_'+k).value));const{error}=await S.sb.from('app_settings').upsert({key:'targets',value:o});if(error)return toast(errMsg(error));S.cfg.targets=o;bump();toast('Targets saved')}}
+/* ---- Excel / CSV upload and sample downloads ---- */
+let XL=null,UP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XL)return XL;XL=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res(window.XLSX);sc.onerror=()=>{XL=null;rej(new Error('Could not load the Excel reader. Check the internet connection.'))};document.head.append(sc)});return XL}
+const ACTF=[['date','Date','date',1],['recruiter','Recruiter name','text',1],['jobs','Jobs worked','num'],['cpf','CPF','num']];
+const SHEETS=[['subs','Submissions'],['ints','Interviews'],['jobs','Jobs'],['plc','Placements'],['act','Daily CPF']];
+const fieldsOf=k=>k==='act'?ACTF:SCH[k].f;
+function sampleRows(k){const smp=SAMPLE=SAMPLE||makeSample();if(k==='act'){const out=[];Object.values(smp.act).slice(-10).forEach(d=>Object.entries(d.rows).forEach(([r,v])=>out.push({date:d.date,recruiter:r,jobs:v.jobs,cpf:v.cpf})));return out}return Object.values(smp[k]).slice(0,k==='subs'?80:50)}
+async function downloadWorkbook(blank){let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}const wb=X.utils.book_new();
+  const ins=[['IMS Screening Scheduler · upload file'],[],['How to fill it in'],['1. Keep the sheet names and the header row as they are. Extra columns are ignored.'],['2. One row per record. Dates as YYYY-MM-DD or normal Excel dates. Times as HH:MM, 24-hour.'],['3. Recruiter, leader, manager and POD names should match Settings › Team.'],['4. Delete any sheet you do not need.'],['5. Upload it in Settings › Data › Upload data.'],[],[blank?'This is a blank template.':'The rows are sample data. Tick "Mark as sample data" when you upload it, so you can remove it later.']];
+  const wi=X.utils.aoa_to_sheet(ins);wi['!cols']=[{wch:100}];X.utils.book_append_sheet(wb,wi,'Instructions');
+  SHEETS.forEach(([k,name])=>{const F=fieldsOf(k),aoa=[F.map(f=>f[1]),...(blank?[]:sampleRows(k).map(o=>F.map(([f])=>o[f]??'')))];const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=F.map(f=>({wch:Math.max(13,f[1].length+3)}));X.utils.book_append_sheet(wb,ws,name)});
+  X.writeFile(wb,blank?'IMS_upload_template.xlsx':'IMS_sample_data.xlsx');toast(blank?'Template downloaded':'Sample data downloaded')}
+function sampleCsv(k){const F=fieldsOf(k),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [F.map(f=>q(f[1])).join(','),...sampleRows(k).map(o=>F.map(([f])=>q(o[f])).join(','))].join('\r\n')}
+function mapHead(k,head){const F=fieldsOf(k),seen=new Set();return head.map(h=>{const n=NK(h);const f=F.find(f=>NK(f[1])===n||NK(f[0])===n);const m=f?f[0]:(ALIAS[k]&&ALIAS[k][n])||null;if(!m||seen.has(m))return null;seen.add(m);return m})}
+function guessKind(name,head){const n=NK(name);if(/instruction|readme|help/.test(n))return'';const byName=n.includes('sub')?'subs':n.includes('interv')?'ints':n.includes('place')?'plc':(n.includes('cpf')||n.includes('activ')||n.includes('daily'))?'act':n.includes('job')?'jobs':'';if(byName)return byName;
+  let best='',bs=1;SHEETS.forEach(([k])=>{const c=mapHead(k,head).filter(Boolean).length;if(c>bs){bs=c;best=k}});return best}
+function cellVal(v,t){if(t==='date'){if(typeof v==='number')return v>59?serialDate(v):'';return ndate(v)}
+  if(t==='time'){if(typeof v==='number'){const m=Math.round((v%1)*1440);return pad(Math.floor(m/60)%24)+':'+pad(m%60)}return ntime(v)}
+  v=String(v??'').trim();if(t==='num')return v===''?'':num(v);return v}
+async function readUpload(file){const msg=$('upMsg');msg.className='msg';msg.textContent='Reading '+file.name+'…';
+  try{const X=await loadXLSX(),buf=await file.arrayBuffer(),wb=X.read(buf,{type:'array'});
+    UP={file:file.name,sheets:wb.SheetNames.map(n=>{const aoa=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});const hi=aoa.findIndex(r=>r.some(c=>String(c).trim()));const head=hi<0?[]:aoa[hi].map(c=>String(c).trim());const rows=hi<0?[]:aoa.slice(hi+1).filter(r=>r.some(c=>String(c??'').trim()!==''));return{name:n,head,rows,k:rows.length?guessKind(n,head):''}})};
+    if(UP.sheets.length===1&&!UP.sheets[0].k){UP.sheets[0].k=guessKind(file.name,UP.sheets[0].head)}
+    msg.textContent='';drawUpload()}catch(e){msg.className='msg err';msg.textContent='Could not read that file: '+errMsg(e)}}
+function drawUpload(){const el=$('upPrev');if(!UP){el.innerHTML='';return}
+  const rows=UP.sheets.map((sh,i)=>{const map=sh.k?mapHead(sh.k,sh.head):[],n=map.filter(Boolean).length,F=sh.k?fieldsOf(sh.k):[],missReq=F.filter(f=>f[3]&&!map.includes(f[0])).map(f=>f[1]);
+    const status=!sh.k?'<span class="mut">Skipped</span>':!can(sh.k,'edit')?'<span class="noc">No edit access</span>':!n?'<span class="noc">No matching columns</span>':missReq.length?`<span class="dirty" title="${esc(missReq.join(', '))}">Missing ${missReq.length} required column${missReq.length>1?'s':''}</span>`:'<span class="okc">Ready</span>';
+    return `<tr><td class="nw"><b>${esc(sh.name)}</b></td><td><label class="sr" for="upk${i}">Import as</label><select id="upk${i}" data-upk="${i}" style="width:auto">${['',...SHEETS.map(x=>x[0])].map(k=>`<option value="${k}"${k===sh.k?' selected':''}>${k?SHEETS.find(x=>x[0]===k)[1]:'Skip this sheet'}</option>`).join('')}</select></td><td class="n">${sh.rows.length}</td><td class="nw" title="${esc(sh.head.filter((h,j)=>!map[j]).join(', ')||'all matched')}">${sh.k?`${n} of ${sh.head.length}`:'—'}</td><td>${status}</td></tr>`}).join('');
+  const ready=UP.sheets.filter(sh=>sh.k&&can(sh.k,'edit')&&mapHead(sh.k,sh.head).some(Boolean)),cnt=ready.reduce((a,sh)=>a+sh.rows.length,0);
+  el.innerHTML=`<div class="tcard" style="margin-top:14px"><div class="scroll"><table class="tbl"><thead><tr><th>Sheet in ${esc(UP.file)}</th><th>Import as</th><th class="n">Rows</th><th>Columns matched</th><th></th></tr></thead><tbody>${rows}</tbody></table></div><div class="tfoot">Hover “columns matched” to see columns that will be ignored. Rows that are completely empty are skipped.</div></div>
+  <div class="mact" style="align-items:center"><label class="ck" style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600"><input type="checkbox" id="upSample"${/sample/i.test(UP.file)?' checked':''}> Mark as sample data (easy to remove later)</label></div>
+  <div class="mact"><button class="btn" id="upGo" type="button"${cnt?'':' disabled'}>Import ${cnt.toLocaleString()} rows</button><button class="btn ghost" id="upCancel" type="button">Cancel</button></div>`}
+async function runUpload(){const sample=$('upSample').checked,out=[];$('upGo').disabled=true;$('upMsg').className='msg';$('upMsg').textContent='Importing…';let total=0;
+  for(const sh of UP.sheets){if(!sh.k||!can(sh.k,'edit'))continue;const map=mapHead(sh.k,sh.head);if(!map.some(Boolean))continue;const F=fieldsOf(sh.k),T=Object.fromEntries(F.map(f=>[f[0],f[2]]));
+    const objs=sh.rows.map(r=>{const o={};F.forEach(([f])=>o[f]='');map.forEach((f,i)=>{if(f)o[f]=cellVal(r[i],T[f])});return o}).filter(o=>Object.values(o).some(v=>v!==''&&v!=null));
+    try{if(sh.k==='act'){const d={};let bad=0;objs.forEach(o=>{if(!o.date||!o.recruiter){bad++;return}d[o.date+'|'+o.recruiter]={activity_date:o.date,recruiter:o.recruiter,jobs_worked:o.jobs===''?null:num(o.jobs),cpf:o.cpf===''?null:num(o.cpf),is_sample:sample}});const arr=Object.values(d);
+        for(let i=0;i<arr.length;i+=500){const{error}=await S.sb.from('daily_activity').upsert(arr.slice(i,i+500),{onConflict:'activity_date,recruiter'});if(error)throw error}
+        total+=arr.length;out.push(`${sh.name}: ${arr.length} recruiter-days${bad?`, ${bad} rows without a date or recruiter skipped`:''}`)}
+      else{const arr=objs.map(o=>Object.assign(toRow(sh.k,Object.assign(o,{sample})),{id:newId()}));for(let i=0;i<arr.length;i+=500){const{error}=await S.sb.from(TBL[sh.k]).insert(arr.slice(i,i+500));if(error)throw error}
+        total+=arr.length;out.push(`${sh.name}: ${arr.length} ${SCH[sh.k].name.toLowerCase()}`)}
+      await loadKind(sh.k)}catch(e){out.push(`${sh.name}: not imported. ${errMsg(e)}`)}}
+  bump();UP=null;setData();$('upMsg').className='msg ok';$('upMsg').innerHTML=`<b>Imported ${total.toLocaleString()} rows.</b> ${esc(out.join(' · '))}`;toast(`Imported ${total.toLocaleString()} rows`)}
 function setData(){const conn=S.conn||{},fromFile=!!(window.IMS_CONFIG&&window.IMS_CONFIG.supabaseUrl);const counts=KINDS.map(k=>[SCH[k]?SCH[k].name:'Daily CPF days',Object.keys(S.D[k]).length]);
-  $('setBody').innerHTML=`<div class="two"><div class="panel"><h2>Database</h2><p class="sub">Connected to Supabase. Everyone signed in sees the same data, live.</p><dl class="dl"><dt>Project</dt><dd>${esc(conn.url||'')}</dd>${counts.map(([l,n])=>`<dt>${esc(l)}</dt><dd>${n.toLocaleString()}</dd>`).join('')}</dl>
+  const canUp=SHEETS.some(([k])=>can(k,'edit'));
+  $('setBody').innerHTML=`<div class="panel"><div class="uphead"><div><h2>Upload data</h2><p class="sub" style="margin-bottom:0">Bring in your spreadsheets. Excel (.xlsx, .xls) or CSV. Sheets and columns are matched by name.</p></div>
+    <div class="sp"><button class="btn ghost sm" id="dlSample" type="button">Download sample data</button><button class="btn ghost sm" id="dlBlank" type="button">Download blank template</button></div></div>
+    ${canUp?`<label class="drop" id="upDrop" for="upFile"><b>Drop a file here, or click to choose</b><span class="mut">Use the template so the columns line up. Each sheet becomes Submissions, Interviews, Jobs, Placements or Daily CPF.</span><input type="file" id="upFile" accept=".xlsx,.xls,.csv"></label>`:'<p class="mut">You can download the files, but uploading needs edit access to at least one data sheet.</p>'}
+    <div class="msg" id="upMsg" style="margin-top:10px"></div><div id="upPrev"></div>
+    <p class="help" style="margin-top:12px">Sample data as CSV: ${SHEETS.map(([k,n])=>`<button class="link" type="button" data-scsv="${k}">${n}</button>`).join(' · ')}</p></div>
+  <div class="two"><div class="panel"><h2>Database</h2><p class="sub">Connected to Supabase. Everyone signed in sees the same data, live.</p><dl class="dl"><dt>Project</dt><dd>${esc(conn.url||'')}</dd>${counts.map(([l,n])=>`<dt>${esc(l)}</dt><dd>${n.toLocaleString()}</dd>`).join('')}</dl>
   ${!fromFile?'<button class="btn ghost sm" id="dDisc" type="button">Change database</button>':'<p class="help">The connection is set inside index.html.</p>'}</div>
   <div class="panel"><h2>Sample data</h2><p class="sub">Practice records marked as sample. Admins can add or remove them for everyone.</p><div class="mact">${isAdmin()?'<button class="btn ghost" id="dLoadS" type="button">Add sample data</button><button class="btn danger" id="dRmS" type="button">Remove sample data</button>':'<span class="mut">Only admins can change sample data.</span>'}</div>
   ${isAdmin()?`<h2 style="margin-top:20px">Admin recovery key</h2><p class="sub" id="rkState">If the admin password is lost, enter <b>admin</b> on the sign-in page, choose “Forgot password?” and type this key. The admin password goes back to passcode1.</p>
   <div class="addrow"><label class="sr" for="rkNew">New recovery key</label><input id="rkNew" type="password" placeholder="New recovery key" autocomplete="new-password"><button class="btn ghost" id="rkSave" type="button">Change key</button></div><p class="help">Keep it somewhere safe, away from this app. If every way in is lost, run <code>select public.ensure_admin_account(true);</code> in the Supabase SQL Editor.</p>`:''}
   <h2 style="margin-top:20px">Export everything</h2><p class="sub">One CSV file per sheet.</p><div class="mact">${['subs','ints','jobs','plc'].map(k=>`<button class="btn ghost sm" data-exp="${k}" type="button">${SCH[k].name}</button>`).join('')}</div></div></div>`;
-  const $b=$('setBody');$b.onclick=e=>{const x=e.target.closest('[data-exp]');if(x)downloadFile(`IMS_${SCH[x.dataset.exp].name}_${today()}.csv`,csvOf(x.dataset.exp));
+  const $b=$('setBody');drawUpload();
+  const fi=$('upFile');if(fi)fi.onchange=()=>{if(fi.files[0])readUpload(fi.files[0]);fi.value=''};
+  const dz=$('upDrop');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readUpload(f)}}
+  $b.onchange=e=>{const s=e.target.closest('[data-upk]');if(s&&UP){UP.sheets[+s.dataset.upk].k=s.value;drawUpload()}};
+  $b.onclick=e=>{if(e.target.id==='dlSample')downloadWorkbook(false);if(e.target.id==='dlBlank')downloadWorkbook(true);if(e.target.id==='upGo')runUpload();if(e.target.id==='upCancel'){UP=null;drawUpload();$('upMsg').textContent=''}
+    const sc=e.target.closest('[data-scsv]');if(sc)downloadFile(`IMS_sample_${SHEETS.find(x=>x[0]===sc.dataset.scsv)[1].replace(/ /g,'_')}.csv`,sampleCsv(sc.dataset.scsv));
+    const x=e.target.closest('[data-exp]');if(x)downloadFile(`IMS_${SCH[x.dataset.exp].name}_${today()}.csv`,csvOf(x.dataset.exp));
     if(e.target.id==='dDisc')confirmBox('Disconnect from this database on this browser? You will need the URL and key again.',()=>{localStorage.removeItem('ims-sb');S.sb.auth.signOut().finally(()=>location.reload())},'Disconnect');
     if(e.target.id==='dLoadS')confirmBox('Add about 450 sample records for the whole team? You can remove them later.',loadSample,'Add sample');
     if(e.target.id==='dRmS')confirmBox('Remove every sample record for the whole team?',removeSample,'Remove');
