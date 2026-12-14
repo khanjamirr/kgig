@@ -200,6 +200,12 @@ input.ro{background:var(--soft);color:var(--mut);cursor:default;pointer-events:n
   <span class="etclock" id="etClock" title="Everything in this dashboard is in Eastern Time (New York)"></span>
   <span class="sync" id="sync"><i></i><span id="syncTxt">Connecting</span></span>
   <button class="ubtn" id="userBtn" type="button" aria-haspopup="menu"><span class="av" id="uAv">–</span><span><b id="uName"></b><small id="uRole"></small></span></button>
+  <div class="fbar" id="fbar" role="toolbar" aria-label="Period and team">
+    <div class="pnav" id="pnav"><button class="pbtn" id="perPrev" type="button" aria-label="Previous period">‹</button><div class="plbl"><b id="perLbl">This week</b><span id="perRng"></span></div><button class="pbtn" id="perNext" type="button" aria-label="Next period">›</button></div>
+    <button class="btn ghost sm" id="perNow" type="button" hidden>Back to now</button>
+    <div class="tabs" id="perUnit" role="group" aria-label="Period length"></div>
+    <label class="sr" for="fScope">Team</label><select id="fScope" title="Show the whole team, or one manager, leader, POD or recruiter"></select>
+  </div>
 </header>
 
 <style>
@@ -258,12 +264,6 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:800}
 </style>
 <div class="wrap">
   <div class="notice" id="notice" hidden></div>
-  <div class="fbar" id="fbar">
-    <div class="pnav" id="pnav"><button class="pbtn" id="perPrev" type="button" aria-label="Previous period">‹</button><div class="plbl"><b id="perLbl">This week</b><span id="perRng"></span></div><button class="pbtn" id="perNext" type="button" aria-label="Next period">›</button></div>
-    <button class="btn ghost sm" id="perNow" type="button" hidden>Back to now</button>
-    <div class="tabs" id="perUnit" role="group" aria-label="Period length"></div>
-    <label class="sr" for="fScope">Team</label><select id="fScope" title="Show the whole team, or one manager, leader, POD or recruiter"></select>
-  </div>
 
 <style>
 .hero{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -701,7 +701,16 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .bar{background:var(--fill)}
 .bb{border-radius:7px 7px 3px 3px}
 /* pipeline cards in the Candidate tracker */
-.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 10px}.pipeh b{font-size:15px}
+/* the period and team bar lives in the sticky header, so it stays on screen while the page scrolls */
+.top{flex-wrap:wrap;row-gap:10px;padding-bottom:10px}
+.top .fbar{order:10;flex-basis:100%;margin:0;gap:8px}
+.top .pnav{padding:2px;border-radius:12px}.top .pbtn{width:32px;height:32px;font-size:20px}.top .pbtn:disabled{opacity:.3;cursor:default}
+.top .plbl{min-width:150px}.top .plbl b{font-size:13px}.top .plbl span{font-size:11.5px}
+.top .tabs button{min-height:30px;padding:4px 12px;font-size:13px}
+.top .fbar select{min-height:38px;font-size:13px;border-radius:12px}
+.top .fbar #perNow{min-height:32px}
+@media(max-width:860px){.top .fbar{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.top .fbar>*{flex:none}.top .fbar select{max-width:200px}}
 .pipeh .mut{font-size:13px}
 .wk{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:14px}
 @media(max-width:1350px){.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1103,8 +1112,8 @@ function drawLine(el){const d=CH.get(el);if(!d)return;const W=el.clientWidth,H=e
 ${d.series.map(s=>(s.n?esc(s.n)+': ':'')+s.vals[i]).join('\n')}</title></rect>`});
   el.innerHTML=h}
 const bars=(rows,max,c)=>rows.map(([lab,v,extra])=>`<div class="st"><span>${esc(lab)}</span><b>${v}</b><em>${extra??''}</em><div class="bar"><i style="width:${max?Math.min(100,v/max*100):0}%;${c?'--c:'+c:''}"></i></div></div>`).join('');
-const serRg=i=>perRange(PER.u,PER.o+11-i);
-const trend3=(F,id,extra)=>{const w=Array.from({length:12},(_,i)=>M(F,serRg(i)));lineChart($(id),Array.from({length:12},(_,i)=>shortLbl(PER.u,serRg(i))),[{n:'AM screens',c:'var(--mark)',vals:w.map(x=>x.am)},{n:'Client submittals',c:'var(--cs)',vals:w.map(x=>x.ec)},{n:'Interviews',c:'var(--iv)',vals:w.map(x=>x.int)},...(extra?[{n:'Starts',c:'var(--pf)',vals:w.map(x=>x.st)}]:[])])};
+const serRg=i=>perRange(SU(),PER.o+11-i);
+const trend3=(F,id,extra)=>{const w=Array.from({length:12},(_,i)=>M(F,serRg(i)));lineChart($(id),Array.from({length:12},(_,i)=>shortLbl(SU(),serRg(i))),[{n:'AM screens',c:'var(--mark)',vals:w.map(x=>x.am)},{n:'Client submittals',c:'var(--cs)',vals:w.map(x=>x.ec)},{n:'Interviews',c:'var(--iv)',vals:w.map(x=>x.int)},...(extra?[{n:'Starts',c:'var(--pf)',vals:w.map(x=>x.st)}]:[])])};
 const TLEG='<div class="legend"><span><i style="background:var(--mark)"></i>AM screens</span><span><i style="background:var(--cs)"></i>Client submittals</span><span><i style="background:var(--iv)"></i>Interviews</span></div>';
 
 /* ================= modal, menu ================= */
@@ -1136,24 +1145,34 @@ $('nav').addEventListener('click',e=>{if(e.target.closest('a')&&(innerWidth<=860
 const route=()=>{const h=location.hash.slice(1);if(ROUTES.includes(h)&&canRoute(h))return h;return ROUTES.find(canRoute)||'overview'};
 
 /* ================= period and team ================= */
-const UNITS=[['day','Day'],['week','Week'],['month','Month'],['quarter','Quarter'],['year','Year']];
+const UNITS=[['day','Day'],['week','Week'],['month','Month'],['quarter','Quarter'],['year','Year'],['all','All time']];
+/* the first date anything was recorded, for "All time" */
+let DS=null,DSv=-1;
+function dataStart(){if(DSv===S.ver&&DS)return DS;let m=today();try{const V=view();V.cand.forEach(c=>{if(c.amSubDate&&c.amSubDate<m)m=c.amSubDate});V.jobs.forEach(j=>{if(j.date&&j.date<m)m=j.date});V.actRows.forEach(r=>{if(r.date&&r.date<m)m=r.date})}catch(e){}DSv=S.ver;return DS=m}
+/* series and charts in "All time" step by month */
+const SU=()=>PER.u==='all'?'month':PER.u;
+const tRg=()=>PER.u==='all'?null:curRg();
 let PER={u:'week',o:0};
 function perRange(u,o){const t=etDate();let a,b;switch(u){case'day':a=b=addD(t,-o);break;case'week':a=addD(monday(t),-7*o);b=addD(a,6);break;
   case'month':a=new Date(t.getFullYear(),t.getMonth()-o,1);b=new Date(t.getFullYear(),t.getMonth()-o+1,0);break;
   case'quarter':{const q=Math.floor(t.getMonth()/3)*3-3*o;a=new Date(t.getFullYear(),q,1);b=new Date(t.getFullYear(),q+3,0);break}
+  case'all':return[dataStart(),today()];
   default:a=new Date(t.getFullYear()-o,0,1);b=new Date(t.getFullYear()-o,11,31)}return[iso(a),iso(b)]}
-function perLabelOf(u,o){const a=pd(perRange(u,o)[0]);
+function perLabelOf(u,o){if(u==='all')return'All time';const a=pd(perRange(u,o)[0]);
   if(u==='day')return o===0?'Today':o===1?'Yesterday':o===-1?'Tomorrow':a.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   if(u==='week')return o===0?'This week':o===1?'Last week':o===-1?'Next week':'Week of '+fmtD(a);
   if(u==='month')return o===0?'This month':o===1?'Last month':o===-1?'Next month':a.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   if(u==='quarter')return o===0?'This quarter':o===1?'Last quarter':'Q'+(Math.floor(a.getMonth()/3)+1)+' '+a.getFullYear();
   return o===0?'This year':String(a.getFullYear())}
 const shortLbl=(u,r)=>{const a=pd(r[0]);return u==='month'?a.toLocaleDateString('en-US',{month:'short'}):u==='quarter'?'Q'+(Math.floor(a.getMonth()/3)+1):u==='year'?String(a.getFullYear()):fmtD(a)};
-const curRg=()=>perRange(PER.u,PER.o),prevRg=()=>perRange(PER.u,PER.o+1),perLabel=()=>perLabelOf(PER.u,PER.o);
-const prevLabel=()=>({day:'day before',week:'week before',month:'month before',quarter:'quarter before',year:'year before'})[PER.u];
+const curRg=()=>perRange(PER.u,PER.o),prevRg=()=>PER.u==='all'?['1900-01-01','1900-01-01']:perRange(PER.u,PER.o+1),perLabel=()=>perLabelOf(PER.u,PER.o);
+const prevLabel=()=>({all:'before',day:'day before',week:'week before',month:'month before',quarter:'quarter before',year:'year before'})[PER.u];
 function rngText(rg){const a=pd(rg[0]),b=pd(rg[1]),y=a.getFullYear()!==etDate().getFullYear()?', '+a.getFullYear():'';return rg[0]===rg[1]?fmtD(a)+y:fmtD(a)+' – '+fmtD(b)+y}
-function drawPer(){$('perLbl').textContent=perLabel();$('perRng').textContent=rngText(curRg());$('perNow').hidden=PER.o===0||route()==='calendar';$('perUnit').innerHTML=UNITS.map(([k,l])=>`<button type="button" data-u="${k}" aria-pressed="${k===PER.u}">${l}</button>`).join('')}
-const setPer=(u,o)=>{PER={u,o:Math.max(-104,Math.min(600,o))};drawPer();render(true)};
+function drawPer(){$('perLbl').textContent=perLabel();$('perRng').textContent=rngText(curRg());$('perNow').hidden=PER.o===0;$('perPrev').disabled=$('perNext').disabled=PER.u==='all';$('perUnit').innerHTML=UNITS.map(([k,l])=>`<button type="button" data-u="${k}" aria-pressed="${k===PER.u}">${l}</button>`).join('')}
+const setPer=(u,o)=>{PER={u,o:u==='all'?0:Math.max(-104,Math.min(600,o))};
+  /* the calendar jumps to the chosen period */
+  if(route()==='calendar'){calCur=u==='all'?etDate():pd(curRg()[0]);P.cal.view={day:'day',week:'week',month:'month',quarter:'month',year:'month'}[u]||P.cal.view;saveP()}
+  drawPer();render(true)};
 $('perPrev').onclick=()=>setPer(PER.u,PER.o+1);$('perNext').onclick=()=>setPer(PER.u,PER.o-1);$('perNow').onclick=()=>setPer(PER.u,0);
 $('perUnit').onclick=e=>{const b=e.target.closest('[data-u]');if(b)setPer(b.dataset.u,0)};
 const opt=(list,first,cur)=>`<option value="">${esc(first)}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
@@ -1198,7 +1217,7 @@ const askSampleRemove=()=>askPw('Remove all sample data?','Every record marked a
 let editCards=false;
 function ovCtx(){const F=getF(),rg=curRg(),rgp=prevRg(),V=view(),T=today();
   const c={F,rg,rgp,V,T,m:M(F,rg),mp:M(F,rgp)};let se,ld,rc;
-  c.ser=()=>se=se||Array.from({length:12},(_,i)=>{const o=PER.o+11-i,r=perRange(PER.u,o);return{o,r,m:M(F,r)}});
+  c.ser=()=>se=se||Array.from({length:12},(_,i)=>{const o=PER.o+11-i,r=perRange(SU(),o);return{o,r,m:M(F,r)}});
   c.weeks=()=>c.ser().slice(4).map(x=>x.m);
   c.leads=()=>ld=ld||LEADS().filter(l=>(!F.mgr||mgrOf(l)===F.mgr)&&(!F.lead||l===F.lead)).map(l=>({n:l,m:M(Object.assign({},F,{lead:l}),rg)}));
   const wr=PER.u==='week'?rg:weekRg(0);c.wr=wr;c.wlab=PER.u==='week'?perLabel().toLowerCase():'this week';
@@ -1207,10 +1226,10 @@ function ovCtx(){const F=getF(),rg=curRg(),rgp=prevRg(),V=view(),T=today();
 const LIM={S:3,M:5,L:10};
 const dchip=c=>(k)=>'';
 const fmtK=(k,v)=>k==='apr'?(v||0)+'%':['hc','cpfw','ecw'].includes(k)?fmt1(v):(v||0).toLocaleString();
-function chipOf(c,k){const d=c.m[k]-c.mp[k],e=Math.abs(d)<.05;return `<span class="dchip ${e?'':d>0?'up':'dn'}" title="${fmtK(k,c.mp[k])} in the ${prevLabel()}">${e?'→':d>0?'↑':'↓'} ${k==='apr'?Math.abs(d)+' pts':fmt1(Math.abs(d))} vs ${prevLabel()}</span>`}
+function chipOf(c,k){if(PER.u==='all')return'';const d=c.m[k]-c.mp[k],e=Math.abs(d)<.05;return `<span class="dchip ${e?'':d>0?'up':'dn'}" title="${fmtK(k,c.mp[k])} in the ${prevLabel()}">${e?'→':d>0?'↑':'↓'} ${k==='apr'?Math.abs(d)+' pts':fmt1(Math.abs(d))} vs ${prevLabel()}</span>`}
 function sparkMini(vals){const mx=Math.max(1,...vals),n=vals.length,pts=vals.map((v,i)=>`${(i/(n-1||1)*100).toFixed(1)},${(30-v/mx*26).toFixed(1)}`).join(' ');return `<svg class="smini" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,32 ${pts} 100,32" fill="color-mix(in srgb,var(--mark) 10%,transparent)"/><polyline points="${pts}" fill="none" stroke="var(--mark)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function kpiCard(k,lab,feat,note){return{t:lab,def:'S',feat,metric:k,r:(c,sz)=>{const vals=c.weeks().map(w=>w[k]);let h=`<div class="kt"><div><div class="big">${fmtK(k,c.m[k])}</div>${chipOf(c,k)}</div>${sz==='S'?sparkMini(vals):''}</div>${note?`<div class="cnote">${note(c)}</div>`:''}`;
-  if(sz!=='S')h+=spark(vals)+`<div class="cnote">Last 8 ${PER.u}s</div>`;
+  if(sz!=='S')h+=spark(vals)+`<div class="cnote">Last 8 ${SU()}s</div>`;
   if(sz==='L'){const L=c.leads().map(x=>[x.n,+fmt1(x.m[k])]).sort((a,b)=>b[1]-a[1]);h+=`<div style="margin-top:12px">${bars(L,Math.max(1,...L.map(x=>x[1])))}</div>`}
   return h}}}
 /* top / bottom 5 recruiters by client submittals or starts; recruiters absent the whole period are left out */
@@ -1244,8 +1263,8 @@ const CARDS={
   k_spread:{t:'Active spread',def:'S',r:(c)=>`<div class="big">${money(activeSpread(c.F))}<small>/hr</small></div><div class="cnote">About ${money(activeSpread(c.F)*40)} margin a week · FTE fees: ${money(c.m.fte)}</div>`},
   c_trend:{t:'Trend',def:'M',r:(c)=>{const k=P.chartMetric||'ec',ser=c.ser(),vals=ser.map(x=>+fmt1(x.m[k])),mx=Math.max(1,...vals),avg=vals.reduce((a,b)=>a+b,0)/vals.length,ml=MLBL(k);
     return `<div class="trh"><div class="tabs mini">${(TMET.some(x=>x[0]===k)?TMET:[...TMET,[k,ml]]).map(([mk,l])=>`<button type="button" data-tm="${mk}" aria-pressed="${mk===k}">${l}</button>`).join('')}</div></div>
-    <div class="bars">${ser.map((x,i)=>`<button type="button" class="bc${x.o===PER.o?' on':''}" data-po="${x.o}" title="${esc(perLabelOf(PER.u,x.o))}: ${vals[i]} ${esc(ml)}" aria-label="${esc(perLabelOf(PER.u,x.o))}: ${vals[i]} ${esc(ml)}"><span class="bv">${vals[i]}</span><span class="bw"><span class="bb" style="height:${vals[i]/mx*100}%"></span></span><span class="bl">${esc(shortLbl(PER.u,x.r))}</span></button>`).join('')}<i class="avg" style="bottom:${20+avg/mx*140}px" title="Average"></i></div>
-    <div class="cnote">${esc(ml)} per ${PER.u}. Click a bar to jump to it. Dashed line: 12-${PER.u} average, ${avg.toFixed(1)}.</div>`}},
+    <div class="bars">${ser.map((x,i)=>`<button type="button" class="bc${x.o===PER.o?' on':''}" data-po="${x.o}" title="${esc(perLabelOf(SU(),x.o))}: ${vals[i]} ${esc(ml)}" aria-label="${esc(perLabelOf(SU(),x.o))}: ${vals[i]} ${esc(ml)}"><span class="bv">${vals[i]}</span><span class="bw"><span class="bb" style="height:${vals[i]/mx*100}%"></span></span><span class="bl">${esc(shortLbl(SU(),x.r))}</span></button>`).join('')}<i class="avg" style="bottom:${20+avg/mx*140}px" title="Average"></i></div>
+    <div class="cnote">${esc(ml)} per ${SU()}. Click a bar to jump to it. Dashed line: 12-${SU()} average, ${avg.toFixed(1)}.</div>`}},
   c_tat:{t:'Turnaround (TAT)',def:'S',r:(c)=>{const L=c.V.cand.filter(x=>x.vmsSubmitted&&x.vmsSubmittedAt&&okF(sc('cand',x),c.F)&&inR(x.vmsSubmittedAt.slice(0,10),c.rg)).map(tatOf),st=tatStats(L);
     return`<div class="big">${dur(st.apprAvg)}</div><div class="cnote" style="margin-top:2px">AM approval → client submission, average</div><div class="cnote">Screening call → client submission <b>${dur(st.callAvg)}</b> · ${st.n} submitted</div>${canRoute('progress')&&canSec('progress.tat')?'<button class="link" data-go="progress" type="button" style="margin-top:6px;text-align:left;font-size:13px">Open the TAT report →</button>':''}`}},
   c_funnel:{t:'Conversion funnel',def:'M',r:(c)=>{const m=c.m;return STAGES.map(([l,a,b,bm])=>{const r=ratio(m[b],m[a]);return `<div class="st"><span>${l} <span class="mut">· aim ${Math.round(bm*100)}%</span></span><b>${m[a]?Math.round(r*100)+'%':'—'}</b><em>${m[b]}/${m[a]}</em><div class="bar"><i style="width:${Math.min(100,r*100)}%;--c:${!m[a]?'var(--oh)':r>=bm?'var(--cs)':r>=bm*.7?'var(--pf)':'var(--rj)'}"></i></div></div>`}).join('')}},
@@ -1316,7 +1335,7 @@ $('cards').addEventListener('click',e=>{const card=e.target.closest('[data-card]
   if(editCards)return;
   const rk=e.target.closest('[data-rk]');if(rk){const[w,b]=rk.dataset.rk.split('|');P.rank=Object.assign({},P.rank,{[w]:b});saveP();renderOverview();return}
   const tm=e.target.closest('[data-tm]');if(tm){P.chartMetric=tm.dataset.tm;saveP();renderOverview();return}
-  const po=e.target.closest('[data-po]');if(po){setPer(PER.u,+po.dataset.po);return}
+  const po=e.target.closest('[data-po]');if(po){setPer(SU(),+po.dataset.po);return}
   const at=e.target.closest('[data-att]');if(at){attDetail(at.dataset.att);return}
   const ld=e.target.closest('[data-lead]');if(ld){if(canRoute('leaders')&&canSec('leaders.detail')){SCOPE='lead:'+ld.dataset.lead;fillFilters();location.hash='leaders'}else setScope('lead',ld.dataset.lead);return}
   const rc=e.target.closest('[data-rec]');if(rc){setScope('rec',rc.dataset.rec);return}
@@ -1407,7 +1426,7 @@ function buildEntry(){const tabs=ETABS.filter(([k])=>can(k));if(!tabs.some(t=>t[
 $('eNewCand').onclick=()=>openDrawer('cand',null);$('eNewJob').onclick=()=>openDrawer('jobs',null);$('eAll').onclick=exportAll;
 function refreshEntry(){if(P.entry==='cand')refreshCand();else refreshGeneric()}
 function buildCand(){const k='cand',b=$('entryBody');
-  b.innerHTML=`<div class="pipeh"><div class="tabs seg" id="ePer" role="group" aria-label="Period"></div><span class="mut" id="wkRng"></span></div><div class="wk" id="wkCards" role="group" aria-label="Pipeline"></div><div id="stgChip"></div>
+  b.innerHTML=`<div class="pipeh"><b id="wkLbl"></b><span class="mut" id="wkRng"></span></div><div class="wk" id="wkCards" role="group" aria-label="Pipeline"></div><div id="stgChip"></div>
   <div class="etool"><div class="search">${SRCH}<input id="eSearch" type="search" placeholder="Search candidate, client, job, recruiter" aria-label="Search" value="${esc(eQ)}"></div><label class="sr" for="eRoute">Route</label><select id="eRoute">${opt(O.route,'All routes',eRoute)}</select>
   <div class="sp">${isAdmin()?'<button class="btn ghost sm" id="eCols" type="button" title="Choose and arrange the table columns for everyone">Columns</button>':''}${can(k,'import')?'<button class="btn ghost sm" id="eImp" type="button">Import from Excel</button>':''}${can(k,'export')?'<button class="btn ghost sm" id="eDl" type="button">Download CSV</button>':''}</div></div>
   <div class="tcard"><div class="scroll" id="eTbl"></div><div class="tfoot" id="eCount"></div></div>`;
@@ -1479,19 +1498,18 @@ function colsDialog(){if(!isAdmin())return;const CCOL=CCOLS();let on=candCols().
   L.ondrop=e=>{const r=e.target.closest('[data-ck]');if(!dk||!r)return;e.preventDefault();const from=order.indexOf(dk);order.splice(from,1);order.splice(order.indexOf(r.dataset.ck)+(from<=order.indexOf(r.dataset.ck)?1:0),0,dk);dk=null;draw()};
   L.ondragend=()=>{dk=null;L.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))}}
 let DUE=new Set();
-function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase(),ed=can('cand','edit')&&!V.sample,F=getF(),rg=ePerRg();
+function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase(),ed=can('cand','edit')&&!V.sample,F=getF(),rg=tRg();
   DUE=new Set(pendingUpd(F).map(o=>o.c.id));
-  if(eStat&&STG2CARD[eStat]){eWk=STG2CARD[eStat];P.ePer2='all';eStat=''}
+  if(eStat&&STG2CARD[eStat]){eWk=STG2CARD[eStat];eStat=''}
   const inScope=V.cand.filter(c=>okF(sc('cand',c),F));
-  $('ePer').innerHTML=EPER.map(([k,l])=>`<button type="button" data-eper="${k}" aria-pressed="${(P.ePer2||'all')===k}">${l}</button>`).join('');
-  $('wkRng').textContent=rg?rngText(rg):'Everything recorded';
+  $('wkLbl').textContent=perLabel();$('wkRng').textContent=rg?rngText(rg):'Everything recorded';
   $('wkCards').innerHTML=PCARD.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"${k==='pend'?' title="Everyone still waiting for feedback, whatever the period"':''}><span><i></i>${l}</span><b>${n}</b>${k==='pend'?'<small>waiting now</small>':''}</button>`}).join('');
   $('stgChip').innerHTML=eStat?`<button type="button" class="fchip" data-stg="">Stage: ${esc(eStat)} <span aria-hidden="true">×</span></button>`:'';
   const wf=PCARD.find(x=>x[0]===eWk);
   const base=inScope.filter(c=>(wf?wf[3](c,rg):activeIn(c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
   const rows=base.sort((a,b)=>(DUE.has(b.id)?1:0)-(DUE.has(a.id)?1:0)||String(b.amSubDate||'').localeCompare(String(a.amSubDate||''))||(b.updatedAt||0)-(a.updatedAt||0));
   const cols=candCols(),C=CCOLS();
-  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' · '+(EPER.find(x=>x[0]===(P.ePer2||'all'))||[])[1].toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
+  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' · '+perLabel().toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
   $('eTbl').innerHTML=rows.length?`<table class="tbl sortable"><thead><tr>${cols.map(k=>`<th>${esc(C[k][0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,600).map(c=>`<tr class="click${DUE.has(c.id)?' due':''}" data-row="${esc(c.id)}" tabindex="0">${cols.map(k=>`<td class="${k==='next'||k==='comments'||k==='remarks'?'wrap':''}">${C[k][1](c,ed)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>600?'<p class="sub" style="padding:10px 14px">Showing the newest 600. Search to narrow down.</p>':''}`
     :`<div class="empty"><b>${inScope.length?'Nothing here':'No candidates yet'}</b>${inScope.length?'Pick another card or period, or clear the search.':can('cand','edit')?'Use “+ New candidate” when an account manager approves a profile, or import from Excel.':''}</div>`}
 function vmsDialog(id){const c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];if(!c||!raw)return;
@@ -1499,7 +1517,7 @@ function vmsDialog(id){const c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];i
   [['Cancel','ghost',null],['Yes, mark submitted','',async()=>{const v=etStr(Date.now());
     try{await put('cand',id,Object.assign({},raw,{vmsSubmitted:true,vmsSubmittedAt:v,clientSubDate:raw.clientSubDate||csDate(c)}));toast(c.candidate+' marked as submitted to the client')}catch(e){$('vmsMsg').textContent=e.message;return false}}]])}
 function refreshGeneric(){const k=P.entry,s=SCH[k];if(!s||!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase();
-  const F=getF(),rows=V[k].filter(r=>okF(sc(k,r),F)&&(!eStat||r[s.stat]===eStat)&&(!q||s.f.some(([f])=>String(r[f]??'').toLowerCase().includes(q)))).sort((a,b)=>String(b[s.date]||'').localeCompare(String(a[s.date]||''))||(b.updatedAt||0)-(a.updatedAt||0));
+  const F=getF(),rgT=tRg(),rows=V[k].filter(r=>okF(sc(k,r),F)&&(!rgT||inR(r[s.date],rgT))&&(!eStat||r[s.stat]===eStat)&&(!q||s.f.some(([f])=>String(r[f]??'').toLowerCase().includes(q)))).sort((a,b)=>String(b[s.date]||'').localeCompare(String(a[s.date]||''))||(b.updatedAt||0)-(a.updatedAt||0));
   $('eCount').textContent=`${rows.length} of ${V[k].length} ${s.name.toLowerCase()}${V.sample?' · sample data is read-only':''}${can(k,'edit')&&!V.sample?' · click a row to edit':' · click a row for details'}`;
   const cell=(r,c)=>{const v=r[c];if(c===s.stat||c==='clientSub')return v?`<span class="pill" style="--c:${SC[v]||'var(--oh)'}">${esc(v)}</span>`:'<span class="mut">—</span>';
     if(c==='candidate'&&k!=='plc')return `<b>${esc(v)}</b><small>${esc(r.jobTitle)}</small>`;
@@ -1613,7 +1631,7 @@ function buildAct(){const b=$('entryBody'),ed=can('act','edit');
   $('aDate').onchange=e=>go(e.target.value||today());$('aPrev').onclick=()=>go(iso(addD(pd(actDate),-1)));$('aNext').onclick=()=>go(iso(addD(pd(actDate),1)));$('aToday').onclick=()=>go(today());
   if($('aSave'))$('aSave').onclick=saveAct;drawAct()}
 const canAB=()=>isAdmin()||can('act.absent','edit');
-function drawAct(){const V=view(),doc=(V.sample?SAMPLE.act:S.D.act)[actDate]||{rows:{}},rs=recsIn(getF()),ed=can('act','edit')&&!V.sample,ab=canAB()&&!V.sample;let tj=0,tc=0,ta=0,te=0,na=0;
+function drawAct(){const rgA=tRg();if(rgA&&!inR(actDate,rgA))actDate=inR(today(),rgA)?today():rgA[1]<today()?rgA[1]:rgA[0];if($('aDate')){$('aDate').value=actDate;$('aDate').min=rgA?rgA[0]:'';$('aDate').max=rgA?rgA[1]:''}const V=view(),doc=(V.sample?SAMPLE.act:S.D.act)[actDate]||{rows:{}},rs=recsIn(getF()),ed=can('act','edit')&&!V.sample,ab=canAB()&&!V.sample;let tj=0,tc=0,ta=0,te=0,na=0;
   const body=rs.map(r=>{const v=(doc.rows||{})[r]||{},am=V.I.am[r+'|'+actDate]||0,ec=V.I.ec[r+'|'+actDate]||0;if(v.ab)na++;else{tj+=num(v.jobs);tc+=num(v.cpf)}ta+=am;te+=ec;
     const inp=(a,val)=>ed?`<input type="number" min="0" inputmode="numeric" data-a="${a}" data-r="${esc(r)}" value="${esc(val??'')}" aria-label="${a==='jobs'?'Jobs worked':'CPF'} for ${esc(r)}"${v.ab?' disabled':''}>`:esc(val||'—');
     return `<tr class="${v.ab?'abs':''}" data-ar="${esc(r)}"><td class="nw"><b>${esc(r)}</b>${v.ab?' <span class="pill" style="--c:var(--oh)">AB</span>':''}</td><td class="nw mut">${esc(leadOf(r))}</td><td class="nw mut">${esc(podOf(r))}</td><td class="c">${ab?`<label class="sw"><input type="checkbox" data-ab="${esc(r)}"${v.ab?' checked':''} aria-label="${esc(r)} absent"><span></span></label>`:v.ab?'AB':'<span class="mut">—</span>'}</td><td class="n">${inp('jobs',v.jobs)}</td><td class="n">${inp('cpf',v.cpf)}</td><td class="n">${am}</td><td class="n">${ec}</td></tr>`}).join('');
@@ -1638,14 +1656,14 @@ const myPending=()=>{const L=pendingUpd(null);return seesTeam()?L:L.filter(o=>is
 let acTab='';
 function renderActions(){const el=$('v-actions'),all=myPending(),team=seesTeam(),mine=all.filter(o=>isMine(o.c)),F=getF(),ed=can('cand','edit')&&!view().sample;
   if(!team)acTab='mine';else if(!acTab)acTab='team';
-  const list=(acTab==='mine'?mine:all).filter(o=>okF(sc('cand',o.c),F));
+  const rgA=tRg(),inTeam=(acTab==='mine'?mine:all).filter(o=>okF(sc('cand',o.c),F)),list=inTeam.filter(o=>!rgA||inR(o.c.screeningDate,rgA)),outside=inTeam.length-list.length;
   const by={};list.forEach(o=>(by[o.c.recruiter||'—']=by[o.c.recruiter||'—']||[]).push(o));
-  el.innerHTML=`<div class="rhead"><div><h2>${list.length?list.length+' candidate'+(list.length===1?' needs':'s need')+' a status update':'All statuses are up to date'}</h2><p class="sub">The screening call is over but the account manager's feedback is not recorded yet. Times are Eastern (New York).</p></div>
+  el.innerHTML=`<div class="rhead"><div><h2>${list.length?list.length+' candidate'+(list.length===1?' needs':'s need')+' a status update':'All statuses are up to date'}</h2><p class="sub">The screening call is over but the account manager's feedback is not recorded yet. Times are Eastern (New York).${outside?` <button class="link" type="button" data-acall>${outside} more screened outside ${esc(perLabel().toLowerCase())}: show all time</button>`:''}</p></div>
     ${team?`<div class="tabs" role="tablist"><button type="button" data-act="mine" aria-selected="${acTab==='mine'}">My entries <b>${mine.length}</b></button><button type="button" data-act="team" aria-selected="${acTab==='team'}">${fullAcc()?'Everyone':'My team'} <b>${all.length}</b></button></div>`:''}</div>
     ${list.length?Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([r,L])=>`<h3 class="wkh"><b>${esc(r)}</b> ${esc(leadOf(r))} · ${L.length}</h3><div class="ac">${L.map(({c,late})=>`<div class="aci" data-acid="${esc(c.id)}"><div><b>${esc(c.candidate)}</b><small>${esc(c.endClient)} · ${esc(c.jobTitle)}</small></div><div><span class="late">${dur(late)} overdue</span><small>Screened ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')} ${esc(String(c.timeZone||'').split(' ')[0])} · AM ${esc(c.accountManager||'—')}</small></div>
       <div class="acts">${ed?`<button class="btn sm" data-acok type="button">Approved</button><button class="btn ghost sm" data-acrej type="button">Rejected</button><button class="btn ghost sm" data-acopen type="button">Open</button>`:`<button class="btn ghost sm" data-acopen type="button">View</button>`}</div></div>`).join('')}</div>`).join('')
       :`<div class="panel"><div class="empty"><b>Nothing waiting</b>${acTab==='mine'&&team?'None of your own entries need an update. Check “'+(fullAcc()?'Everyone':'My team')+'” for the rest.':'Every screening that has happened has its feedback recorded.'}</div></div>`}`}
-$('v-actions').addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(t){acTab=t.dataset.act;renderActions();return}
+$('v-actions').addEventListener('click',async e=>{if(e.target.closest('[data-acall]')){setPer('all',0);return}const t=e.target.closest('[data-act]');if(t){acTab=t.dataset.act;renderActions();return}
   const it=e.target.closest('[data-acid]');if(!it)return;const id=it.dataset.acid,c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];if(!c)return;
   if(e.target.closest('[data-acopen]')){if(raw&&can('cand','edit')&&!view().sample){P.entry='cand';saveP();openDrawer('cand',id)}else showRecord('cand',c);return}
   if(!raw)return;const at=etStr(Date.now());
@@ -1743,7 +1761,7 @@ function renderLeaders(){const el=$('v-leaders'),F=getF(),rg=curRg(),rgp=prevRg(
   let h=`<div class="rhead"><div><h2>${esc(F.lead)}</h2><p class="sub">IMS Leader · manager ${esc(mgrOf(F.lead)||'—')} · ${recsIn({lead:F.lead}).length} recruiters · ${esc(perLabel())}</p></div>${cmp?'<button class="btn ghost sm" data-clear="1" type="button">← All leaders</button>':''}</div>`;
   if(det)h+=kpiRow(m,M(f,rgp))
     +`<div class="two"><div class="panel"><h2>Conversion against the team</h2><p class="sub">Team is the average across ${esc(F.mgr||'everyone')}</p><table class="tbl"><thead><tr><th>Stage</th><th class="n">${esc(F.lead.split(' ')[0])}</th><th class="n">Team</th><th class="n">Aim</th></tr></thead><tbody>${STAGES.map(([l,a,b,bm])=>{const r=ratio(m[b],m[a]),t=ratio(team[b],team[a]);return `<tr><td>${l}</td><td class="n" style="color:${!m[a]?'':r>=t?'var(--cs)':'var(--rj)'};font-weight:800">${m[a]?Math.round(r*100)+'%':'—'}</td><td class="n">${team[a]?Math.round(t*100)+'%':'—'}</td><td class="n mut">${Math.round(bm*100)}%</td></tr>`}).join('')}<tr><td>Client submittals per recruiter</td><td class="n" style="font-weight:800">${(m.ec/nL).toFixed(1)}</td><td class="n">${(team.ec/nT).toFixed(1)}</td><td></td></tr></tbody></table></div>
-    <div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${PER.u}s · hover for values</p>${TLEG}<div class="fig"><svg id="ldTrend"></svg></div></div></div>`
+    <div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${SU()}s · hover for values</p>${TLEG}<div class="fig"><svg id="ldTrend"></svg></div></div></div>`
     +`<div class="panel"><h2>Recruiters</h2><p class="sub">${esc(perLabel())} · click a heading to sort</p>${metricTable(recsIn({lead:F.lead,pod:F.pod}).map(r=>({n:r,sub:podOf(r),nr:1,m:M({rec:r},rg)})).sort((a,b)=>b.m.ec-a.m.ec),'Recruiter',false,false)}</div>`;
   if(canSec('leaders.sheet'))h+=`<div class="panel">${weekSheet(recsIn({lead:F.lead}))}</div>`;
   if(canSec('leaders.pipeline'))h+=pipeLists(f);
@@ -1774,7 +1792,7 @@ function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(
     h+=`<div class="two"><div class="panel"><h2>This week</h2><p class="sub">Day ${dW} of 5 · the dark tick is where the team should be by today</p>${prog('CPF',wk.cpf,T.cpf*pW,dW/5)}${prog('AM screens',wk.am,T.am*pW,dW/5)}${prog('Client submittals',wk.ec,T.ec*pW,dW/5)}${prog('Interviews',wk.int,T.int*pW,dW/5)}</div>
     <div class="panel"><h2>This month</h2><p class="sub">Day ${now.getDate()} of ${dimo}</p>${prog('CPF',mo.cpf,T.cpf*pM,mf)}${prog('AM screens',mo.am,T.am*pM,mf)}${prog('Client submittals',mo.ec,T.ec*pM,mf)}${prog('Interviews',mo.int,T.int*pM,mf)}${prog('Starts',mo.st,T.starts,mf)}</div></div>`}
   if(canSec('progress.trend')){const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return{l:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}),m:M(F,[iso(d),iso(new Date(d.getFullYear(),d.getMonth()+1,0))])}});
-    h+=`<div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${PER.u}s up to ${esc(perLabel().toLowerCase())} · hover for values</p>${TLEG.replace('</div>','<span><i style="background:var(--pf)"></i>Starts</span></div>')}<div class="fig" style="min-height:280px"><svg id="pgTrend"></svg></div></div>
+    h+=`<div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${SU()}s up to ${esc(perLabel().toLowerCase())} · hover for values</p>${TLEG.replace('</div>','<span><i style="background:var(--pf)"></i>Starts</span></div>')}<div class="fig" style="min-height:280px"><svg id="pgTrend"></svg></div></div>
     <div class="panel"><h2>Month by month</h2><p class="sub">Last six months · click a heading to sort</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>Month</th>${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→EC</th><th class="n">EC→Int</th><th class="n">FTE fees</th></tr></thead><tbody>${months.map(x=>`<tr><td class="nw"><b>${x.l}</b></td>${MET.map(([k])=>`<td class="n">${x.m[k]}</td>`).join('')}<td class="n">${pct(x.m.ec,x.m.am)}</td><td class="n">${pct(x.m.int,x.m.ec)}</td><td class="n">${money(x.m.fte)}</td></tr>`).join('')}</tbody></table></div></div>`}
   if(canSec('progress.board')){const top=recsIn(F).map(r=>({n:r,m:M({rec:r},rg)})).sort((a,b)=>b.m.ec-a.m.ec||b.m.am-a.m.am).slice(0,10);
     const cl={};V.subs.filter(s0=>inR(s0.date,rg)&&okF(sc('subs',s0),F)).forEach(s0=>{const c=cl[s0.endClient]=cl[s0.endClient]||{am:0,ec:0,int:0};c.am++;if(s0.clientSub==='YES')c.ec++});V.ints.filter(i=>inR(i.intReceived,rg)&&okF(sc('ints',i),F)).forEach(i=>{const c=cl[i.client]=cl[i.client]||{am:0,ec:0,int:0};c.int++});
@@ -2119,7 +2137,7 @@ async function signOut(){try{sessionStorage.removeItem('ims-ac')}catch(e){}try{a
 let lastRoute=null;
 function render(full){if(!document.body.classList.contains('in'))return;const r=route();
   if(r!==lastRoute){full=true;lastRoute=r;ROUTES.forEach(n=>$('v-'+n).hidden=n!==r);markNav();const[t,d]=TITLES[r];$('pageTitle').textContent=t;$('pageDesc').textContent=d;document.title=t+' · IMS Screening Scheduler';CH.forEach((v,el)=>{if(!document.body.contains(el))CH.delete(el)});entryBuilt=null;closeDrawer();window.scrollTo(0,0)}
-  $('fbar').hidden=r==='settings'||((r==='entry'||r==='actions')&&!teamPicker());$('pnav').hidden=$('perUnit').hidden=r==='calendar'||r==='entry'||r==='actions';drawPer();if(r==='entry'||r==='actions')$('perNow').hidden=true;
+  $('fbar').hidden=r==='settings';$('fScope').hidden=(r==='entry'||r==='actions')&&!teamPicker();drawPer();
   notice();acBadge();setTimeout(acPopup,600);
   try{if(r==='overview')renderOverview();else if(r==='entry'){if(full||entryBuilt!==P.entry)buildEntry();else if(SCH[P.entry])refreshEntry()}else if(r==='calendar')renderCalendar();else if(r==='leaders')renderLeaders();else if(r==='managers')renderManagers();else if(r==='progress')renderProgress();else if(r==='actions')renderActions();else if(r==='reports')renderPivot();else if(r==='settings'){if(full)renderSettings(true)}}
   catch(e){console.error(e);$('v-'+r).insertAdjacentHTML('afterbegin','<div class="notice"><i></i><span>Something went wrong drawing this page. Try changing a filter or reloading.</span></div>')}}
