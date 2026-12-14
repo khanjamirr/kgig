@@ -701,7 +701,7 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .bar{background:var(--fill)}
 .bb{border-radius:7px 7px 3px 3px}
 /* pipeline cards in the Candidate tracker */
-.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 10px}.pipeh b{font-size:15px}
+.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 10px}.pipeh b{font-size:15px}.agenda h3 .mix{font-weight:500;color:var(--mut);margin-left:6px;font-size:13px}
 /* the period and team bar lives in the sticky header, so it stays on screen while the page scrolls */
 .top{flex-wrap:wrap;row-gap:10px;padding-bottom:10px}
 .top .fbar{order:10;flex-basis:100%;margin:0;gap:8px}
@@ -716,7 +716,7 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:1350px){.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wk button{justify-content:space-between;min-height:92px}
 .trh{margin:0 0 10px;justify-content:flex-start}
-.frwrap{max-height:560px;overflow:auto}.frt thead th{position:sticky;top:0;z-index:1}
+.frwrap{max-height:560px;overflow:auto}.frt tr.off td{color:var(--mut)}.frt tr.off td b{font-weight:500;text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mut) 60%,transparent)}.frt td.c,.frt th.c{text-align:center;width:110px}.frt thead th{position:sticky;top:0;z-index:1}
 .wk button{border-radius:16px;padding:12px 14px 13px;background:var(--panel);transition:transform .12s,box-shadow .15s,background .15s}
 .wk button:hover{transform:translateY(-1px)}
 .wk span{font-size:13px;font-weight:600;color:var(--mut)}
@@ -846,7 +846,14 @@ plc:{name:'Placements',one:'placement',date:'startDate',stat:'status',f:[['count
 const LBL={};Object.values(SCH).forEach(s=>s.f.forEach(f=>LBL[f[0]]=LBL[f[0]]||f[1]));
 /* fields the admin adds in Settings › Fields; their values live in the row's "extra" */
 const CF=k=>(S.cfg.cfields||[]).filter(c=>c.sheet===k).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.label).localeCompare(String(b.label)));
-const FIELDS=k=>SCH[k]?[...SCH[k].f,...(k==='cand'||k==='jobs'?CF(k).map(c=>['cf_'+c.key,c.label,c.type,c.required?1:0,c.type==='sel'?(c.options||[]):undefined]):[])]:[];
+/* admin field set-up, saved for everyone: {cand:{field:{off:true,req:true}},jobs:{…}} */
+const FCFG=k=>((S.cfg.fcfg||{})[k]||{});
+/* the workflow needs these fields: they cannot be removed, and the first group is always required */
+const LOCK_ON={cand:['candidate','route','amSubDate','recruiter','amFeedback','vmsSubmitted'],jobs:['client','jobTitle','date','status']};
+const LOCK_REQ={cand:['candidate','route','amSubDate'],jobs:['client','jobTitle']};
+const fOff=(k,f)=>!(LOCK_ON[k]||[]).includes(f)&&!!(FCFG(k)[f]||{}).off;
+const FIELDS0=k=>SCH[k]?[...SCH[k].f,...(k==='cand'||k==='jobs'?CF(k).map(c=>['cf_'+c.key,c.label,c.type,c.required?1:0,c.type==='sel'?(c.options||[]):undefined]):[])]:[];
+const FIELDS=k=>FIELDS0(k).map(f=>{const o=FCFG(k)[f[0]];let req=f[3];if(o&&o.req!==undefined)req=o.req?1:0;if((LOCK_REQ[k]||[]).includes(f[0]))req=1;if(f[2]==='dtl')req=0;return[f[0],f[1],f[2],req,f[4]]});
 const FLD=k=>Object.fromEntries(FIELDS(k).map(f=>[f[0],f]));
 const lbl=(k,f)=>(FIELDS(k).find(x=>x[0]===f)||[])[1]||LBL[f]||f;
 /* groups of the form, with custom fields added to the group the admin chose */
@@ -854,7 +861,7 @@ function GROUPS(k){const g=(SCH[k].g||[]).map(([n,keys,show])=>[n,[...keys],show
   if(extra.length){const ni=g.findIndex(x=>x[0]==='Notes');g.splice(ni<0?g.length:ni,0,['Additional details',extra])}return g}
 const GRPNAMES=k=>[...(SCH[k].g||[]).map(x=>x[0]),'Additional details'];
 /* what this role may do with a field: edit (default), view or hidden. Admins always edit. */
-const fAcc=(k,f)=>isAdmin()?'edit':((S.frights||{})[k+'|'+f]||'edit');
+const fAcc=(k,f)=>fOff(k,f)?'hidden':isAdmin()?'edit':((S.frights||{})[k+'|'+f]||'edit');
 const getv=(r,f)=>f.startsWith('cf_')?(r[f]!==undefined?r[f]:((r._x||{})[f.slice(3)]??'')):r[f];
 const SC={'Client Submittal':'var(--cs)','Screening Scheduled':'var(--ss)','Pending Feedback - AM':'var(--pf)','Rejected':'var(--rj)','Scheduled':'var(--ss)','Completed - Feedback Pending':'var(--pf)','Next Round':'var(--iv)','Offered':'var(--cs)','Backout':'var(--rj)','On Hold':'var(--oh)','Open':'var(--cs)','Closed':'var(--oh)','Filled':'var(--ss)','Offer Accepted':'var(--pf)','Started':'var(--cs)','Active':'var(--cs)','Ended':'var(--oh)','YES':'var(--cs)','NO':'var(--rj)','Pending':'var(--pf)'};
 
@@ -973,7 +980,7 @@ async function loadKind(k){const rows=await fetchAll(TBL[k]);S.D[k]=k==='act'?ac
 async function loadTeam(){const[l,r,p,s,cl,cf]=await Promise.all([fetchAll('leaders'),fetchAll('recruiters'),fetchAll('pods'),fetchAll('app_settings'),fetchAll('clients').catch(()=>[]),fetchAll('custom_fields').catch(()=>[])]);S.cfg.cfields=cf;
   S.cfg.clients=cl.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.roster=(l.length||r.length||p.length)?{leaders:Object.fromEntries(l.map(x=>[x.name,x.manager||''])),recs:Object.fromEntries(r.map(x=>[x.name,{lead:x.leader||'',pod:x.pod||''}])),pods:p.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.name)}:{leaders:{},recs:{},pods:[]};
-  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
+  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const fc=s.find(x=>x.key==='field_config');S.cfg.fcfg=fc&&fc.value||{};const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
 async function loadProfiles(){try{const ps=await fetchAll('profiles','id,display_name,email');S.profiles=Object.fromEntries(ps.map(p=>[p.id,p]))}catch(e){}}
 async function loadAll(){setSync('','Loading');await Promise.all([...KINDS.map(loadKind),loadTeam(),loadProfiles(),S.sb.rpc('has_any_data').then(r=>{S.anyData=!!(r&&r.data)},()=>{})]);S.ready=true;setSync('ok','Live');bump()}
 const hasData=()=>KINDS.some(k=>Object.keys(S.D[k]).length);
@@ -1598,6 +1605,7 @@ $('dForm').addEventListener('submit',async e=>{e.preventDefault();const k=P.entr
   const prevR=editing?S.D[k][editing]:null;
   FIELDS(k).forEach(([f,l,t,r])=>{const el=$('f_'+f);if(!el){if(prevR)d[f]=getv(prevR,f);else if(f==='route')d[f]='Screening';return}el.classList.remove('bad');let v=t==='bool'?el.checked:el.value.trim();if(t==='num'&&v!=='')v=num(v);d[f]=v;if(r&&(v===''||v==null)&&fAcc(k,f)==='edit'&&!el.closest('fieldset').hidden)miss.push(f)});
   if(k==='cand'){const vis=f=>{const el=$('f_'+f);return el&&!el.closest('fieldset').hidden};if(d.screeningTime&&!d.timeZone&&vis('timeZone'))miss.push('timeZone');if(d.interviewTime&&!d.interviewTz)miss.push('interviewTz');if(rejShown(d)&&!d.rejectReason&&vis('rejectReason')&&fAcc('cand','rejectReason')==='edit')miss.push('rejectReason')}
+  if('route' in d&&!d.route)d.route='Screening';   /* the database needs a route */
   if(miss.length){miss.forEach(f=>$('f_'+f).classList.add('bad'));$('f_'+miss[0]).focus();say('Please fill in: '+[...new Set(miss)].map(f=>f==='rejectReason'?'a rejection reason':lbl(k,f)).join(', '));return}
   if(k==='cand'){if(d.vmsSubmitted&&!isCS(d)){say('Mark the client submittal first: AM approval, a passed assessment, or the No screening route.');return}
     const stamp=etStr(Date.now());if(d.vmsSubmitted&&!d.vmsSubmittedAt)d.vmsSubmittedAt=stamp;if(!d.vmsSubmitted)d.vmsSubmittedAt='';if(d.amFeedback&&!d.amFeedbackAt)d.amFeedbackAt=stamp;if(!d.amFeedback)d.amFeedbackAt='';
@@ -1690,6 +1698,8 @@ function calEvents(F){const ev=[];
   return ev}
 function calRange(v){const t=new Date(calCur.getFullYear(),calCur.getMonth(),calCur.getDate());
   if(v==='day')return[t];if(v==='3day')return[0,1,2].map(i=>addD(t,i));if(v==='work')return[0,1,2,3,4].map(i=>addD(monday(t),i));if(v==='week')return[0,1,2,3,4,5,6].map(i=>addD(monday(t),i));return[]}
+/* what a day's number is made of, e.g. "2 Screenings · 1 Interview · 1 Start" */
+const dayMix=a=>{const n={};a.forEach(e=>n[e.k]=(n[e.k]||0)+1);return Object.keys(CT).filter(k=>n[k]).map(k=>{const w=CT[k][0].replace(/s$/,'');return n[k]+' '+(n[k]===1?w:CT[k][0])}).join(' · ')};
 const evChip=e=>`<div class="ad" style="--c:${CT[e.k][1]}" data-ev="${esc(e.src.join('|'))}" title="${esc(e.title+' · '+e.sub)}">${e.t?esc(e.t)+' ':''}${esc(e.title)}</div>`;
 function renderCalendar(){const v=P.cal.view,F=getF(),T=today(),types=P.cal.types,all=calEvents(F),ev=all.filter(e=>types[e.k]&&canSec('calendar.'+e.k)),by={},nS={};ev.forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
   if(canSec('calendar.scr'))all.forEach(e=>{if(e.k==='scr')nS[e.d]=(nS[e.d]||0)+1});const scrc=d=>nS[d]?`<span class="scrc">(${nS[d]} Screening${nS[d]===1?'':'s'})</span>`:'';
@@ -1698,10 +1708,10 @@ function renderCalendar(){const v=P.cal.view,F=getF(),T=today(),types=P.cal.type
   const b=$('calBody');
   if(v==='month'){const m0=new Date(calCur.getFullYear(),calCur.getMonth(),1),m1=new Date(calCur.getFullYear(),calCur.getMonth()+1,0);$('calTitle').textContent=m0.toLocaleDateString('en-US',{month:'long',year:'numeric'});
     let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
-    for(let d=monday(m0);d<=m1||d.getDay()!==1;d=addD(d,1)){const k=iso(d),a=(by[k]||[]).sort((x,y)=>(x.t||'').localeCompare(y.t||''));h+=`<div class="mc${d.getMonth()!==m0.getMonth()?' out':''}${k===T?' today':''}${d.getDay()%6===0?' we':''}"><div class="dn">${d.getDate()}${a.length?`<b>${a.length}</b>`:''}</div>${scrc(k)}${a.slice(0,4).map(evChip).join('')}${a.length>4?`<button class="link" style="font-size:12px;text-align:left" data-day="${k}" type="button">+${a.length-4} more</button>`:''}</div>`}
+    for(let d=monday(m0);d<=m1||d.getDay()!==1;d=addD(d,1)){const k=iso(d),a=(by[k]||[]).sort((x,y)=>(x.t||'').localeCompare(y.t||''));h+=`<div class="mc${d.getMonth()!==m0.getMonth()?' out':''}${k===T?' today':''}${d.getDay()%6===0?' we':''}"><div class="dn">${d.getDate()}${a.length?`<b title="${esc(dayMix(a))}">${a.length}</b>`:''}</div>${scrc(k)}${a.slice(0,4).map(evChip).join('')}${a.length>4?`<button class="link" style="font-size:12px;text-align:left" data-day="${k}" type="button">+${a.length-4} more</button>`:''}</div>`}
     b.innerHTML=`<div class="mgrid">${h}</div>`;return}
   if(v==='agenda'){const s=new Date(calCur.getFullYear(),calCur.getMonth(),calCur.getDate());$('calTitle').textContent=fmtD(s)+' – '+fmtD(addD(s,13));let h='';
-    for(let i=0;i<14;i++){const k=iso(addD(s,i)),a=(by[k]||[]).sort((x,y)=>(x.t||'zz').localeCompare(y.t||'zz'));if(!a.length)continue;h+=`<h3>${pd(k).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})} · ${a.length} ${scrc(k)}</h3>`+a.map(e=>`<div class="ai" style="--c:${CT[e.k][1]}" data-ev="${esc(e.src.join('|'))}" tabindex="0"><b>${esc(e.t||'All day')}${e.tz?' <span>'+esc(e.tz.split(' ')[0])+'</span>':''}</b><div><b>${esc(e.title)}</b> <span>${CT[e.k][0].replace(/s$/,'')} · ${esc(e.sub)} · ${esc(e.who)}</span></div></div>`).join('')}
+    for(let i=0;i<14;i++){const k=iso(addD(s,i)),a=(by[k]||[]).sort((x,y)=>(x.t||'zz').localeCompare(y.t||'zz'));if(!a.length)continue;h+=`<h3>${pd(k).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})} <span class="mix">${esc(dayMix(a))}</span></h3>`+a.map(e=>`<div class="ai" style="--c:${CT[e.k][1]}" data-ev="${esc(e.src.join('|'))}" tabindex="0"><b>${esc(e.t||'All day')}${e.tz?' <span>'+esc(e.tz.split(' ')[0])+'</span>':''}</b><div><b>${esc(e.title)}</b> <span>${CT[e.k][0].replace(/s$/,'')} · ${esc(e.sub)} · ${esc(e.who)}</span></div></div>`).join('')}
     b.innerHTML=`<div class="agenda">${h||'<div class="empty"><b>Nothing scheduled</b>No events in these two weeks.</div>'}</div>`;return}
   const days=calRange(v),cw=days.length>5?96:130;$('calTitle').textContent=days.length===1?days[0].toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):fmtD(days[0])+' – '+fmtD(days[days.length-1])+', '+days[0].getFullYear();
   const cols=`58px repeat(${days.length},minmax(${cw}px,1fr))`;
@@ -1818,7 +1828,7 @@ let TD=null,TDdirty=false,ADM=null,selRole=null,tSearch='';
 function renderSettings(full){const tabs=STABS.filter(t=>t[2]());if(!tabs.some(t=>t[0]===P.set))P.set=tabs[0]?tabs[0][0]:'team';
   $('stabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-st="${k}" aria-selected="${k===P.set}">${l}</button>`).join('');
   const k=P.set;if(k==='team')setTeam();else if(k==='targets')setTargets();else if(k==='data')setData();else if(k==='security')setSecurity();else if(full||!ADM)loadAdmin()}
-$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='fields'&&FRdirty&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving the field rights?'))return;FR=null;FRdirty=false;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
+$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='fields'&&(FRdirty||(FC&&FC.dirty))&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving your changes?'))return;FR=null;FRdirty=false;FC=null;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
 /* team editor */
 function teamDraft(){const R=roster();return{clients:[...(S.cfg.clients||[])],pods:[...R.pods],leaders:Object.entries(R.leaders).map(([name,manager])=>({name,manager})),recs:Object.entries(R.recs).map(([name,v])=>({name,leader:v.lead,pod:v.pod}))}}
 function setTeam(){const ed=can('settings.team','edit');if(!TD)TD=teamDraft();const b=$('setBody'),ro=ed?'':' disabled';
@@ -1978,16 +1988,26 @@ async function loadAdmin(){$('setBody').innerHTML='<div class="panel"><div class
   ADM={profiles:a.data,roles:b.data,perms:c.data,log:d.data};if(!selRole||!ADM.roles.some(r=>r.id===selRole))selRole=(ADM.roles.find(r=>!r.is_admin)||ADM.roles[0]||{}).id;
   if(P.set==='users')setUsers();else if(P.set==='roles')setRoles();else if(P.set==='fields')setFields();else setLog()}
 /* Settings › Fields: which roles can see or change each field, fields the admin adds, and rejection reasons */
-let FSHEET='cand',FR=null,FRdirty=false;
+let FSHEET='cand',FR=null,FRdirty=false,FC=null;
 const FTYPES=[['text','Text'],['num','Number'],['date','Date'],['sel','Dropdown'],['bool','Yes / No']];
 async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await S.sb.from('field_rights').select('*');if(error){b.innerHTML=`<div class="panel"><p class="msg err">${esc(errMsg(error))}</p></div>`;return}FR={};(data||[]).forEach(x=>FR[x.role_id+'|'+x.sheet+'|'+x.field]=x.access);FRdirty=false}
-  const roles=ADM.roles.filter(r=>!r.is_admin),list=FIELDS(FSHEET).filter(f=>f[2]!=='dtl'),acc=(r,f)=>FR[r+'|'+FSHEET+'|'+f]||'edit',cf=CF(FSHEET);
+  const roles=ADM.roles.filter(r=>!r.is_admin),list=FIELDS(FSHEET).filter(f=>f[2]!=='dtl'&&!fOff(FSHEET,f[0])),acc=(r,f)=>FR[r+'|'+FSHEET+'|'+f]||'edit',cf=CF(FSHEET);
+  if(!FC||FC.sheet!==FSHEET)FC={sheet:FSHEET,v:JSON.parse(JSON.stringify(FCFG(FSHEET))),dirty:false};
+  const grpOf=f=>{const g=GROUPS(FSHEET).find(x=>x[1].includes(f));return g?g[0]:''},cfOf=f=>f.startsWith('cf_')?cf.find(c=>'cf_'+c.key===f):null;
+  const allF=FIELDS0(FSHEET).filter(f=>f[2]!=='dtl'),isOn=f=>(LOCK_ON[FSHEET]||[]).includes(f)||!(FC.v[f]||{}).off,isReq=f=>{if((LOCK_REQ[FSHEET]||[]).includes(f))return true;const o=FC.v[f];return o&&o.req!==undefined?!!o.req:!!(allF.find(x=>x[0]===f)||[])[3]};
   b.innerHTML=`<div class="sgrid">
-  <div class="panel"><div class="ph"><div><h2>Who can see and change each field</h2><p class="sub">Choose, for every role, whether a field can be edited, only viewed, or is hidden. Admins can always edit everything. Required fields stay editable.</p></div><div class="tabs seg" id="fSheet"><button type="button" data-fs="cand" aria-pressed="${FSHEET==='cand'}">Candidate tracker</button><button type="button" data-fs="jobs" aria-pressed="${FSHEET==='jobs'}">Jobs</button></div></div>
+  <div class="tabs seg" id="fSheet" style="justify-self:start"><button type="button" data-fs="cand" aria-pressed="${FSHEET==='cand'}">Candidate tracker</button><button type="button" data-fs="jobs" aria-pressed="${FSHEET==='jobs'}">Jobs</button></div>
+  <div class="panel"><div class="ph"><div><h2>Data entry fields</h2><p class="sub">Switch a field off to remove it from the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form, table and exports for everyone; values already saved are kept. Mark fields as required to make people fill them in before saving. A few fields the workflow depends on cannot be removed.</p></div></div>
+    <div class="scroll frwrap"><table class="tbl frt"><thead><tr><th>Field</th><th>Section</th><th class="c">In the form</th><th class="c">Required</th><th></th></tr></thead><tbody>${allF.map(([f,l])=>{const lockOn=(LOCK_ON[FSHEET]||[]).includes(f),lockReq=(LOCK_REQ[FSHEET]||[]).includes(f),on=isOn(f),c=cfOf(f);
+      return`<tr class="${on?'':'off'}"><td><b>${esc(l)}</b>${c?' <span class="pill" style="--c:var(--mark)">Custom</span>':''}</td><td class="mut">${esc(grpOf(f)||'—')}</td>
+      <td class="c">${lockOn?'<span class="mut" title="The workflow needs this field">Always</span>':`<label class="sw"><input type="checkbox" data-fon="${f}"${on?' checked':''} aria-label="${esc(l)} in the form"><span></span></label>`}</td>
+      <td class="c">${lockReq?'<span class="mut">Always</span>':`<label class="sw"><input type="checkbox" data-freq="${f}"${isReq(f)?' checked':''}${on?'':' disabled'} aria-label="${esc(l)} required"><span></span></label>`}</td>
+      <td class="n">${c?`<button class="btn ghost sm" type="button" data-cfdel="${c.id}">Delete</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
+    <div class="savebar"><span id="fcState">${FC.dirty?'<b class="dirty">Unsaved changes</b>':'Changes apply to everyone as soon as you save.'}</span><button class="btn" id="fcSave" type="button">Save fields</button></div></div>
+  <div class="panel"><div class="ph"><div><h2>Who can see and change each field</h2><p class="sub">Choose, for every role, whether a field can be edited, only viewed, or is hidden. Admins can always edit everything. Required fields stay editable.</p></div></div>
     ${roles.length?`<div class="scroll frwrap"><table class="tbl frt"><thead><tr><th>Field</th>${roles.map(r=>`<th>${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${list.map(([f,l,,req])=>`<tr><td><b>${esc(l)}</b>${f.startsWith('cf_')?' <span class="pill" style="--c:var(--mark)">Custom</span>':''}${req?' <span class="pill">Required</span>':''}</td>${roles.map(r=>`<td>${req?'<span class="mut">Edit</span>':`<select class="acc acc-${acc(r.id,f)}" data-fr="${r.id}|${f}" aria-label="${esc(l)} for ${esc(r.name)}">${[['edit','Edit'],['view','View only'],['hidden','Hidden']].map(([v,t])=>`<option value="${v}"${acc(r.id,f)===v?' selected':''}>${t}</option>`).join('')}</select>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="savebar"><span id="frState">${FRdirty?'<b class="dirty">Unsaved changes</b>':'Changes reach people as soon as you save. Hidden fields disappear from forms, tables and exports; the database refuses changes to fields a role may only view.'}</span><button class="btn" id="frSave" type="button">Save field rights</button></div>`:'<p class="mut">Create a role in Roles and rights first. Admins always see and edit every field.</p>'}</div>
-  <div class="two"><div class="panel"><h2>Custom fields</h2><p class="sub">Add your own fields to the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form. They can be shown as tracker columns and are included in Excel export and import.</p>
-    ${cf.length?`<ul class="lst">${cf.map(c=>`<li><span><b>${esc(c.label)}</b> <span class="mut">· ${esc((FTYPES.find(t=>t[0]===c.type)||[])[1]||c.type)}${c.type==='sel'?' ('+(c.options||[]).length+' options)':''} · ${esc(c.grp||'Additional details')}${c.required?' · required':''}</span></span><span><button class="btn ghost sm" type="button" data-cfdel="${c.id}">Remove</button></span></li>`).join('')}</ul>`:'<p class="mut">No custom fields yet.</p>'}
+  <div class="two"><div class="panel"><h2>Add a field</h2><p class="sub">Add your own field to the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form. It can be shown as a tracker column and is included in Excel export and import. Delete it from the Data entry fields list above.</p>
     <div class="fgrid" style="margin-top:14px"><div><label for="cfLabel">Field name</label><input id="cfLabel" maxlength="60" placeholder="e.g. Visa status"></div><div><label for="cfType">Type</label><select id="cfType">${FTYPES.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
       <div class="wide" id="cfOptW" hidden style="grid-column:1/-1"><label for="cfOpts">Dropdown options</label><input id="cfOpts" placeholder="One per comma, e.g. H1B, GC, US Citizen"></div>
       <div><label for="cfGrp">Show it in</label><select id="cfGrp">${GRPNAMES(FSHEET).map(g=>`<option${g==='Additional details'?' selected':''}>${esc(g)}</option>`).join('')}</select></div><div><label for="cfReq">Required</label><label class="sw" style="margin-top:9px"><input type="checkbox" id="cfReq"><span></span></label></div></div>
@@ -1999,8 +2019,11 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
   let RJ=[...REJ()];const drawRJ=()=>{$('rjList').innerHTML=RJ.map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('');$('rjSave').hidden=false};
   $('cfType').onchange=()=>$('cfOptW').hidden=$('cfType').value!=='sel';
   $('rjNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rjAdd').click()}};
-  b.onchange=e=>{const t=e.target;if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
-  b.onclick=async e=>{const t=e.target;const fs=t.closest('[data-fs]');if(fs){if(FRdirty&&!window.confirm('Leave without saving the field rights?'))return;FSHEET=fs.dataset.fs;FR=null;setFields();return}
+  b.onchange=e=>{const t=e.target;
+    if(t.dataset.fon||t.dataset.freq){const f=t.dataset.fon||t.dataset.freq,o=FC.v[f]=FC.v[f]||{};if(t.dataset.fon){o.off=!t.checked;const rq=b.querySelector(`[data-freq="${CSS.escape(f)}"]`);if(rq)rq.disabled=!t.checked;t.closest('tr').classList.toggle('off',!t.checked)}else o.req=t.checked;FC.dirty=true;$('fcState').innerHTML='<b class="dirty">Unsaved changes</b>';return}
+    if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
+  b.onclick=async e=>{const t=e.target;const fs=t.closest('[data-fs]');if(fs){if((FRdirty||FC.dirty)&&!window.confirm('Leave without saving your changes?'))return;FSHEET=fs.dataset.fs;FR=null;FC=null;setFields();return}
+    if(t.id==='fcSave'){const all=Object.assign({},S.cfg.fcfg||{},{[FSHEET]:FC.v});t.disabled=true;const{error}=await S.sb.from('app_settings').upsert({key:'field_config',value:all});t.disabled=false;if(error){toast(errMsg(error));return}S.cfg.fcfg=all;FC.dirty=false;S.ver++;toast('Fields saved');setFields();return}
     if(t.id==='frSave'){const rows=[];roles.forEach(r=>list.forEach(([f,,,req])=>{if(!req)rows.push({role_id:r.id,sheet:FSHEET,field:f,access:acc(r.id,f)})}));t.disabled=true;
       const{error}=await S.sb.from('field_rights').upsert(rows,{onConflict:'role_id,sheet,field'});t.disabled=false;if(error){toast(errMsg(error));return}FRdirty=false;$('frState').textContent='Saved. People with these roles get the change right away.';toast('Field rights saved')}
     if(t.id==='cfAdd'){const label=$('cfLabel').value.trim(),type=$('cfType').value,opts=$('cfOpts').value.split(',').map(x=>x.trim()).filter(Boolean),m=$('cfMsg');m.className='msg err';
@@ -2009,7 +2032,7 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       let key=label.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'field';const used=new Set(CF(FSHEET).map(c=>c.key));let k2=key,i=2;while(used.has(k2))k2=key+'_'+i++;
       const{error}=await S.sb.from('custom_fields').insert({sheet:FSHEET,key:k2,label,type,options:type==='sel'?opts:[],grp:$('cfGrp').value==='Additional details'?'':$('cfGrp').value,required:$('cfReq').checked,sort_order:CF(FSHEET).length});
       if(error){m.textContent=errMsg(error);return}await loadTeam();setFields();toast('Field added: '+label)}
-    const del=t.closest('[data-cfdel]');if(del){const c=CF(FSHEET).find(x=>x.id===del.dataset.cfdel);if(!c)return;confirmBox(`Remove the field "${c.label}"? Values already saved stay in the database and come back if you add a field with the same name.`,async()=>{const{error}=await S.sb.from('custom_fields').delete().eq('id',c.id);if(error){toast(errMsg(error));return}await S.sb.from('field_rights').delete().eq('sheet',FSHEET).eq('field','cf_'+c.key);await loadTeam();FR=null;setFields();toast('Field removed')},'Remove')}
+    const del=t.closest('[data-cfdel]');if(del){const c=CF(FSHEET).find(x=>x.id===del.dataset.cfdel);if(!c)return;confirmBox(`Delete the field "${c.label}"? Values already saved stay in the database and come back if you add a field with the same name. To hide it for a while instead, switch it off.`,async()=>{const{error}=await S.sb.from('custom_fields').delete().eq('id',c.id);if(error){toast(errMsg(error));return}await S.sb.from('field_rights').delete().eq('sheet',FSHEET).eq('field','cf_'+c.key);await loadTeam();FR=null;setFields();toast('Field removed')},'Delete')}
     if(t.id==='rjAdd'){const v=$('rjNew').value.trim();if(v&&!RJ.some(x=>x.toLowerCase()===v.toLowerCase())){RJ.push(v);$('rjNew').value='';drawRJ();$('rjNew').focus()}}
     const ru=t.closest('[data-rju]');if(ru){const i=+ru.dataset.rju;[RJ[i-1],RJ[i]]=[RJ[i],RJ[i-1]];drawRJ()}
     const rx=t.closest('[data-rjx]');if(rx){RJ.splice(+rx.dataset.rjx,1);drawRJ()}
