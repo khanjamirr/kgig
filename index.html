@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IMS Screening Scheduler</title>
 <meta name="description" content="Recruiting team workspace: overview, data entry, calendar, leader and manager reports, team progress, custom reports and settings.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work, calm and bold: a modern SaaS workspace for a staffing desk
    IDEA the team's weekly CPF sheet turned into a clean control room
@@ -606,6 +603,166 @@ body.guard input,body.guard textarea,body.guard select{-webkit-user-select:text;
 <div id="shield" aria-hidden="true"><div><b>Content hidden</b><span class="mut">Come back to this window to keep working.</span></div></div>
 <div id="wm" aria-hidden="true"></div>
 
+<style id="ios">
+/* iOS look: system font, grouped grey background, white rounded cards, iOS blue, light sidebar, segmented controls */
+:root{
+--bg:light-dark(#f2f2f7,#000);--panel:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mut:light-dark(#86868b,#98989f);
+--line:light-dark(rgba(60,60,67,.12),rgba(84,84,88,.55));--soft:light-dark(#f2f2f7,#2c2c2e);--hover:light-dark(rgba(116,116,128,.08),rgba(116,116,128,.2));
+--fill:light-dark(rgba(116,116,128,.12),rgba(118,118,128,.24));--field:light-dark(#fff,#2c2c2e);
+--navy:light-dark(#007aff,#0a84ff);--navyd:#1c1c1e;--y:light-dark(#007aff,#0a84ff);--pri:light-dark(#007aff,#0a84ff);--prink:#fff;--mark:light-dark(#007aff,#0a84ff);
+--cs:light-dark(#248a3d,#30d158);--ss:light-dark(#0071e3,#64d2ff);--pf:light-dark(#c93400,#ff9f0a);--rj:light-dark(#d70015,#ff453a);--iv:light-dark(#5856d6,#5e5ce6);--oh:light-dark(#8e8e93,#98989d);--tl:light-dark(#0a7f99,#40c8e0);
+--r:18px;--ring:0 0 0 4px color-mix(in srgb,var(--mark) 25%,transparent);--sh:0 1px 2px rgba(0,0,0,.04),0 1px 12px rgba(0,0,0,.035)}
+body{font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Inter,Arial,sans-serif;letter-spacing:-.011em;background:var(--bg)}
+h1,h2,h3,.big,.kp b,.wk b,.att strong{font-weight:700!important}
+input,select,textarea{border:1px solid var(--line);background-color:var(--field);border-radius:11px;min-height:40px;font-size:15px}
+input:focus,select:focus,textarea:focus{border-color:var(--mark);box-shadow:var(--ring)}
+input:disabled,select:disabled,textarea:disabled{background-color:var(--soft);color:var(--mut);opacity:1}
+input[type=checkbox]{accent-color:var(--mark)}
+/* buttons */
+.btn{border:0;border-radius:12px;font-weight:600;min-height:40px;padding:8px 16px;background:var(--pri);color:#fff;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--fill);color:var(--mark);border:0}.btn.ghost:hover{background:color-mix(in srgb,var(--mark) 12%,var(--fill));filter:none}
+.btn.danger{background:color-mix(in srgb,var(--rj) 11%,transparent);color:var(--rj);border:0}
+.btn.sm{min-height:32px;padding:5px 12px;border-radius:10px;font-size:13px}
+.btn.y{background:var(--mark);color:#fff}
+.link{color:var(--mark);font-weight:600}
+/* sign-in */
+.gate{background:radial-gradient(1200px 600px at 20% -10%,color-mix(in srgb,var(--mark) 18%,var(--bg)),var(--bg))}
+.gcard{border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.12)}
+.glogo span,.logo{background:linear-gradient(160deg,#3d9bff,#0060df);color:#fff;border-radius:12px;box-shadow:0 4px 12px rgba(0,122,255,.3)}
+/* sidebar: light, like the iPad sidebar */
+.nav{background:light-dark(rgba(246,246,248,.92),rgba(28,28,30,.92));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:var(--ink);border-right:1px solid var(--line)}
+.brand b{color:var(--ink);font-weight:700}
+.ng{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:16px 12px 6px}
+.nav a{color:var(--ink);font-weight:500;font-size:15px;border-radius:11px;min-height:40px;padding:8px 12px}
+.nav a svg{color:var(--mark)}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a[aria-current=page]{background:var(--mark);color:#fff}.nav a[aria-current=page] svg{color:#fff}
+.nav a[aria-current=page] .acb{background:#fff;color:var(--mark)}
+.acb{background:#ff3b30;font-weight:700}
+.navfoot{border-top:1px solid var(--line)}
+.nb{background:var(--fill);color:var(--ink);border-radius:11px}.nb:hover{background:var(--hover)}
+body.auto .nav{box-shadow:0 0 40px rgba(0,0,0,.18)}
+/* top bar */
+.top{background:light-dark(rgba(242,242,247,.78),rgba(0,0,0,.72));backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.ttl h1{font-size:26px;letter-spacing:-.025em}
+.ham{background:var(--fill);border:0;border-radius:11px}
+.etclock{background:var(--fill);border:0;font-weight:600;color:var(--ink)}
+.ubtn{border:0;border-radius:14px}.ubtn:hover{background:var(--hover)}
+.av{background:linear-gradient(160deg,#3d9bff,#0060df);border-radius:50%}
+.sync{font-weight:500}
+/* surfaces */
+.panel,.card,.tcard,.kp,.pvf,.mc,.tgrid,.notice,.savebar,.aci,.agenda .ai,.wk button,.colrow{border:0!important;box-shadow:var(--sh)}
+.panel{border-radius:var(--r);padding:20px 22px}
+.card{border-radius:var(--r);padding:16px 18px}
+.tcard,.tgrid,.kp{border-radius:var(--r)}
+.notice{border-radius:14px;background:light-dark(#fff8e6,#2a2414)}
+h2{font-size:18px;letter-spacing:-.02em}
+.sub,.cnote,.help{color:var(--mut)}
+.hero h2{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em}
+.rhead h2{font-size:30px;letter-spacing:-.035em}
+/* segmented controls */
+.tabs{background:var(--fill);border:0;border-radius:11px;padding:2px;gap:0}
+.tabs button{border-radius:9px;color:var(--ink);font-weight:500;font-size:14px;min-height:32px;padding:5px 14px}
+.tabs button:hover{color:var(--ink);background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.tabs button[aria-selected=true],.tabs button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.tabs.mini button{min-height:26px;font-size:12px;padding:3px 9px}
+.tabs button b{font-weight:600;color:var(--mut);margin-left:3px}
+/* period bar and team picker */
+.pnav{border:0;background:var(--panel);box-shadow:var(--sh);border-radius:14px}
+.pbtn{color:var(--mark);border-radius:10px}
+.fbar select{border:0;box-shadow:var(--sh);border-radius:14px;font-weight:600;min-height:44px}
+.fbar select.on{background-color:color-mix(in srgb,var(--mark) 10%,var(--panel));color:var(--mark)}
+/* tables */
+.tbl th{font-size:12px;font-weight:600;color:var(--mut);background:var(--panel);border-bottom:1px solid var(--line)}
+.tbl td{border-bottom:1px solid var(--line)}
+.tbl tr.click:hover td{background:color-mix(in srgb,var(--mark) 5%,var(--panel))}
+.tfoot{border-top:1px solid var(--line)}
+.pill{font-weight:600;padding:3px 10px}
+.vok{background:color-mix(in srgb,var(--cs) 15%,transparent)}
+tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
+.duetag{background:color-mix(in srgb,#ff3b30 12%,transparent);color:var(--rj);font-weight:600}
+/* overview cards */
+.card[data-metric]:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--mark) 35%,transparent),var(--sh)}
+.card.sel{box-shadow:0 0 0 2px var(--mark),var(--sh)}
+.ch .t{font-size:13px;font-weight:600;color:var(--mut)}
+.card.feat{background:linear-gradient(160deg,#3d9bff,#0062e0);color:#fff;border:0}
+.card.feat .t,.card.feat .cnote{color:rgba(255,255,255,.82)}
+.card.feat .big{color:#fff}
+.card.feat .dchip{background:rgba(255,255,255,.2);color:#fff}
+.card.feat .spark polyline:last-child,.card.feat .smini polyline:last-child{stroke:#fff}
+.card.feat .spark polyline:first-child,.card.feat .smini polyline:first-child{fill:rgba(255,255,255,.18)}
+.dchip{font-weight:600;background:var(--fill)}
+.editing .card{border:2px dashed color-mix(in srgb,var(--mark) 45%,transparent)!important}
+.ctl button{border:0;background:var(--fill);border-radius:8px;font-weight:600}
+.ctl button[aria-pressed=true]{background:var(--mark);color:#fff}
+.att button,.rank button{border-radius:12px}
+.att b{font-weight:600}
+.bar{background:var(--fill)}
+.bb{border-radius:7px 7px 3px 3px}
+/* pipeline cards in the Candidate tracker */
+.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.pipeh .mut{font-size:13px}
+.wk{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:1350px){.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:640px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wk button{justify-content:space-between;min-height:92px}
+.trh{margin:0 0 10px;justify-content:flex-start}
+.frwrap{max-height:560px;overflow:auto}.frt thead th{position:sticky;top:0;z-index:1}
+.wk button{border-radius:16px;padding:12px 14px 13px;background:var(--panel);transition:transform .12s,box-shadow .15s,background .15s}
+.wk button:hover{transform:translateY(-1px)}
+.wk span{font-size:13px;font-weight:600;color:var(--mut)}
+.wk b{font-size:30px;letter-spacing:-.03em;margin-top:2px}
+.wk button[aria-pressed=true]{background:var(--c);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.wk button[aria-pressed=true] span,.wk button[aria-pressed=true] b{color:#fff}.wk button[aria-pressed=true] span i{background:#fff}
+.fchip{display:inline-flex;gap:6px;align-items:center;border:0;background:color-mix(in srgb,var(--mark) 12%,transparent);color:var(--mark);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;cursor:pointer;margin-bottom:12px}
+.search input{border:0;box-shadow:var(--sh);background:var(--panel)}
+.etool select{border:0;box-shadow:var(--sh)}
+.savebar{border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.1)}
+.agrid input{border-radius:9px}
+.lock{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--mut);background:var(--fill);border-radius:6px;padding:1px 6px}
+/* action center */
+.aci{border-left:0!important;border-radius:16px}
+.aci .late{color:var(--rj);font-weight:600}
+/* drawer as an iOS sheet, dialogs, toast */
+.ov,.mod{background:rgba(0,0,0,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.drawer{margin:10px;height:calc(100% - 20px);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);background:var(--bg)}
+.dh{background:var(--panel);border-bottom:1px solid var(--line)}
+.dh h2{font-size:20px}
+.dbody{padding:8px 16px 20px}
+.dbody fieldset{background:var(--panel);border:0;border-radius:16px;padding:14px 16px 16px;margin:12px 0 0}
+.dbody legend{float:left;width:100%;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin-bottom:10px}
+.dbody legend+*{clear:both}
+.dgrid label{font-weight:600;font-size:13px}
+.dfoot{background:var(--panel);border-top:1px solid var(--line)}
+.xbtn{background:var(--fill);border-radius:50%;width:30px;height:30px;font-size:18px;color:var(--mut)}
+.mbox{border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mbox h3{font-size:19px;font-weight:700}
+.toast{background:rgba(30,30,32,.92);backdrop-filter:blur(10px);border-radius:999px;font-weight:600;padding:11px 20px}
+/* switches */
+.sw{width:46px;height:28px}.sw span{background:var(--fill)}.sw span::after{width:24px;height:24px;left:2px;top:2px;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw input:checked+span{background:#34c759}.sw input:checked+span::after{transform:translateX(18px)}
+/* calendar */
+.tg{border:0;background:var(--panel);box-shadow:var(--sh);font-weight:600}
+.tgh div.today{background:color-mix(in srgb,var(--mark) 10%,transparent);color:var(--mark)}
+.mc{border-radius:14px}.mc.today{box-shadow:0 0 0 2px var(--mark)!important}.mc .dn b{background:var(--mark)}
+.ev,.ad{border-radius:8px}
+.now{background:#ff3b30}
+.calbar h2{font-size:26px;letter-spacing:-.03em}
+/* settings and reports */
+.rolel button[aria-pressed=true]{background:color-mix(in srgb,var(--mark) 10%,transparent);border-color:transparent;color:var(--mark)}
+.rm tr.mh td{background:var(--soft)}
+.chip{border:0;background:var(--fill);border-radius:9px;font-weight:500}
+.drop{border-radius:18px;background:var(--panel)}
+.sheet thead tr:first-child th,.sheet thead th:first-child{background:color-mix(in srgb,var(--mark) 12%,var(--panel));color:var(--ink);border-color:var(--line)}
+.sheet .hi{background:color-mix(in srgb,var(--mark) 16%,transparent)}
+.frt td,.frt th{white-space:nowrap}.frt td:first-child{min-width:200px}
+.acc{min-height:32px;padding:3px 28px 3px 10px;font-size:13px;font-weight:600;border-radius:9px;width:auto;border:0}
+.acc-edit{background-color:color-mix(in srgb,var(--cs) 12%,transparent);color:var(--cs)}
+.acc-view{background-color:color-mix(in srgb,var(--pf) 12%,transparent);color:var(--pf)}
+.acc-hidden{background-color:var(--fill);color:var(--mut)}
+.rjl{display:grid;gap:6px}.rjrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:6px 6px 6px 12px;font-size:14px}.rjrow span:first-child{flex:1}.rjrow .mv{display:flex;gap:4px}
+@media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -657,7 +814,7 @@ jobs:{name:'Jobs',one:'job',date:'date',stat:'status',f:[['date','Date','date',1
 cand:{name:'Candidates',one:'candidate',date:'amSubDate',stat:'stage',f:[['candidate','Candidate name','text',1],['jobId','Job','job',0],['endClient','End client name','client',1],['jobTitle','Job title','text',1],['type','Contract/FTE','sel',0,'itype'],['route','Submission route','sel',1,'route'],['amSubDate','AM sub date','date',1],
   ['recruiter','Recruiter name','sel',1,'rec'],['leader','IMS Lead','sel',1,'lead'],['imsManager','IMS Manager','sel',1,'mgr'],['accountManager','Account manager','sel',1,'pod'],
   ['assessment','Assessment result','sel',0,'assess'],['screeningDate','Screening date','date'],['screeningTime','Screening time','time'],['timeZone','Time zone','sel',0,'tz'],
-  ['amFeedback','AM feedback','sel',0,'fb'],['amFeedbackAt','Feedback given at','dtl'],['comments','Comments / reason','text'],
+  ['amFeedback','AM feedback','sel',0,'fb'],['amFeedbackAt','Feedback given at','dtl'],['rejectReason','Rejection reason','sel',0,'rejr'],['comments','Comments','text'],
   ['clientSubDate','Client submittal date','date'],['vmsSubmitted','Submitted to client','bool'],['vmsSubmittedAt','Submitted to client at','dtl'],
   ['intReceived','Interview received','date'],['interviewDate','Interview date','date'],['interviewTime','Interview time','time'],['interviewTz','Interview time zone','sel',0,'tz'],['interviewStatus','Interview status','sel',0,'istat'],
   ['offerDate','Offer date','date'],['payRate','Pay rate','num'],['billRate','Bill rate','num'],['gm','GM/Fee','num'],['duration','Duration','text'],
@@ -667,6 +824,7 @@ cand:{name:'Candidates',one:'candidate',date:'amSubDate',stat:'stage',f:[['candi
     ['Assessment',['assessment'],d=>d.route==='Assessment'],
     ['Screening call with the account manager',['screeningDate','screeningTime','timeZone'],d=>!d.route||d.route==='Screening'],
     ['Account manager feedback',['amFeedback','amFeedbackAt','comments'],d=>!d.route||d.route==='Screening'],
+    ['Rejection',['rejectReason'],d=>rejShown(d)],
     ['Client submittal',['clientSubDate','vmsSubmitted','vmsSubmittedAt']],
     ['Interview',['intReceived','interviewDate','interviewTime','interviewTz','interviewStatus']],
     ['Offer',['offerDate','payRate','billRate','gm','duration']],
@@ -677,14 +835,28 @@ plc:{name:'Placements',one:'placement',date:'startDate',stat:'status',f:[['count
   g:[['Candidate',['candidate','role','client','country','type']],['Team',['recruiter','imsManager','accountManager']],['Status',['status','candStatus','billingStatus','offerDate','startDate']],['Money',['spread','pr','fteAmount']]],
   cols:['candidate','role','client','recruiter','imsManager','status','type','spread','fteAmount','startDate','billingStatus']}};
 const LBL={};Object.values(SCH).forEach(s=>s.f.forEach(f=>LBL[f[0]]=LBL[f[0]]||f[1]));
-const FLD=k=>Object.fromEntries(SCH[k].f.map(f=>[f[0],f]));
+/* fields the admin adds in Settings › Fields; their values live in the row's "extra" */
+const CF=k=>(S.cfg.cfields||[]).filter(c=>c.sheet===k).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.label).localeCompare(String(b.label)));
+const FIELDS=k=>SCH[k]?[...SCH[k].f,...(k==='cand'||k==='jobs'?CF(k).map(c=>['cf_'+c.key,c.label,c.type,c.required?1:0,c.type==='sel'?(c.options||[]):undefined]):[])]:[];
+const FLD=k=>Object.fromEntries(FIELDS(k).map(f=>[f[0],f]));
+const lbl=(k,f)=>(FIELDS(k).find(x=>x[0]===f)||[])[1]||LBL[f]||f;
+/* groups of the form, with custom fields added to the group the admin chose */
+function GROUPS(k){const g=(SCH[k].g||[]).map(([n,keys,show])=>[n,[...keys],show]),extra=[];CF(k).forEach(c=>{const t=g.find(x=>x[0]===c.grp);(t?t[1]:extra).push('cf_'+c.key)});
+  if(extra.length){const ni=g.findIndex(x=>x[0]==='Notes');g.splice(ni<0?g.length:ni,0,['Additional details',extra])}return g}
+const GRPNAMES=k=>[...(SCH[k].g||[]).map(x=>x[0]),'Additional details'];
+/* what this role may do with a field: edit (default), view or hidden. Admins always edit. */
+const fAcc=(k,f)=>isAdmin()?'edit':((S.frights||{})[k+'|'+f]||'edit');
+const getv=(r,f)=>f.startsWith('cf_')?(r[f]!==undefined?r[f]:((r._x||{})[f.slice(3)]??'')):r[f];
 const SC={'Client Submittal':'var(--cs)','Screening Scheduled':'var(--ss)','Pending Feedback - AM':'var(--pf)','Rejected':'var(--rj)','Scheduled':'var(--ss)','Completed - Feedback Pending':'var(--pf)','Next Round':'var(--iv)','Offered':'var(--cs)','Backout':'var(--rj)','On Hold':'var(--oh)','Open':'var(--cs)','Closed':'var(--oh)','Filled':'var(--ss)','Offer Accepted':'var(--pf)','Started':'var(--cs)','Active':'var(--cs)','Ended':'var(--oh)','YES':'var(--cs)','NO':'var(--rj)','Pending':'var(--pf)'};
 
 /* ================= candidate stages and turnaround (TAT) ================= */
 const FB_OK='Approved (Client Submittal)';
-const CSTG=[['AM sub','var(--oh)','Added after the account manager approved the profile. Next: schedule the screening call.'],['Assessment','var(--iv)','Assessment jobs: waiting for the result.'],['Screening scheduled','var(--ss)','Call with the account manager is booked.'],['Awaiting feedback','var(--pf)','Screening done, waiting for the account manager.'],['Ready to submit','#c99a00','Approved for client submittal, not yet submitted to the client.'],['Submitted to client','var(--cs)','Submitted to the client.'],['Interview','var(--iv)','Interviewing with the client.'],['Offer','var(--pf)','Offer made or accepted.'],['Placed','var(--cs)','Started.'],['Rejected','var(--rj)','Rejected by the account manager or failed the assessment.'],['Client rejected','var(--rj)','Rejected after the interview.'],['Backout','var(--rj)','Backed out.']];
+const CSTG=[['AM sub','var(--oh)','Added after the account manager approved the profile. Next: schedule the screening call.'],['Assessment','var(--iv)','Assessment jobs: waiting for the result.'],['Screening scheduled','var(--ss)','Call with the account manager is booked.'],['Awaiting feedback','var(--pf)','Screening done, waiting for the account manager.'],['Ready to submit','var(--tl)','Approved for client submittal, not yet submitted to the client.'],['Submitted to client','var(--cs)','Submitted to the client.'],['Interview','var(--iv)','Interviewing with the client.'],['Offer','var(--pf)','Offer made or accepted.'],['Placed','var(--cs)','Started.'],['Rejected','var(--rj)','Rejected by the account manager or failed the assessment.'],['Client rejected','var(--rj)','Rejected after the interview.'],['Backout','var(--rj)','Backed out.']];
 const STC=Object.fromEntries(CSTG.map(x=>[x[0],x[1]]));
 const isCS=c=>c.route==='No screening'||(c.route==='Assessment'&&c.assessment==='Passed')||(c.route!=='No screening'&&c.route!=='Assessment'&&c.amFeedback===FB_OK);
+const rejShown=d=>d.amFeedback==='Rejected'||d.interviewStatus==='Rejected'||(d.route==='Assessment'&&d.assessment==='Failed');
+const DEF_REJ=['Communication not strong enough','Not enough hands-on experience','Missing required skill or certification','Rate expectation too high','Notice period too long','Location or work authorization','Client wants local candidates only','Other'];
+const REJ=()=>(S.cfg.rejReasons&&S.cfg.rejReasons.length)?S.cfg.rejReasons:DEF_REJ;
 const isRej=c=>c.amFeedback==='Rejected'||(c.route==='Assessment'&&c.assessment==='Failed');
 function stageOf(c){const T=today(),ps=c.placementStatus,is=c.interviewStatus;
   if(ps==='Backout'||is==='Backout')return'Backout';
@@ -742,7 +914,7 @@ const PODS=()=>fullAcc()?(roster().pods||[]):[...new Set(RECS().map(r=>(roster()
 const teamPicker=()=>fullAcc()||['mgr','lead'].includes(ME().kind);
 const CLIENTS=()=>{const a=S.cfg.clients||[];if(a.length)return a;const V=view();return[...new Set(V.jobs.map(j=>j.client).concat(V.cand.map(c=>c.endClient)).filter(Boolean))].sort()};
 const canAddClient=()=>can('jobs','edit')||can('cand','edit')||can('settings.team','edit');
-const optList=k=>k==='mgr'?MGRS():k==='lead'?LEADS():k==='rec'?RECS():k==='pod'?PODS():O[k]||[];
+const optList=k=>Array.isArray(k)?k:k==='rejr'?REJ():k==='mgr'?MGRS():k==='lead'?LEADS():k==='rec'?RECS():k==='pod'?PODS():O[k]||[];
 
 /* ================= sample data (preview only, until real data exists) ================= */
 function makeSample(){
@@ -782,15 +954,17 @@ const KIND_OF=Object.fromEntries(Object.entries(TBL).map(([k,t])=>[t,k]));
 const S={sb:null,conn:null,uid:null,email:'',profile:null,role:null,perms:{},profiles:{},D:{cand:{},jobs:{},act:{}},cfg:{},ver:0,ready:false};
 let SAMPLE=null;
 const snake=k=>k.replace(/[A-Z]/g,m=>'_'+m.toLowerCase());
-function fromRow(kind,r){const o={id:r.id,sample:!!r.is_sample,updatedAt:r.updated_at?Date.parse(r.updated_at):0,by:r.updated_by||r.created_by||'',cby:r.created_by||'',vmsBy:r.vms_submitted_by||''};SCH[kind].f.forEach(([k,,t])=>{let v=r[snake(k)];if(t==='bool'){o[k]=!!v;return}if(v==null)v='';else if(t==='time')v=String(v).slice(0,5);else if(t==='num')v=Number(v);else if(t==='dtl')v=etStr(Date.parse(v));o[k]=v});return o}
-function toRow(kind,o){const r={is_sample:!!o.sample};SCH[kind].f.forEach(([k,,t])=>{let v=o[k];if(t==='bool'){r[snake(k)]=!!v;return}if(v===''||v==null)v=null;else if(t==='num')v=num(v);else if(t==='time')v=String(v).slice(0,5);else if(t==='date')v=String(v).slice(0,10);else if(t==='dtl'){const ms=etMs(v);v=ms==null||isNaN(ms)?null:new Date(ms).toISOString()}else v=String(v);r[snake(k)]=v});return r}
+function fromRow(kind,r){const o={_x:r.extra||{},id:r.id,sample:!!r.is_sample,updatedAt:r.updated_at?Date.parse(r.updated_at):0,by:r.updated_by||r.created_by||'',cby:r.created_by||'',vmsBy:r.vms_submitted_by||''};SCH[kind].f.forEach(([k,,t])=>{let v=r[snake(k)];if(t==='bool'){o[k]=!!v;return}if(v==null)v='';else if(t==='time')v=String(v).slice(0,5);else if(t==='num')v=Number(v);else if(t==='dtl')v=etStr(Date.parse(v));o[k]=v});return o}
+function toRow(kind,o){const r={is_sample:!!o.sample};SCH[kind].f.forEach(([k,,t])=>{let v=o[k];if(t==='bool'){r[snake(k)]=!!v;return}if(v===''||v==null)v=null;else if(t==='num')v=num(v);else if(t==='time')v=String(v).slice(0,5);else if(t==='date')v=String(v).slice(0,10);else if(t==='dtl'){const ms=etMs(v);v=ms==null||isNaN(ms)?null:new Date(ms).toISOString()}else v=String(v);r[snake(k)]=v});
+  if(kind==='cand'||kind==='jobs'){const x=Object.assign({},o._x||{});CF(kind).forEach(c=>{const k2='cf_'+c.key;if(o[k2]===undefined)return;let v=o[k2];if(c.type==='bool')v=!!v;else if(v===''||v==null)v=null;else if(c.type==='num')v=num(v);else v=String(v);x[c.key]=v});r.extra=x}
+  return r}
 function actDocs(rows){const A={};rows.forEach(r=>{const d=r.activity_date;const doc=A[d]=A[d]||{date:d,rows:{},sample:false};doc.rows[r.recruiter]={jobs:r.jobs_worked==null?'':Number(r.jobs_worked),cpf:r.cpf==null?'':Number(r.cpf),ab:!!r.absent};if(r.is_sample)doc.sample=true});return A}
 async function fetchAll(t,sel='*'){let out=[],from=0;for(;;){const{data,error}=await S.sb.from(t).select(sel).range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return out}
 async function loadKind(k){const rows=await fetchAll(TBL[k]);S.D[k]=k==='act'?actDocs(rows):Object.fromEntries(rows.map(r=>[r.id,fromRow(k,r)]))}
-async function loadTeam(){const[l,r,p,s,cl]=await Promise.all([fetchAll('leaders'),fetchAll('recruiters'),fetchAll('pods'),fetchAll('app_settings'),fetchAll('clients').catch(()=>[])]);
+async function loadTeam(){const[l,r,p,s,cl,cf]=await Promise.all([fetchAll('leaders'),fetchAll('recruiters'),fetchAll('pods'),fetchAll('app_settings'),fetchAll('clients').catch(()=>[]),fetchAll('custom_fields').catch(()=>[])]);S.cfg.cfields=cf;
   S.cfg.clients=cl.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.roster=(l.length||r.length||p.length)?{leaders:Object.fromEntries(l.map(x=>[x.name,x.manager||''])),recs:Object.fromEntries(r.map(x=>[x.name,{lead:x.leader||'',pod:x.pod||''}])),pods:p.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.name)}:{leaders:{},recs:{},pods:[]};
-  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
+  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
 async function loadProfiles(){try{const ps=await fetchAll('profiles','id,display_name,email');S.profiles=Object.fromEntries(ps.map(p=>[p.id,p]))}catch(e){}}
 async function loadAll(){setSync('','Loading');await Promise.all([...KINDS.map(loadKind),loadTeam(),loadProfiles(),S.sb.rpc('has_any_data').then(r=>{S.anyData=!!(r&&r.data)},()=>{})]);S.ready=true;setSync('ok','Live');bump()}
 const hasData=()=>KINDS.some(k=>Object.keys(S.D[k]).length);
@@ -799,7 +973,7 @@ function view(){
   if(VC&&VCv===S.ver)return VC;
   const sample=S.ready&&!hasData()&&!S.anyData&&!lsGet('ims-start-empty');
   const src=sample?(SAMPLE=SAMPLE||makeSample()):S.D;
-  const arr=k=>Object.entries(src[k]).map(([id,r])=>Object.assign({},r,{id}));
+  const arr=k=>Object.entries(src[k]).map(([id,r])=>{const o=Object.assign({},r,{id});if(k==='cand'||k==='jobs')CF(k).forEach(c=>{const f='cf_'+c.key;if(o[f]===undefined){const v=(o._x||{})[c.key];o[f]=v==null?(c.type==='bool'?false:''):v}});return o});
   const cand=arr('cand').map(c=>Object.assign(c,{stage:stageOf(c)})),dv=deriveViews(cand);
   const V={sample,cand,subs:dv.subs,ints:dv.ints,plc:dv.plc,jobs:arr('jobs'),act:arr('act')};
   V.actRows=V.act.flatMap(a=>Object.entries(a.rows||{}).map(([n,v])=>({date:a.date||a.id,recruiter:n,jobs:v.jobs,cpf:v.cpf,ab:!!v.ab})));
@@ -817,10 +991,13 @@ function buildIdx(V){
 }
 const jobCounts=(V,j)=>V.I.jid[j.id]||V.I.job[(j.client+'|'+j.jobTitle).toLowerCase().trim()]||{am:0,ec:0};
 let rT=0;const bump=()=>{S.ver++;if(!rT)rT=requestAnimationFrame(()=>{rT=0;render(false)})};
-const errMsg=e=>{const m=(e&&(e.message||e.error_description||e.code))||'unknown error';if(/permission denied for (table|function|schema|sequence|relation)/i.test(m))return 'The database is missing access rights ('+m+'). Run the latest supabase_schema.sql again in Supabase › SQL Editor.';if(/row-level security/i.test(m))return 'You do not have permission to do that.';if(/Failed to fetch|NetworkError/i.test(m))return 'Cannot reach the database. Check the connection.';return m};
+const errMsg=e=>{const m0=(e&&(e.message||e.error_description||e.code))||'unknown error',m=m0.replace(/cannot change the field "([a-zA-Z]+)"/,(x,f)=>`cannot change the field "${LBL[f]||f}"`);if(/permission denied for (table|function|schema|sequence|relation)/i.test(m))return 'The database is missing access rights ('+m+'). Run the latest supabase_schema.sql again in Supabase › SQL Editor.';if(/row-level security/i.test(m))return 'You do not have permission to do that.';if(/Failed to fetch|NetworkError/i.test(m))return 'Cannot reach the database. Check the connection.';return m};
 async function put(kind,id,obj){
   if(!can(kind,'edit')){toast('You do not have edit access to '+SCH[kind].name+'.');throw new Error('You do not have edit access.')}
-  const prev=S.D[kind][id];S.D[kind][id]=Object.assign({},obj,{id,updatedAt:Date.now(),by:S.uid});bump();
+  const prev=S.D[kind][id];obj=Object.assign({},obj);if(prev){obj._x=Object.assign({},prev._x||{},obj._x||{});if(!obj.cby)obj.cby=prev.cby}
+  /* fields this role may only see stay as they were */
+  if(prev&&!isAdmin())FIELDS(kind).forEach(([f])=>{if(fAcc(kind,f)!=='edit')obj[f]=getv(prev,f)});
+  S.D[kind][id]=Object.assign({},obj,{id,updatedAt:Date.now(),by:S.uid});bump();
   const{error}=await S.sb.from(TBL[kind]).upsert(Object.assign(toRow(kind,obj),{id}));
   if(error){if(prev)S.D[kind][id]=prev;else delete S.D[kind][id];bump();throw new Error(errMsg(error))}}
 async function delDoc(kind,id,pw){const{error}=await S.sb.rpc('delete_records',{p_table:TBL[kind],p_ids:[id],p_password:pw});if(error)throw new Error(errMsg(error));delete S.D[kind][id];bump()}
@@ -829,9 +1006,9 @@ function askPw(title,msg,label,fn){modal(title,`<p>${esc(msg)}</p><div class="fl
 function setSync(c,t){$('sync').className='sync '+c;$('syncTxt').textContent=t}
 let chan=null;
 function subscribe(){if(chan)S.sb.removeChannel(chan);const tm={};chan=S.sb.channel('ims-live');
-  const tables=[...Object.values(TBL),'leaders','recruiters','pods','clients','app_settings','profiles','roles','role_permissions'];
+  const tables=[...Object.values(TBL),'leaders','recruiters','pods','clients','app_settings','profiles','roles','role_permissions','field_rights','custom_fields'];
   tables.forEach(t=>chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(tm[t]);tm[t]=setTimeout(async()=>{try{
-    if(KIND_OF[t])await loadKind(KIND_OF[t]);else if(t==='profiles'){await loadProfiles();await refreshMe()}else if(t==='roles'||t==='role_permissions')await refreshMe();else await loadTeam();bump()}catch(e){}},400)}));
+    if(KIND_OF[t])await loadKind(KIND_OF[t]);else if(t==='profiles'){await loadProfiles();await refreshMe()}else if(t==='roles'||t==='role_permissions'||t==='field_rights'){const b0=JSON.stringify(S.frights);await refreshMe();if(JSON.stringify(S.frights)!==b0)render(true)}else await loadTeam();bump()}catch(e){}},400)}));
   chan.subscribe(st=>{if(st==='SUBSCRIBED')setSync('ok','Live');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setSync('warn','Live updates paused')})}
 
 /* ================= signed-in user, role and permissions ================= */
@@ -857,7 +1034,8 @@ const can=(m,need='view')=>{if(isAdmin())return true;const p=S.perms[m];if(!p)re
 const canSec=k=>k.includes('.')?can(k.split('.')[0])&&can(k):can(k);
 const canRoute=r=>r==='actions'?can('cand'):r==='entry'?ENTRY.some(m=>can(m)):r==='settings'?(isAdmin()||SET_SECS.some(canSec)):can(r);
 async function loadMe(){const{data:p,error}=await S.sb.from('profiles').select('*').eq('id',S.uid).maybeSingle();if(error)throw error;S.profile=p;S.role=null;S.perms={};
-  MEc=null;if(p&&p.role_id){const[{data:r},{data:pm}]=await Promise.all([S.sb.from('roles').select('*').eq('id',p.role_id).maybeSingle(),S.sb.from('role_permissions').select('*').eq('role_id',p.role_id)]);S.role=r||null;(pm||[]).forEach(x=>S.perms[x.module]=x)}
+  MEc=null;S.frights={};if(p&&p.role_id){try{const{data:fr}=await S.sb.from('field_rights').select('*').eq('role_id',p.role_id);(fr||[]).forEach(x=>S.frights[x.sheet+'|'+x.field]=x.access)}catch(e){}}
+  if(p&&p.role_id){const[{data:r},{data:pm}]=await Promise.all([S.sb.from('roles').select('*').eq('id',p.role_id).maybeSingle(),S.sb.from('role_permissions').select('*').eq('role_id',p.role_id)]);S.role=r||null;(pm||[]).forEach(x=>S.perms[x.module]=x)}
   return !!(p&&p.active&&S.role)}
 async function refreshMe(){const before=JSON.stringify([S.role&&S.role.id,S.role&&S.role.is_admin,S.perms,S.profile&&S.profile.active]);let ok;try{ok=await loadMe()}catch(e){return}
   if(!ok){document.body.classList.remove('in');showPending();return}
@@ -1154,7 +1332,7 @@ $('cards').addEventListener('dragend',()=>{dragCard=null;document.querySelectorA
 /* ================= CUSTOM REPORTS (pivot) ================= */
 const DER=[['_month','Month'],['_week','Week of'],['_wday','Weekday'],['_mgr','IMS Manager (team)'],['_lead','IMS Leader (team)'],['_pod','POD (team)']];
 const SKIP=['remarks','notes','aeUpdate','duration','comments'];
-function pvFields(src){const base=src==='act'?[['date','Date','date'],['recruiter','Recruiter name','sel'],['jobs','Jobs worked','num'],['cpf','CPF','num']]:SCH[src].f.filter(f=>!SKIP.includes(f[0])&&f[2]!=='job'&&f[2]!=='dtl').map(f=>[f[0],f[1],f[2]==='bool'?'sel':f[2]]);
+function pvFields(src){const base=src==='act'?[['date','Date','date'],['recruiter','Recruiter name','sel'],['jobs','Jobs worked','num'],['cpf','CPF','num']]:FIELDS(src).filter(f=>!SKIP.includes(f[0])&&f[2]!=='job'&&f[2]!=='dtl'&&fAcc(src,f[0])!=='hidden').map(f=>[f[0],f[1],f[2]==='bool'?'sel':f[2]]);
   const extra=src==='cand'?[['_stage','Stage','sel'],['_tatCall','TAT call → client submission (hours)','num'],['_tatAppr','TAT approval → client submission (hours)','num']]:[];return base.concat(extra,DER.map(d=>[d[0],d[1],'der']))}
 const fLabel=(src,k)=>(pvFields(src).find(f=>f[0]===k)||[k,k])[1];
 const isNum=(src,k)=>(pvFields(src).find(f=>f[0]===k)||[])[2]==='num';
@@ -1229,7 +1407,7 @@ function buildEntry(){const tabs=ETABS.filter(([k])=>can(k));if(!tabs.some(t=>t[
 $('eNewCand').onclick=()=>openDrawer('cand',null);$('eNewJob').onclick=()=>openDrawer('jobs',null);$('eAll').onclick=exportAll;
 function refreshEntry(){if(P.entry==='cand')refreshCand();else refreshGeneric()}
 function buildCand(){const k='cand',b=$('entryBody');
-  b.innerHTML=`<div class="wkh"><b>This week</b><span id="wkRng"></span><span>· click a card to list those candidates</span></div><div class="wk" id="wkCards" role="group" aria-label="This week"></div><div class="stg" id="stgBar" role="group" aria-label="Filter by stage"></div>
+  b.innerHTML=`<div class="pipeh"><div class="tabs seg" id="ePer" role="group" aria-label="Period"></div><span class="mut" id="wkRng"></span></div><div class="wk" id="wkCards" role="group" aria-label="Pipeline"></div><div id="stgChip"></div>
   <div class="etool"><div class="search">${SRCH}<input id="eSearch" type="search" placeholder="Search candidate, client, job, recruiter" aria-label="Search" value="${esc(eQ)}"></div><label class="sr" for="eRoute">Route</label><select id="eRoute">${opt(O.route,'All routes',eRoute)}</select>
   <div class="sp">${isAdmin()?'<button class="btn ghost sm" id="eCols" type="button" title="Choose and arrange the table columns for everyone">Columns</button>':''}${can(k,'import')?'<button class="btn ghost sm" id="eImp" type="button">Import from Excel</button>':''}${can(k,'export')?'<button class="btn ghost sm" id="eDl" type="button">Download CSV</button>':''}</div></div>
   <div class="tcard"><div class="scroll" id="eTbl"></div><div class="tfoot" id="eCount"></div></div>`;
@@ -1242,15 +1420,24 @@ function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage)
   case'Assessment':return'<span class="mut">Waiting for the assessment result</span>';
   case'Awaiting feedback':return`Screened ${esc(fmtD(c.screeningDate))}<small>Waiting for the account manager</small>${DUE.has(c.id)?'<span class="duetag">Update status</span>':''}`;
   case'Screening scheduled':if(DUE.has(c.id))return`Screened ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')}<br><span class="duetag">Update status</span>`;return`Call ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')} ${z(c.timeZone)}`;
-  case'Ready to submit':return`Approved ${esc(fmtD(csDate(c)))}<small>Submit in the VMS</small>`;
+  case'Ready to submit':return`Approved ${esc(fmtD(csDate(c)))}<small>Submit to the client</small>`;
   case'Submitted to client':return`Submitted ${esc(fmtDT(c.vmsSubmittedAt))}`;
   case'Interview':return`Interview ${esc(fmtD(c.interviewDate))} ${esc(c.interviewTime||'')} ${z(c.interviewTz)}<small>${esc(c.interviewStatus||'Scheduled')}</small>`;
   case'Offer':return`Offer ${esc(fmtD(c.offerDate))}${c.startDate?`<small>Starts ${esc(fmtD(c.startDate))}</small>`:''}`;
   case'Placed':return`Started ${esc(fmtD(c.startDate))}<small>${esc(c.billingStatus||'')}</small>`;
-  default:return`<span class="mut">${esc(c.comments||c.interviewStatus||'')}</span>`}}
-/* this week's figures above the tracker; a card filters the table */
-const WKC=[['am','AM Screens','var(--mark)',(c,w)=>inR(c.amSubDate,w)],['scr','Screening Scheduled','var(--ss)',(c,w)=>(!c.route||c.route==='Screening')&&inR(c.screeningDate,w)],
-  ['cs','Client Submittal','var(--cs)',(c,w)=>isCS(c)&&inR(csDate(c),w)],['rej','Rejected','var(--rj)',(c,w)=>isRej(c)&&inR(c.route==='Assessment'?c.amSubDate:String(c.amFeedbackAt||'').slice(0,10)||c.screeningDate,w)]];
+  default:return`${c.rejectReason?`<b>${esc(c.rejectReason)}</b>`:''}<span class="mut" style="display:block">${esc((fAcc('cand','comments')!=='hidden'?c.comments:'')||(c.rejectReason?'':c.interviewStatus)||'')}</span>`}}
+/* pipeline cards: counts for the chosen period; a card filters the table */
+const PCARD=[['am','AM Screens','var(--mark)',(c,r)=>inR(c.amSubDate,r)],
+  ['scr','Screening Scheduled','var(--ss)',(c,r)=>(!c.route||c.route==='Screening')&&inR(c.screeningDate,r)],
+  ['pend','Pending Feedback','var(--pf)',(c,r)=>DUE.has(c.id)&&inR(c.screeningDate,r)],
+  ['cs','Client Submittals','var(--cs)',(c,r)=>isCS(c)&&!isRej(c)&&inR(csDate(c),r)],
+  ['int','Interviews','var(--iv)',(c,r)=>inR(c.interviewDate||c.intReceived,r)],
+  ['off','Offers','var(--tl)',(c,r)=>c.placementStatus!=='Backout'&&inR(c.offerDate,r)],
+  ['st','Starts','var(--cs)',(c,r)=>c.placementStatus!=='Backout'&&c.startDate&&c.startDate<=today()&&inR(c.startDate,r)],
+  ['rej','Rejected','var(--rj)',(c,r)=>(isRej(c)||c.interviewStatus==='Rejected')&&inR(c.interviewStatus==='Rejected'?(c.interviewDate||c.intReceived||c.amSubDate):c.route==='Assessment'?c.amSubDate:(String(c.amFeedbackAt||'').slice(0,10)||c.screeningDate||c.amSubDate),r)]];
+const EPER=[['week','This week'],['month','This month'],['all','All time']];
+const ePerRg=()=>{const u=P.ePer||'week';return u==='all'?null:perRange(u,0)};
+const STG2CARD={'Awaiting feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr'};
 /* table columns: admins choose which and in what order (Columns button); saved for everyone */
 const vcellOf=(c,ed)=>c.vmsSubmitted?`<span class="vok" title="Submitted to client">✓</span><small>${esc(fmtDT(c.vmsSubmittedAt))}</small>`:isCS(c)&&!isRej(c)&&ed?`<button class="btn sm" data-vms="${esc(c.id)}" type="button">Mark submitted</button>`:'<span class="mut">—</span>';
 const dcell=v=>v?`<span class="nw">${esc(fmtD(v))}</span>`:'<span class="mut">—</span>',tcell=v=>v===''||v==null?'<span class="mut">—</span>':esc(v);
@@ -1263,10 +1450,14 @@ const CCOL={candidate:['Candidate',c=>`<b>${esc(c.candidate)}</b><small>${esc(c.
   interview:['Interview',c=>c.interviewDate?`<span class="nw">${esc(fmtD(c.interviewDate))} ${esc(c.interviewTime||'')}</span><small>${esc(c.interviewStatus||'Scheduled')}</small>`:'<span class="mut">—</span>'],
   offerDate:['Offer date',c=>dcell(c.offerDate)],startDate:['Start date',c=>dcell(c.startDate)],placementStatus:['Placement status',c=>tcell(c.placementStatus)],billingStatus:['Billing status',c=>tcell(c.billingStatus)],
   payRate:['Pay rate',c=>c.payRate!==''&&c.payRate!=null?money(num(c.payRate)):'<span class="mut">—</span>'],billRate:['Bill rate',c=>c.billRate!==''&&c.billRate!=null?money(num(c.billRate)):'<span class="mut">—</span>'],
-  remarks:['Remarks',c=>tcell(c.remarks)],next:['Next step / details',c=>candNext(c)],updated:['Last change',c=>`<span class="nw mut">${c.updatedAt?fmtET(c.updatedAt,{month:'short',day:'numeric'}):'—'}</span><small>${esc((S.profiles[c.by]||{}).display_name||'')}</small>`]};
+  rejectReason:['Rejection reason',c=>tcell(c.rejectReason)],remarks:['Remarks',c=>tcell(c.remarks)],next:['Next step / details',c=>candNext(c)],updated:['Last change',c=>`<span class="nw mut">${c.updatedAt?fmtET(c.updatedAt,{month:'short',day:'numeric'}):'—'}</span><small>${esc((S.profiles[c.by]||{}).display_name||'')}</small>`]};
+const CCOLF={screening:'screeningDate',vms:'vmsSubmitted',interview:'interviewDate'};
+const fmtCF=(c,v)=>c.type==='bool'?(v?'Yes':'<span class="mut">—</span>'):c.type==='date'?dcell(v):tcell(v);
+const CCOLS=()=>Object.assign({},CCOL,Object.fromEntries(CF('cand').map(c=>['cf_'+c.key,[c.label,r=>fmtCF(c,r['cf_'+c.key])]])));
+const colOk=k=>!(CCOLF[k]||k)||fAcc('cand',CCOLF[k]||k)!=='hidden';
 const CCOL_DEF=['candidate','endClient','recruiter','accountManager','amSubDate','stage','vms','next'];
-const candCols=()=>{const a=(S.cfg.candCols||[]).filter(k=>CCOL[k]);return a.length?a:CCOL_DEF};
-function colsDialog(){if(!isAdmin())return;let on=candCols().slice();const order=[...on,...Object.keys(CCOL).filter(k=>!on.includes(k))];
+const candCols=()=>{const C=CCOLS(),a=(S.cfg.candCols||[]).filter(k=>C[k]);return(a.length?a:CCOL_DEF).filter(colOk)};
+function colsDialog(){if(!isAdmin())return;const CCOL=CCOLS();let on=candCols().slice();const order=[...on,...Object.keys(CCOL).filter(k=>!on.includes(k))];
   const draw=()=>{$('colList').innerHTML=order.map((k,i)=>`<div class="colrow" draggable="true" data-ck="${k}"><span class="grip" aria-hidden="true">⠿</span><label><input type="checkbox" data-cc="${k}"${on.includes(k)?' checked':''}> ${esc(CCOL[k][0])}</label><span class="mv"><button class="btn ghost sm" type="button" data-up="${i}" aria-label="Move ${esc(CCOL[k][0])} up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-dn="${i}" aria-label="Move ${esc(CCOL[k][0])} down"${i<order.length-1?'':' disabled'}>↓</button></span></div>`).join('')};
   modal('Candidate tracker columns',`<p class="help" style="margin-top:0">Tick the columns to show and drag them (or use the arrows) into order. This applies to everyone.</p><div class="collist" id="colList"></div><div class="msg err" id="colMsg"></div>`,
     [['Reset to default','ghost',async()=>{const{error}=await S.sb.from('app_settings').upsert({key:'cand_columns',value:{order:CCOL_DEF}});if(error){$('colMsg').textContent=errMsg(error);return false}S.cfg.candCols=null;refreshEntry();toast('Columns reset')}],['Cancel','ghost',null],
@@ -1279,20 +1470,21 @@ function colsDialog(){if(!isAdmin())return;let on=candCols().slice();const order
   L.ondrop=e=>{const r=e.target.closest('[data-ck]');if(!dk||!r)return;e.preventDefault();const from=order.indexOf(dk);order.splice(from,1);order.splice(order.indexOf(r.dataset.ck)+(from<=order.indexOf(r.dataset.ck)?1:0),0,dk);dk=null;draw()};
   L.ondragend=()=>{dk=null;L.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))}}
 let DUE=new Set();
-function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase(),ed=can('cand','edit')&&!V.sample,F=getF(),wr=weekRg(0);
+function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase(),ed=can('cand','edit')&&!V.sample,F=getF(),rg=ePerRg();
   DUE=new Set(pendingUpd(F).map(o=>o.c.id));
+  if(eStat&&STG2CARD[eStat]){eWk=STG2CARD[eStat];P.ePer='all';eStat=''}
   const inScope=V.cand.filter(c=>okF(sc('cand',c),F));
-  $('wkRng').textContent=rngText(wr);
-  $('wkCards').innerHTML=WKC.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,wr)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"><span><i></i>${l}</span><b>${n}</b><small>${eWk===k?'Showing these · click to clear':'this week'}</small></button>`}).join('');
-  const wf=WKC.find(x=>x[0]===eWk);
-  const base=inScope.filter(c=>(!wf||wf[3](c,wr))&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
-  const cnt={};base.forEach(c=>cnt[c.stage]=(cnt[c.stage]||0)+1);if(eStat&&!STC[eStat])eStat='';
-  $('stgBar').innerHTML=`<button type="button" data-stg="" aria-pressed="${!eStat}">All <b>${base.length}</b></button>`+CSTG.map(([st,c,tip],i)=>`${i===1||i===9?'<span class="arw" aria-hidden="true">·</span>':i>1&&i<9?'<span class="arw" aria-hidden="true">›</span>':''}<button type="button" data-stg="${st}" aria-pressed="${eStat===st}" class="${cnt[st]?'':'z'}" style="--c:${c}" title="${esc(tip)}"><i></i>${st} <b>${cnt[st]||0}</b></button>`).join('');
-  const rows=base.filter(c=>!eStat||c.stage===eStat).sort((a,b)=>(DUE.has(b.id)?1:0)-(DUE.has(a.id)?1:0)||String(b.amSubDate||'').localeCompare(String(a.amSubDate||''))||(b.updatedAt||0)-(a.updatedAt||0));
-  const cols=candCols();
-  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' this week':''}${eStat?' · '+eStat:''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
-  $('eTbl').innerHTML=rows.length?`<table class="tbl sortable"><thead><tr>${cols.map(k=>`<th>${esc(CCOL[k][0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,600).map(c=>`<tr class="click${DUE.has(c.id)?' due':''}" data-row="${esc(c.id)}" tabindex="0">${cols.map(k=>`<td class="${k==='next'||k==='comments'||k==='remarks'?'wrap':''}">${CCOL[k][1](c,ed)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>600?'<p class="sub" style="padding:10px 14px">Showing the newest 600. Search to narrow down.</p>':''}`
-    :`<div class="empty"><b>${inScope.length?'Nobody here':'No candidates yet'}</b>${inScope.length?'Pick another stage or card, or clear the search.':can('cand','edit')?'Use “+ New candidate” when an account manager approves a profile, or import from Excel.':''}</div>`}
+  $('ePer').innerHTML=EPER.map(([k,l])=>`<button type="button" data-eper="${k}" aria-pressed="${(P.ePer||'week')===k}">${l}</button>`).join('');
+  $('wkRng').textContent=rg?rngText(rg):'Everything recorded';
+  $('wkCards').innerHTML=PCARD.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"><span><i></i>${l}</span><b>${n}</b></button>`}).join('');
+  $('stgChip').innerHTML=eStat?`<button type="button" class="fchip" data-stg="">Stage: ${esc(eStat)} <span aria-hidden="true">×</span></button>`:'';
+  const wf=PCARD.find(x=>x[0]===eWk);
+  const base=inScope.filter(c=>(!wf||wf[3](c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
+  const rows=base.sort((a,b)=>(DUE.has(b.id)?1:0)-(DUE.has(a.id)?1:0)||String(b.amSubDate||'').localeCompare(String(a.amSubDate||''))||(b.updatedAt||0)-(a.updatedAt||0));
+  const cols=candCols(),C=CCOLS();
+  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' · '+(EPER.find(x=>x[0]===(P.ePer||'week'))||[])[1].toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
+  $('eTbl').innerHTML=rows.length?`<table class="tbl sortable"><thead><tr>${cols.map(k=>`<th>${esc(C[k][0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,600).map(c=>`<tr class="click${DUE.has(c.id)?' due':''}" data-row="${esc(c.id)}" tabindex="0">${cols.map(k=>`<td class="${k==='next'||k==='comments'||k==='remarks'?'wrap':''}">${C[k][1](c,ed)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>600?'<p class="sub" style="padding:10px 14px">Showing the newest 600. Search to narrow down.</p>':''}`
+    :`<div class="empty"><b>${inScope.length?'Nothing here':'No candidates yet'}</b>${inScope.length?'Pick another card or period, or clear the search.':can('cand','edit')?'Use “+ New candidate” when an account manager approves a profile, or import from Excel.':''}</div>`}
 function vmsDialog(id){const c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];if(!c||!raw)return;
   modal('Mark as submitted to the client?',`<p><b>${esc(c.candidate)}</b> · ${esc(c.jobTitle)} · ${esc(c.endClient)}</p><p class="help">It will be recorded at the current Eastern Time (now ${esc(fmtDT(etStr(Date.now())))} ET) and used for the TAT report.</p><div class="msg err" id="vmsMsg"></div>`,
   [['Cancel','ghost',null],['Yes, mark submitted','',async()=>{const v=etStr(Date.now());
@@ -1308,17 +1500,19 @@ function refreshGeneric(){const k=P.entry,s=SCH[k];if(!s||!$('eTbl'))return;cons
     if(/date|Date|intReceived/.test(c))return v?`<span class="nw">${esc(fmtD(v))}</span>`:'<span class="mut">—</span>';
     return v===''||v==null?'<span class="mut">—</span>':esc(v)};
   const nm=['openings','amSub','ecSubs','spread','fteAmount','gm'];
-  $('eTbl').innerHTML=rows.length?`<table class="tbl"><thead><tr>${s.cols.map(c=>`<th class="${nm.includes(c)?'n':''}">${esc(LBL[c])}</th>`).join('')}<th>Last change</th></tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr class="click" data-row="${esc(r.id)}" tabindex="0">${s.cols.map(c=>`<td class="${nm.includes(c)?'n':''}">${cell(r,c)}</td>`).join('')}<td class="nw mut">${r.updatedAt?fmtET(r.updatedAt,{month:'short',day:'numeric'}):'—'}<small>${esc((S.profiles[r.by]||{}).display_name||'')}</small></td></tr>`).join('')}</tbody></table>${rows.length>500?'<p class="sub" style="padding:10px 14px">Showing the newest 500. Search to narrow down.</p>':''}`
+  const cols0=s.cols.filter(c=>fAcc(k,c)!=='hidden');
+  $('eTbl').innerHTML=rows.length?`<table class="tbl"><thead><tr>${cols0.map(c=>`<th class="${nm.includes(c)?'n':''}">${esc(LBL[c])}</th>`).join('')}<th>Last change</th></tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr class="click" data-row="${esc(r.id)}" tabindex="0">${cols0.map(c=>`<td class="${nm.includes(c)?'n':''}">${cell(r,c)}</td>`).join('')}<td class="nw mut">${r.updatedAt?fmtET(r.updatedAt,{month:'short',day:'numeric'}):'—'}<small>${esc((S.profiles[r.by]||{}).display_name||'')}</small></td></tr>`).join('')}</tbody></table>${rows.length>500?'<p class="sub" style="padding:10px 14px">Showing the newest 500. Search to narrow down.</p>':''}`
     :`<div class="empty"><b>${V[k].length?'Nothing matches':'No '+s.name.toLowerCase()+' yet'}</b>${V[k].length?'Try a different search or status.':can(k,'edit')?'Use “+ New '+s.one+'” or import from Excel.':''}</div>`}
 $('entryBody').addEventListener('click',e=>{const sg=e.target.closest('[data-stg]');if(sg){eStat=sg.dataset.stg;refreshEntry();return}
   const wk=e.target.closest('[data-wkc]');if(wk){eWk=eWk===wk.dataset.wkc?'':wk.dataset.wkc;eStat='';refreshEntry();return}
+  const pe=e.target.closest('[data-eper]');if(pe){P.ePer=pe.dataset.eper;saveP();refreshEntry();return}
   const vb=e.target.closest('[data-vms]');if(vb){e.stopPropagation();vmsDialog(vb.dataset.vms);return}
   const tr=e.target.closest('[data-row]');if(tr)rowOpen(tr.dataset.row)});
 $('entryBody').addEventListener('keydown',e=>{const tr=e.target.closest('[data-row]');if(tr&&e.key==='Enter')rowOpen(tr.dataset.row)});
 function rowOpen(id){const k=P.entry,V=view();if(V.sample||!can(k,'edit')){const r=V[k].find(x=>x.id===id);if(r)showRecord(k,r);return}openDrawer(k,id)}
 function showRecord(k,r){if(['subs','ints','plc'].includes(k)){k='cand';r=view().cand.find(x=>x.id===r.id)||r}const s=SCH[k];
   const fv=(f,t,v)=>t==='bool'?(v?'Yes':'No'):t==='dtl'?fmtDT(v):/date|Date|intReceived/.test(f)?fmtD(v):v;
-  const list=s.f.filter(([f,,t])=>t!=='job'&&(t==='bool'?r[f]:r[f]!==''&&r[f]!=null));const tt=k==='cand'?tatOf(r):null;
+  const list=FIELDS(k).filter(([f,,t])=>t!=='job'&&fAcc(k,f)!=='hidden'&&(t==='bool'?r[f]:r[f]!==''&&r[f]!=null));const tt=k==='cand'?tatOf(r):null;
   modal(s.one[0].toUpperCase()+s.one.slice(1)+': '+(r.candidate||r.jobTitle||''),`${k==='cand'?`<p><span class="pill" style="--c:${STC[r.stage]||'var(--oh)'}">${esc(r.stage)}</span></p>`:''}<dl class="dl">${list.map(([f,l,t])=>`<dt>${esc(l)}</dt><dd>${esc(fv(f,t,r[f]))}</dd>`).join('')}</dl>`,
     !view().sample&&can(k,'edit')?[['Close','ghost',null],['Edit','',()=>{P.entry=k;saveP();if(route()!=='entry')location.hash='entry';setTimeout(()=>{if(entryBuilt!==k)buildEntry();openDrawer(k,r.id)},150)}]]:null)}
 $('etabs').addEventListener('click',e=>{const t=e.target.closest('[data-et]');if(!t)return;P.entry=t.dataset.et;saveP();eQ='';eStat='';buildEntry()});
@@ -1330,8 +1524,8 @@ function inputFor(key,t,o){if(t==='sel')return`<select id="f_${key}">${opt(optLi
   if(t==='client')return`<input id="f_${key}" list="clientList" maxlength="200" autocomplete="off" placeholder="Pick or type an end client">`;
   if(t==='dtl')return`<input id="f_${key}" type="datetime-local" readonly tabindex="-1" class="ro" aria-readonly="true">`;
   return`<input id="f_${key}" type="${t==='num'?'number':t==='dtl'?'datetime-local':t}"${t==='num'?' step="any" min="0" inputmode="decimal"':''}${t==='text'?' maxlength="300"':''}>`}
-function formVals(k){const d={};SCH[k].f.forEach(([f,,t])=>{const el=$('f_'+f);if(!el)return;d[f]=t==='bool'?el.checked:el.value.trim()});return d}
-function groupVis(){const s=SCH[P.entry];if(!s||!s.g)return;const d=formVals(P.entry);s.g.forEach(([,,show],gi)=>{const fs=$('dBody').querySelector(`[data-g="${gi}"]`);if(fs)fs.hidden=!!show&&!show(d)})}
+function formVals(k){const d={};FIELDS(k).forEach(([f,,t])=>{const el=$('f_'+f);if(!el)return;d[f]=t==='bool'?el.checked:el.value.trim()});return d}
+function groupVis(){const s=SCH[P.entry];if(!s||!s.g||$('ov').hidden&&!$('dBody').children.length)return;const d=Object.assign({},editing?view()[P.entry].find(x=>x.id===editing)||{}:{},formVals(P.entry));GROUPS(P.entry).forEach(([,,show],gi)=>{const fs=$('dBody').querySelector(`[data-g="${gi}"]`);if(fs)fs.hidden=!!show&&!show(d)})}
 function inputForJob(key){const js=view().jobs;return`<select id="f_${key}" hidden tabindex="-1" aria-hidden="true"><option value=""></option>${js.map(j=>`<option value="${esc(j.id)}">${esc(jobLabel(j))}</option>`).join('')}</select>`}
 const jobLabel=j=>[j.client,j.jobTitle,j.reqId].filter(Boolean).join(' · ');
 function wireJobPick(key){const q=$('f_'+key+'_q'),L=$('f_'+key+'_l'),sel=$('f_'+key);if(!q)return;let hi=0,items=[];
@@ -1347,39 +1541,42 @@ function wireJobPick(key){const q=$('f_'+key+'_q'),L=$('f_'+key+'_l'),sel=$('f_'
   L.onmousedown=e=>e.preventDefault();L.onclick=e=>{const b=e.target.closest('[data-jid]');if(b)pick(b.dataset.jid)};
   q.onblur=()=>{setTimeout(close,120);const j=view().jobs.find(x=>x.id===sel.value);q.value=j?jobLabel(j):''};
   const j=view().jobs.find(x=>x.id===sel.value);q.value=j?jobLabel(j):''}
-function fillCS(){const d=formVals('cand');if(isCS(d)&&!$('f_clientSubDate').value)$('f_clientSubDate').value=csDate(Object.assign({},d,{clientSubDate:''}))||today()}
-function wireCand(){const g=x=>$('f_'+x);
+function fillCS(){const d=formVals('cand');if(!$('f_clientSubDate')||$('f_clientSubDate').disabled)return;if(isCS(d)&&!$('f_clientSubDate').value)$('f_clientSubDate').value=csDate(Object.assign({},d,{clientSubDate:''}))||today()}
+function wireCand(){const DUM={value:'',checked:false,focus(){}},g=x=>$('f_'+x)||DUM;
   g('jobId').onchange=()=>{const j=view().jobs.find(x=>x.id===g('jobId').value);if(!j)return;g('endClient').value=j.client||'';g('jobTitle').value=j.jobTitle||'';if(j.type)g('type').value=j.type;if(j.route)g('route').value=j.route;
     if(j.recruiter&&!g('recruiter').value){g('recruiter').value=j.recruiter;autoTeam()}if(j.leader&&!g('leader').value)g('leader').value=j.leader;if(j.pod&&!g('accountManager').value)g('accountManager').value=j.pod;if(g('leader').value&&!g('imsManager').value)g('imsManager').value=mgrOf(g('leader').value);fillCS();groupVis()};
   g('route').onchange=()=>{fillCS();groupVis()};g('assessment').onchange=fillCS;g('amSubDate').onchange=fillCS;
-  const fb0=g('amFeedback').value,fbAt0=g('amFeedbackAt').value;g('amFeedback').onchange=()=>{const v=g('amFeedback').value;g('amFeedbackAt').value=!v?'':(v===fb0&&fbAt0)||etStr(Date.now());fillCS();if(g('amFeedback').value==='Rejected')g('comments').focus()};
+  const fb0=g('amFeedback').value,fbAt0=g('amFeedbackAt').value;g('amFeedback').onchange=()=>{const v=g('amFeedback').value;g('amFeedbackAt').value=!v?'':(v===fb0&&fbAt0)||etStr(Date.now());fillCS();groupVis();if(g('amFeedback').value==='Rejected')setTimeout(()=>g('rejectReason')?.focus(),30)};
   g('vmsSubmitted').onchange=()=>{if(g('vmsSubmitted').checked){if(!isCS(formVals('cand'))){g('vmsSubmitted').checked=false;$('dMsg').className='msg err';$('dMsg').textContent='Mark the client submittal first: AM approval, a passed assessment, or the No screening route.';return}g('vmsSubmittedAt').value=etStr(Date.now())}else g('vmsSubmittedAt').value=''};
   g('interviewStatus').onchange=()=>{if(g('interviewStatus').value==='Offered'&&!g('offerDate').value)g('offerDate').value=today()}}
 function openDrawer(k,id){const s=SCH[k],F=FLD(k),r=id?S.D[k][id]:null;editing=id;
   $('dTitle').textContent=(id?'Update ':'New ')+s.one;$('dDel').hidden=!id||!can(k,'delete');$('dSave').textContent=id?'Save changes':'Save '+s.one;$('dMsg').textContent='';$('dMsg').className='msg';
-  $('dBody').innerHTML=s.g.map(([g,keys],gi)=>`<fieldset data-g="${gi}"><legend>${g}</legend><div class="dgrid">${keys.map(key=>{const[,l,t,req,o]=F[key];const wide=['remarks','notes','aeUpdate','comments','jobId'].includes(key);
-    return`<div${wide?' class="wide"':''}><label for="f_${key}${t==='job'?'_q':''}">${esc(l)}${req?' <span class="req">*</span>':''}</label>${inputFor(key,t,o)}${t==='dtl'?'<div class="help">Recorded automatically in Eastern Time (New York).</div>':''}${t==='client'?`<div class="help">${canAddClient()?'Pick from the list, or type a new name to add it.':'Pick from the list.'}</div>`:''}</div>`}).join('')}</div></fieldset>`).join('')+`<datalist id="clientList">${CLIENTS().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+  $('dBody').innerHTML=GROUPS(k).map(([g,keys0],gi)=>{const keys=keys0.filter(key=>F[key]&&fAcc(k,key)!=='hidden');return keys.length?`<fieldset data-g="${gi}"><legend>${g}</legend><div class="dgrid">${keys.map(key=>{const[,l,t,req,o]=F[key];const wide=['remarks','notes','aeUpdate','comments','jobId'].includes(key),ro=fAcc(k,key)==='view';
+    return`<div${wide?' class="wide"':''}${ro?' data-ro="1"':''}><label for="f_${key}${t==='job'?'_q':''}">${esc(l)}${req&&!ro?' <span class="req">*</span>':''}${ro?' <span class="lock" title="Your role can see this field but not change it">View only</span>':''}</label>${inputFor(key,t,o)}${t==='dtl'?'<div class="help">Recorded automatically in Eastern Time (New York).</div>':''}${t==='client'&&!ro?`<div class="help">${canAddClient()?'Pick from the list, or type a new name to add it.':'Pick from the list.'}</div>`:''}</div>`}).join('')}</div></fieldset>`:''}).join('')+`<datalist id="clientList">${CLIENTS().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
   const set=(f,v)=>{const el=$('f_'+f);if(!el)return;if(el.type==='checkbox'){el.checked=!!v;return}if(el.tagName==='SELECT'&&v&&![...el.options].some(x=>x.value===v)){const op=document.createElement('option');op.value=v;op.textContent=v;el.append(op)}el.value=v??''};
-  if(r)s.f.forEach(([f])=>set(f,r[f]));
+  if(r)FIELDS(k).forEach(([f])=>set(f,getv(r,f)));
   else{const G=getF();set(s.date,today());if(k==='jobs'){set('status','Open');set('route','Screening')}if(k==='cand')set('route','Screening');if(G.lead)set('leader',G.lead);if(G.mgr)set('imsManager',G.mgr);if(G.rec){set('recruiter',G.rec);autoTeam()}}
   const rec=$('f_recruiter');if(rec)rec.onchange=autoTeam;
   const ld=$('f_leader');if(ld&&$('f_imsManager'))ld.onchange=()=>{const m=mgrOf(ld.value);if(m)$('f_imsManager').value=m};
-  ['payRate','billRate'].forEach(x=>{const el=$('f_'+x);if(el)el.oninput=()=>{const p0=num($('f_payRate').value),b0=num($('f_billRate').value);if(p0&&b0)$('f_gm').value=+(b0-p0).toFixed(2)}});
-  if(k==='cand'){wireCand();wireJobPick('jobId')}
+  ['payRate','billRate'].forEach(x=>{const el=$('f_'+x);if(el&&$('f_payRate')&&$('f_billRate')&&$('f_gm')&&!$('f_gm').disabled)el.oninput=()=>{const p0=num($('f_payRate').value),b0=num($('f_billRate').value);if(p0&&b0)$('f_gm').value=+(b0-p0).toFixed(2)}});
+  if(k==='cand'){if($('f_jobId'))wireCand();wireJobPick('jobId')}
+  $('dBody').querySelectorAll('[data-ro] input,[data-ro] select,[data-ro] textarea').forEach(el=>el.disabled=true);
   $('dBody').querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>el.classList.remove('bad')));
   groupVis();$('ov').hidden=false;setTimeout(()=>{const f=$('dBody').querySelector('input:not([type=hidden]),select:not([hidden])');if(f&&f.id!=='f_jobId_q')f.focus()},30)}
-function autoTeam(){const r=$('f_recruiter').value,l=leadOf(r),p=podOf(r);if(!r)return;if($('f_leader')&&l)$('f_leader').value=l;if($('f_imsManager')&&mgrOf(l))$('f_imsManager').value=mgrOf(l);if($('f_accountManager')&&p&&!$('f_accountManager').value)$('f_accountManager').value=p;if($('f_pod')&&p&&!$('f_pod').value)$('f_pod').value=p}
+function autoTeam(){if(!$('f_recruiter'))return;const r=$('f_recruiter').value,l=leadOf(r),p=podOf(r);if(!r)return;if($('f_leader')&&l)$('f_leader').value=l;if($('f_imsManager')&&mgrOf(l))$('f_imsManager').value=mgrOf(l);if($('f_accountManager')&&p&&!$('f_accountManager').value)$('f_accountManager').value=p;if($('f_pod')&&p&&!$('f_pod').value)$('f_pod').value=p}
 const closeDrawer=()=>{$('ov').hidden=true;editing=null};
+$('dBody').addEventListener('change',()=>groupVis());
 $('dClose').onclick=closeDrawer;$('dCancel').onclick=closeDrawer;$('ov').addEventListener('mousedown',e=>{if(e.target===$('ov'))closeDrawer()});
 $('dForm').addEventListener('submit',async e=>{e.preventDefault();const k=P.entry,s=SCH[k],d={},miss=[],say=t=>{$('dMsg').className='msg err';$('dMsg').textContent=t};
-  s.f.forEach(([f,l,t,r])=>{const el=$('f_'+f);if(!el)return;el.classList.remove('bad');let v=t==='bool'?el.checked:el.value.trim();if(t==='num'&&v!=='')v=num(v);d[f]=v;if(r&&(v===''||v==null))miss.push(f)});
-  if(k==='cand'){const vis=f=>{const el=$('f_'+f);return el&&!el.closest('fieldset').hidden};if(d.screeningTime&&!d.timeZone&&vis('timeZone'))miss.push('timeZone');if(d.interviewTime&&!d.interviewTz)miss.push('interviewTz');if(d.amFeedback==='Rejected'&&!d.comments&&vis('comments'))miss.push('comments')}
-  if(miss.length){miss.forEach(f=>$('f_'+f).classList.add('bad'));$('f_'+miss[0]).focus();say('Please fill in: '+[...new Set(miss)].map(f=>f==='comments'?'a reason in Comments (needed when rejected)':LBL[f]).join(', '));return}
+  const prevR=editing?S.D[k][editing]:null;
+  FIELDS(k).forEach(([f,l,t,r])=>{const el=$('f_'+f);if(!el){if(prevR)d[f]=getv(prevR,f);else if(f==='route')d[f]='Screening';return}el.classList.remove('bad');let v=t==='bool'?el.checked:el.value.trim();if(t==='num'&&v!=='')v=num(v);d[f]=v;if(r&&(v===''||v==null)&&fAcc(k,f)==='edit'&&!el.closest('fieldset').hidden)miss.push(f)});
+  if(k==='cand'){const vis=f=>{const el=$('f_'+f);return el&&!el.closest('fieldset').hidden};if(d.screeningTime&&!d.timeZone&&vis('timeZone'))miss.push('timeZone');if(d.interviewTime&&!d.interviewTz)miss.push('interviewTz');if(rejShown(d)&&!d.rejectReason&&vis('rejectReason')&&fAcc('cand','rejectReason')==='edit')miss.push('rejectReason')}
+  if(miss.length){miss.forEach(f=>$('f_'+f).classList.add('bad'));$('f_'+miss[0]).focus();say('Please fill in: '+[...new Set(miss)].map(f=>f==='rejectReason'?'a rejection reason':lbl(k,f)).join(', '));return}
   if(k==='cand'){if(d.vmsSubmitted&&!isCS(d)){say('Mark the client submittal first: AM approval, a passed assessment, or the No screening route.');return}
     const stamp=etStr(Date.now());if(d.vmsSubmitted&&!d.vmsSubmittedAt)d.vmsSubmittedAt=stamp;if(!d.vmsSubmitted)d.vmsSubmittedAt='';if(d.amFeedback&&!d.amFeedbackAt)d.amFeedbackAt=stamp;if(!d.amFeedback)d.amFeedbackAt='';
     if(isCS(d)&&!d.clientSubDate)d.clientSubDate=csDate(Object.assign({},d,{clientSubDate:''}))}
   const id=editing||newId(),prev=editing?S.D[k][editing]:null;$('dSave').disabled=true;
-  try{await put(k,id,Object.assign({},d,{sample:prev?!!prev.sample:false}));closeDrawer();toast(prev?'Changes saved':s.one[0].toUpperCase()+s.one.slice(1)+' saved');
+  try{await put(k,id,Object.assign({},d,{sample:prev?!!prev.sample:false,_x:prev?prev._x:{}}));closeDrawer();toast(prev?'Changes saved':s.one[0].toUpperCase()+s.one.slice(1)+' saved');
     const nc=[d.client,d.endClient].filter(v=>v&&!CLIENTS().some(c=>c.toLowerCase()===String(v).toLowerCase()));if(nc.length&&canAddClient())addClients(nc)}catch(err){say(err.message)}finally{$('dSave').disabled=false}});
 async function addClients(names){const{error}=await S.sb.from('clients').upsert(names.map(name=>({name})),{onConflict:'name',ignoreDuplicates:true});if(error)return;S.cfg.clients=[...new Set([...(S.cfg.clients||[]),...names])];toast('Added to end clients: '+names.join(', '))}
 $('dDel').onclick=()=>{const k=P.entry,id=editing;askPw('Delete this '+SCH[k].one+'?','This cannot be undone. Type the delete password to confirm.','Delete',async pw=>{await delDoc(k,id,pw);closeDrawer();toast('Deleted')})};
@@ -1389,7 +1586,7 @@ const NK=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 const ALIAS={subs:{manager:'imsManager',imsmanager:'imsManager',submitteddate:'date',imslead:'leader',imsleader:'leader',clientsubmissionyesno:'clientSub',clientsubmission:'clientSub',clientsubmittal:'clientSub',endclient:'endClient',clientname:'endClient',candidatestatus:'candStatus',candidatefinalstatus:'finalStatus',recruiter:'recruiter'},ints:{intreceived:'intReceived',contractfte:'type',gmfee:'gm',imslead:'leader'},jobs:{recordid:'_id',clientname:'client',endclient:'client',contractfte:'type',submissionroute:'route',podname:'pod',amsub:'amSub',amsubs:'amSub',ecsubs:'ecSubs',assignedrecruiter:'recruiter',reqid:'reqId',aeupdate:'aeUpdate'},plc:{candidatename:'candidate',recruitername:'recruiter',imsmanager:'imsManager',fteamount:'fteAmount'},
   team:{recruitername:'recruiter',rcname:'recruiter',imslead:'leader',imsleader:'leader',leader:'leader',podname:'pod',accountmanager:'pod',manager:'manager',imsmanager:'manager'},
   clients:{endclient:'name',endclientname:'name',client:'name',clientname:'name',name:'name'},
-  cand:{recordid:'_id',candidatename:'candidate',name:'candidate',endclient:'endClient',endclientname:'endClient',clientname:'endClient',client:'endClient',jobtitle:'jobTitle',role:'jobTitle',position:'jobTitle',contractfte:'type',manager:'imsManager',imsmanager:'imsManager',imslead:'leader',imsleader:'leader',recruiter:'recruiter',recruitername:'recruiter',accountmanager:'accountManager',amsubdate:'amSubDate',submitteddate:'amSubDate',submissionroute:'route',clientsubmissiondate:'clientSubDate',clientsubmittaldate:'clientSubDate',clientsubmission:'_csyn',clientsubmissionyesno:'_csyn',clientsubmittal:'_csyn',candidatefinalstatus:'_final',finalstatus:'_final',candidatestatus:'comments',intreceived:'intReceived',interviewreceived:'intReceived',gmfee:'gm',submittedinvms:'vmsSubmitted',vmssubmitted:'vmsSubmitted',vms:'vmsSubmitted',submittedinvmsat:'vmsSubmittedAt',vmssubmittedat:'vmsSubmittedAt'},act:{activitydate:'date',day:'date',recruiter:'recruiter',rcname:'recruiter',recruitername:'recruiter',jobsworked:'jobs',jobs:'jobs',cpf:'cpf'}};
+  cand:{recordid:'_id',candidatename:'candidate',name:'candidate',endclient:'endClient',endclientname:'endClient',clientname:'endClient',client:'endClient',jobtitle:'jobTitle',role:'jobTitle',position:'jobTitle',contractfte:'type',manager:'imsManager',imsmanager:'imsManager',imslead:'leader',imsleader:'leader',recruiter:'recruiter',recruitername:'recruiter',accountmanager:'accountManager',amsubdate:'amSubDate',submitteddate:'amSubDate',submissionroute:'route',clientsubmissiondate:'clientSubDate',clientsubmittaldate:'clientSubDate',clientsubmission:'_csyn',clientsubmissionyesno:'_csyn',clientsubmittal:'_csyn',candidatefinalstatus:'_final',finalstatus:'_final',candidatestatus:'comments',commentsreason:'comments',reason:'rejectReason',rejectedreason:'rejectReason',intreceived:'intReceived',interviewreceived:'intReceived',gmfee:'gm',submittedinvms:'vmsSubmitted',vmssubmitted:'vmsSubmitted',vms:'vmsSubmitted',submittedinvmsat:'vmsSubmittedAt',vmssubmittedat:'vmsSubmittedAt'},act:{activitydate:'date',day:'date',recruiter:'recruiter',rcname:'recruiter',recruitername:'recruiter',jobsworked:'jobs',jobs:'jobs',cpf:'cpf'}};
 function ndate(s){s=String(s||'').trim();if(!s)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad(m[1])+'-'+pad(m[2])}if(/^\d{5}(\.\d+)?$/.test(s))return serialDate(+s);const t=Date.parse(s);return isNaN(t)?'':iso(new Date(t))}
 function serialDate(v){const d=new Date(Math.round((Math.floor(v)-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
 function ntime(s){s=String(s||'').trim();const m=s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);if(!m)return'';let h=+m[1];const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;return pad(h)+':'+(m[2]||'00')}
@@ -1444,8 +1641,8 @@ $('v-actions').addEventListener('click',async e=>{const t=e.target.closest('[dat
   if(e.target.closest('[data-acopen]')){if(raw&&can('cand','edit')&&!view().sample){P.entry='cand';saveP();openDrawer('cand',id)}else showRecord('cand',c);return}
   if(!raw)return;const at=etStr(Date.now());
   if(e.target.closest('[data-acok]')){try{await put('cand',id,Object.assign({},raw,{amFeedback:FB_OK,amFeedbackAt:at,clientSubDate:raw.clientSubDate||at.slice(0,10)}));toast(c.candidate+' marked approved for client submittal')}catch(er){toast(er.message)}return}
-  if(e.target.closest('[data-acrej]'))modal('Rejected: '+c.candidate,`<div class="fld"><label for="rjWhy">Reason (required)</label><input id="rjWhy" maxlength="300" placeholder="e.g. Communication not strong enough" value="${esc(raw.comments||'')}"></div><div class="msg err" id="rjMsg"></div>`,
-    [['Cancel','ghost',null],['Save as rejected','danger',async()=>{const why=$('rjWhy').value.trim();if(!why){$('rjMsg').textContent='Add the reason.';return false}try{await put('cand',id,Object.assign({},raw,{amFeedback:'Rejected',amFeedbackAt:at,comments:why}));toast(c.candidate+' marked rejected')}catch(er){$('rjMsg').textContent=er.message;return false}}]])});
+  if(e.target.closest('[data-acrej]'))modal('Rejected: '+c.candidate,`<div class="fld"><label for="rjWhy">Rejection reason</label><select id="rjWhy">${opt(REJ(),'Choose a reason…',raw.rejectReason||'')}</select></div>${fAcc('cand','comments')==='edit'?`<div class="fld"><label for="rjNote">Comments (optional)</label><input id="rjNote" maxlength="300" value="${esc(raw.comments||'')}"></div>`:''}<div class="msg err" id="rjMsg"></div>`,
+    [['Cancel','ghost',null],['Save as rejected','danger',async()=>{const why=$('rjWhy').value;if(!why){$('rjMsg').textContent='Choose a rejection reason.';return false}try{await put('cand',id,Object.assign({},raw,{amFeedback:'Rejected',amFeedbackAt:at,rejectReason:why,comments:$('rjNote')?$('rjNote').value.trim():raw.comments}));toast(c.candidate+' marked rejected')}catch(er){$('rjMsg').textContent=er.message;return false}}]])});
 function acBadge(){const b=$('acBadge');if(!b)return;const n=S.ready&&can('cand')?myPending().length:0;b.hidden=!n;b.textContent=n>99?'99+':n}
 /* pop-up when someone has status updates waiting: once per sign-in, and again when the number grows */
 let acShown=+(sessionStorage.getItem('ims-ac')||-1);
@@ -1589,12 +1786,12 @@ function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(
   el.innerHTML=h;if(canSec('progress.trend'))trend3(F,'pgTrend',true)}
 
 /* ================= SETTINGS ================= */
-const STABS=[['team','Team',()=>canSec('settings.team')],['targets','Targets',()=>canSec('settings.targets')],['users','Users',isAdmin],['roles','Roles and rights',isAdmin],['security','Security',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>canSec('settings.data')]];
+const STABS=[['team','Team',()=>canSec('settings.team')],['targets','Targets',()=>canSec('settings.targets')],['users','Users',isAdmin],['roles','Roles and rights',isAdmin],['fields','Fields',isAdmin],['security','Security',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>canSec('settings.data')]];
 let TD=null,TDdirty=false,ADM=null,selRole=null,tSearch='';
 function renderSettings(full){const tabs=STABS.filter(t=>t[2]());if(!tabs.some(t=>t[0]===P.set))P.set=tabs[0]?tabs[0][0]:'team';
   $('stabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-st="${k}" aria-selected="${k===P.set}">${l}</button>`).join('');
   const k=P.set;if(k==='team')setTeam();else if(k==='targets')setTargets();else if(k==='data')setData();else if(k==='security')setSecurity();else if(full||!ADM)loadAdmin()}
-$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
+$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='fields'&&FRdirty&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving the field rights?'))return;FR=null;FRdirty=false;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
 /* team editor */
 function teamDraft(){const R=roster();return{clients:[...(S.cfg.clients||[])],pods:[...R.pods],leaders:Object.entries(R.leaders).map(([name,manager])=>({name,manager})),recs:Object.entries(R.recs).map(([name,v])=>({name,leader:v.lead,pod:v.pod}))}}
 function setTeam(){const ed=can('settings.team','edit');if(!TD)TD=teamDraft();const b=$('setBody'),ro=ed?'':' disabled';
@@ -1643,7 +1840,7 @@ const ACTF=[['date','Date','date',1],['recruiter','Recruiter name','text',1],['j
 const SHEETS=[['cand','Candidate tracker'],['jobs','Jobs'],['act','CPF tracker']];
 const TEAMF=[['recruiter','Recruiter','text'],['leader','IMS Leader','text'],['pod','POD','text'],['manager','IMS Manager','text']],CLF=[['name','End client','text',1]];
 const IMPK=[...SHEETS,['team','Team structure'],['clients','End clients']];
-const fieldsOf=k=>k==='act'?ACTF:k==='team'?TEAMF:k==='clients'?CLF:SCH[k].f.filter(f=>f[2]!=='job');
+const fieldsOf=k=>k==='act'?ACTF:k==='team'?TEAMF:k==='clients'?CLF:FIELDS(k).filter(f=>f[2]!=='job'&&fAcc(k,f[0])!=='hidden');
 const canImp=k=>k==='team'?can('settings.team','edit'):k==='clients'?canAddClient():can(k,'import');
 async function exportAll(){let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}const wb=X.utils.book_new(),V=view();let n=0;
   const add=(name,aoa)=>{const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map(h=>({wch:Math.max(12,String(h).length+3)}));X.utils.book_append_sheet(wb,ws,name);n++};
@@ -1752,7 +1949,44 @@ async function loadAdmin(){$('setBody').innerHTML='<div class="panel"><div class
   const[a,b,c,d]=await Promise.all([S.sb.from('profiles').select('*').order('display_name'),S.sb.from('roles').select('*').order('is_admin',{ascending:false}).order('name'),S.sb.from('role_permissions').select('*'),P.set==='log'?S.sb.from('audit_log').select('*').order('at',{ascending:false}).limit(200):Promise.resolve({data:[]})]);
   const err=a.error||b.error||c.error||d.error;if(err){$('setBody').innerHTML=`<div class="panel"><p class="msg err">${esc(errMsg(err))}</p></div>`;return}
   ADM={profiles:a.data,roles:b.data,perms:c.data,log:d.data};if(!selRole||!ADM.roles.some(r=>r.id===selRole))selRole=(ADM.roles.find(r=>!r.is_admin)||ADM.roles[0]||{}).id;
-  if(P.set==='users')setUsers();else if(P.set==='roles')setRoles();else setLog()}
+  if(P.set==='users')setUsers();else if(P.set==='roles')setRoles();else if(P.set==='fields')setFields();else setLog()}
+/* Settings › Fields: which roles can see or change each field, fields the admin adds, and rejection reasons */
+let FSHEET='cand',FR=null,FRdirty=false;
+const FTYPES=[['text','Text'],['num','Number'],['date','Date'],['sel','Dropdown'],['bool','Yes / No']];
+async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await S.sb.from('field_rights').select('*');if(error){b.innerHTML=`<div class="panel"><p class="msg err">${esc(errMsg(error))}</p></div>`;return}FR={};(data||[]).forEach(x=>FR[x.role_id+'|'+x.sheet+'|'+x.field]=x.access);FRdirty=false}
+  const roles=ADM.roles.filter(r=>!r.is_admin),list=FIELDS(FSHEET).filter(f=>f[2]!=='dtl'),acc=(r,f)=>FR[r+'|'+FSHEET+'|'+f]||'edit',cf=CF(FSHEET);
+  b.innerHTML=`<div class="sgrid">
+  <div class="panel"><div class="ph"><div><h2>Who can see and change each field</h2><p class="sub">Choose, for every role, whether a field can be edited, only viewed, or is hidden. Admins can always edit everything. Required fields stay editable.</p></div><div class="tabs seg" id="fSheet"><button type="button" data-fs="cand" aria-pressed="${FSHEET==='cand'}">Candidate tracker</button><button type="button" data-fs="jobs" aria-pressed="${FSHEET==='jobs'}">Jobs</button></div></div>
+    ${roles.length?`<div class="scroll frwrap"><table class="tbl frt"><thead><tr><th>Field</th>${roles.map(r=>`<th>${esc(r.name)}</th>`).join('')}</tr></thead><tbody>${list.map(([f,l,,req])=>`<tr><td><b>${esc(l)}</b>${f.startsWith('cf_')?' <span class="pill" style="--c:var(--mark)">Custom</span>':''}${req?' <span class="pill">Required</span>':''}</td>${roles.map(r=>`<td>${req?'<span class="mut">Edit</span>':`<select class="acc acc-${acc(r.id,f)}" data-fr="${r.id}|${f}" aria-label="${esc(l)} for ${esc(r.name)}">${[['edit','Edit'],['view','View only'],['hidden','Hidden']].map(([v,t])=>`<option value="${v}"${acc(r.id,f)===v?' selected':''}>${t}</option>`).join('')}</select>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="savebar"><span id="frState">${FRdirty?'<b class="dirty">Unsaved changes</b>':'Changes reach people as soon as you save. Hidden fields disappear from forms, tables and exports; the database refuses changes to fields a role may only view.'}</span><button class="btn" id="frSave" type="button">Save field rights</button></div>`:'<p class="mut">Create a role in Roles and rights first. Admins always see and edit every field.</p>'}</div>
+  <div class="two"><div class="panel"><h2>Custom fields</h2><p class="sub">Add your own fields to the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form. They can be shown as tracker columns and are included in Excel export and import.</p>
+    ${cf.length?`<ul class="lst">${cf.map(c=>`<li><span><b>${esc(c.label)}</b> <span class="mut">· ${esc((FTYPES.find(t=>t[0]===c.type)||[])[1]||c.type)}${c.type==='sel'?' ('+(c.options||[]).length+' options)':''} · ${esc(c.grp||'Additional details')}${c.required?' · required':''}</span></span><span><button class="btn ghost sm" type="button" data-cfdel="${c.id}">Remove</button></span></li>`).join('')}</ul>`:'<p class="mut">No custom fields yet.</p>'}
+    <div class="fgrid" style="margin-top:14px"><div><label for="cfLabel">Field name</label><input id="cfLabel" maxlength="60" placeholder="e.g. Visa status"></div><div><label for="cfType">Type</label><select id="cfType">${FTYPES.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+      <div class="wide" id="cfOptW" hidden style="grid-column:1/-1"><label for="cfOpts">Dropdown options</label><input id="cfOpts" placeholder="One per comma, e.g. H1B, GC, US Citizen"></div>
+      <div><label for="cfGrp">Show it in</label><select id="cfGrp">${GRPNAMES(FSHEET).map(g=>`<option${g==='Additional details'?' selected':''}>${esc(g)}</option>`).join('')}</select></div><div><label for="cfReq">Required</label><label class="sw" style="margin-top:9px"><input type="checkbox" id="cfReq"><span></span></label></div></div>
+    <div class="mact"><button class="btn" id="cfAdd" type="button">Add field</button><span class="msg" id="cfMsg"></span></div></div>
+  <div class="panel"><h2>Rejection reasons</h2><p class="sub">People pick one of these when a candidate is rejected, by the account manager or after the interview.</p>
+    <div class="rjl" id="rjList">${REJ().map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('')}</div>
+    <div class="addrow" style="margin-top:10px"><label class="sr" for="rjNew">New reason</label><input id="rjNew" maxlength="120" placeholder="Add a reason"><button class="btn ghost" id="rjAdd" type="button">Add</button></div>
+    <div class="mact"><button class="btn" id="rjSave" type="button" hidden>Save reasons</button><span class="msg" id="rjSMsg"></span></div></div></div></div>`;
+  let RJ=[...REJ()];const drawRJ=()=>{$('rjList').innerHTML=RJ.map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('');$('rjSave').hidden=false};
+  $('cfType').onchange=()=>$('cfOptW').hidden=$('cfType').value!=='sel';
+  $('rjNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rjAdd').click()}};
+  b.onchange=e=>{const t=e.target;if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
+  b.onclick=async e=>{const t=e.target;const fs=t.closest('[data-fs]');if(fs){if(FRdirty&&!window.confirm('Leave without saving the field rights?'))return;FSHEET=fs.dataset.fs;FR=null;setFields();return}
+    if(t.id==='frSave'){const rows=[];roles.forEach(r=>list.forEach(([f,,,req])=>{if(!req)rows.push({role_id:r.id,sheet:FSHEET,field:f,access:acc(r.id,f)})}));t.disabled=true;
+      const{error}=await S.sb.from('field_rights').upsert(rows,{onConflict:'role_id,sheet,field'});t.disabled=false;if(error){toast(errMsg(error));return}FRdirty=false;$('frState').textContent='Saved. People with these roles get the change right away.';toast('Field rights saved')}
+    if(t.id==='cfAdd'){const label=$('cfLabel').value.trim(),type=$('cfType').value,opts=$('cfOpts').value.split(',').map(x=>x.trim()).filter(Boolean),m=$('cfMsg');m.className='msg err';
+      if(!label){m.textContent='Give the field a name.';return}if(type==='sel'&&!opts.length){m.textContent='Add at least one dropdown option.';return}
+      if(FIELDS(FSHEET).some(f=>String(f[1]).toLowerCase()===label.toLowerCase())){m.textContent='A field with that name already exists.';return}
+      let key=label.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'field';const used=new Set(CF(FSHEET).map(c=>c.key));let k2=key,i=2;while(used.has(k2))k2=key+'_'+i++;
+      const{error}=await S.sb.from('custom_fields').insert({sheet:FSHEET,key:k2,label,type,options:type==='sel'?opts:[],grp:$('cfGrp').value==='Additional details'?'':$('cfGrp').value,required:$('cfReq').checked,sort_order:CF(FSHEET).length});
+      if(error){m.textContent=errMsg(error);return}await loadTeam();setFields();toast('Field added: '+label)}
+    const del=t.closest('[data-cfdel]');if(del){const c=CF(FSHEET).find(x=>x.id===del.dataset.cfdel);if(!c)return;confirmBox(`Remove the field "${c.label}"? Values already saved stay in the database and come back if you add a field with the same name.`,async()=>{const{error}=await S.sb.from('custom_fields').delete().eq('id',c.id);if(error){toast(errMsg(error));return}await S.sb.from('field_rights').delete().eq('sheet',FSHEET).eq('field','cf_'+c.key);await loadTeam();FR=null;setFields();toast('Field removed')},'Remove')}
+    if(t.id==='rjAdd'){const v=$('rjNew').value.trim();if(v&&!RJ.some(x=>x.toLowerCase()===v.toLowerCase())){RJ.push(v);$('rjNew').value='';drawRJ();$('rjNew').focus()}}
+    const ru=t.closest('[data-rju]');if(ru){const i=+ru.dataset.rju;[RJ[i-1],RJ[i]]=[RJ[i],RJ[i-1]];drawRJ()}
+    const rx=t.closest('[data-rjx]');if(rx){RJ.splice(+rx.dataset.rjx,1);drawRJ()}
+    if(t.id==='rjSave'){if(!RJ.length){$('rjSMsg').className='msg err';$('rjSMsg').textContent='Keep at least one reason.';return}const{error}=await S.sb.from('app_settings').upsert({key:'reject_reasons',value:{list:RJ}});if(error){toast(errMsg(error));return}S.cfg.rejReasons=[...RJ];$('rjSave').hidden=true;$('rjSMsg').className='msg ok';$('rjSMsg').textContent='Saved.';toast('Rejection reasons saved')}}}
 const roleName=id=>(ADM.roles.find(r=>r.id===id)||{}).name||'No role (waiting)';
 function setUsers(){const R=ADM.roles,pend=ADM.profiles.filter(p=>!p.role_id&&p.active);
   $('setBody').innerHTML=`<div class="sgrid">${pend.length?`<div class="notice" style="margin:0"><i></i><span><b>${pend.length} ${pend.length===1?'person is':'people are'} waiting for access.</b> Give them a role below.</span></div>`:''}
