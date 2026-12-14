@@ -851,7 +851,7 @@ const SC={'Client Submittal':'var(--cs)','Screening Scheduled':'var(--ss)','Pend
 
 /* ================= candidate stages and turnaround (TAT) ================= */
 const FB_OK='Approved (Client Submittal)';
-const CSTG=[['AM sub','var(--oh)','Added after the account manager approved the profile. Next: schedule the screening call.'],['Assessment','var(--iv)','Assessment jobs: waiting for the result.'],['Screening scheduled','var(--ss)','Call with the account manager is booked.'],['Awaiting feedback','var(--pf)','Screening done, waiting for the account manager.'],['Ready to submit','var(--tl)','Approved for client submittal, not yet submitted to the client.'],['Submitted to client','var(--cs)','Submitted to the client.'],['Interview','var(--iv)','Interviewing with the client.'],['Offer','var(--pf)','Offer made or accepted.'],['Placed','var(--cs)','Started.'],['Rejected','var(--rj)','Rejected by the account manager or failed the assessment.'],['Client rejected','var(--rj)','Rejected after the interview.'],['Backout','var(--rj)','Backed out.']];
+const CSTG=[['AM sub','var(--oh)','Added after the account manager approved the profile. Next: schedule the screening call.'],['Assessment','var(--iv)','Assessment jobs: waiting for the result.'],['Screening scheduled','var(--ss)','Call with the account manager is booked.'],['Pending feedback','var(--pf)','Screening done, waiting for the account manager.'],['Ready to submit','var(--tl)','Approved for client submittal, not yet submitted to the client.'],['Submitted to client','var(--cs)','Submitted to the client.'],['Interview','var(--iv)','Interviewing with the client.'],['Offer','var(--pf)','Offer made or accepted.'],['Placed','var(--cs)','Started.'],['Rejected','var(--rj)','Rejected by the account manager or failed the assessment.'],['Client rejected','var(--rj)','Rejected after the interview.'],['Backout','var(--rj)','Backed out.']];
 const STC=Object.fromEntries(CSTG.map(x=>[x[0],x[1]]));
 const isCS=c=>c.route==='No screening'||(c.route==='Assessment'&&c.assessment==='Passed')||(c.route!=='No screening'&&c.route!=='Assessment'&&c.amFeedback===FB_OK);
 const rejShown=d=>d.amFeedback==='Rejected'||d.interviewStatus==='Rejected'||(d.route==='Assessment'&&d.assessment==='Failed');
@@ -868,7 +868,7 @@ function stageOf(c){const T=today(),ps=c.placementStatus,is=c.interviewStatus;
   if(c.vmsSubmitted)return'Submitted to client';
   if(isCS(c))return'Ready to submit';
   if(c.route==='Assessment')return'Assessment';
-  if(c.screeningDate)return c.screeningDate<T?'Awaiting feedback':'Screening scheduled';
+  if(c.screeningDate)return c.screeningDate<T?'Pending feedback':'Screening scheduled';
   return'AM sub'}
 const csDate=c=>c.clientSubDate||(isCS(c)?((!c.route||c.route==='Screening')?(c.amFeedbackAt||'').slice(0,10):c.amSubDate):'');
 const TZI={ET:'America/New_York',CT:'America/Chicago',MT:'America/Denver',PT:'America/Los_Angeles',IST:'Asia/Kolkata'};
@@ -1418,7 +1418,7 @@ function buildCand(){const k='cand',b=$('entryBody');
 function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage){
   case'AM sub':return'<span class="mut">Schedule the screening call</span>';
   case'Assessment':return'<span class="mut">Waiting for the assessment result</span>';
-  case'Awaiting feedback':return`Screened ${esc(fmtD(c.screeningDate))}<small>Waiting for the account manager</small>${DUE.has(c.id)?'<span class="duetag">Update status</span>':''}`;
+  case'Pending feedback':return`Screened ${esc(fmtD(c.screeningDate))}<small>Waiting for the account manager</small>${DUE.has(c.id)?'<span class="duetag">Update status</span>':''}`;
   case'Screening scheduled':if(DUE.has(c.id))return`Screened ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')}<br><span class="duetag">Update status</span>`;return`Call ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')} ${z(c.timeZone)}`;
   case'Ready to submit':return`Approved ${esc(fmtD(csDate(c)))}<small>Submit to the client</small>`;
   case'Submitted to client':return`Submitted ${esc(fmtDT(c.vmsSubmittedAt))}`;
@@ -1429,7 +1429,8 @@ function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage)
 /* pipeline cards: counts for the chosen period; a card filters the table */
 const PCARD=[['am','AM Screens','var(--mark)',(c,r)=>inR(c.amSubDate,r)],
   ['scr','Screening Scheduled','var(--ss)',(c,r)=>(!c.route||c.route==='Screening')&&inR(c.screeningDate,r)],
-  ['pend','Pending Feedback','var(--pf)',(c,r)=>DUE.has(c.id)&&inR(c.screeningDate,r)],
+  /* pending feedback is a state, not an event: every candidate still waiting counts, whatever the period */
+  ['pend','Pending Feedback','var(--pf)',c=>DUE.has(c.id)||c.stage==='Pending feedback'],
   ['cs','Client Submittals','var(--cs)',(c,r)=>isCS(c)&&!isRej(c)&&inR(csDate(c),r)],
   ['int','Interviews','var(--iv)',(c,r)=>inR(c.interviewDate||c.intReceived,r)],
   ['off','Offers','var(--tl)',(c,r)=>c.placementStatus!=='Backout'&&inR(c.offerDate,r)],
@@ -1437,7 +1438,7 @@ const PCARD=[['am','AM Screens','var(--mark)',(c,r)=>inR(c.amSubDate,r)],
   ['rej','Rejected','var(--rj)',(c,r)=>(isRej(c)||c.interviewStatus==='Rejected')&&inR(c.interviewStatus==='Rejected'?(c.interviewDate||c.intReceived||c.amSubDate):c.route==='Assessment'?c.amSubDate:(String(c.amFeedbackAt||'').slice(0,10)||c.screeningDate||c.amSubDate),r)]];
 const EPER=[['week','This week'],['month','This month'],['all','All time']];
 const ePerRg=()=>{const u=P.ePer||'week';return u==='all'?null:perRange(u,0)};
-const STG2CARD={'Awaiting feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr'};
+const STG2CARD={'Pending feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr'};
 /* table columns: admins choose which and in what order (Columns button); saved for everyone */
 const vcellOf=(c,ed)=>c.vmsSubmitted?`<span class="vok" title="Submitted to client">✓</span><small>${esc(fmtDT(c.vmsSubmittedAt))}</small>`:isCS(c)&&!isRej(c)&&ed?`<button class="btn sm" data-vms="${esc(c.id)}" type="button">Mark submitted</button>`:'<span class="mut">—</span>';
 const dcell=v=>v?`<span class="nw">${esc(fmtD(v))}</span>`:'<span class="mut">—</span>',tcell=v=>v===''||v==null?'<span class="mut">—</span>':esc(v);
@@ -1476,7 +1477,7 @@ function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCa
   const inScope=V.cand.filter(c=>okF(sc('cand',c),F));
   $('ePer').innerHTML=EPER.map(([k,l])=>`<button type="button" data-eper="${k}" aria-pressed="${(P.ePer||'week')===k}">${l}</button>`).join('');
   $('wkRng').textContent=rg?rngText(rg):'Everything recorded';
-  $('wkCards').innerHTML=PCARD.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"><span><i></i>${l}</span><b>${n}</b></button>`}).join('');
+  $('wkCards').innerHTML=PCARD.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"${k==='pend'?' title="Everyone still waiting for feedback, whatever the period"':''}><span><i></i>${l}</span><b>${n}</b>${k==='pend'?'<small>waiting now</small>':''}</button>`}).join('');
   $('stgChip').innerHTML=eStat?`<button type="button" class="fchip" data-stg="">Stage: ${esc(eStat)} <span aria-hidden="true">×</span></button>`:'';
   const wf=PCARD.find(x=>x[0]===eWk);
   const base=inScope.filter(c=>(!wf||wf[3](c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
@@ -1620,7 +1621,7 @@ async function saveAct(){const ed=can('act','edit'),ab=canAB();if(!ed&&!ab)retur
 
 /* ================= ACTION CENTER ================= */
 /* screenings whose time has passed with no AM feedback yet */
-function pendingUpd(F){const now=Date.now();return view().cand.filter(c=>(!c.route||c.route==='Screening')&&c.screeningDate&&!c.amFeedback&&(c.stage==='Awaiting feedback'||c.stage==='Screening scheduled')&&(!F||okF(sc('cand',c),F)))
+function pendingUpd(F){const now=Date.now();return view().cand.filter(c=>(!c.route||c.route==='Screening')&&c.screeningDate&&!c.amFeedback&&(c.stage==='Pending feedback'||c.stage==='Screening scheduled')&&(!F||okF(sc('cand',c),F)))
   .map(c=>{const z=zoned(c.screeningDate,c.screeningTime||'23:59',c.timeZone);return{c,at:z?z.getTime():0}}).filter(o=>o.at&&o.at<now).map(o=>Object.assign(o,{late:now-o.at})).sort((a,b)=>b.late-a.late)}
 const isMine=c=>c.cby===S.uid||(!!ME().p&&c.recruiter===ME().p);
 const seesTeam=()=>fullAcc()||['mgr','lead'].includes(ME().kind);
@@ -1749,7 +1750,7 @@ function renderManagers(){const el=$('v-managers'),F=getF(),rg=curRg(),rgp=prevR
   if(det)h+=kpiRow(m,M(f,rgp),canSec('managers.billing')?`<div class="kp"><span>Active spread</span><b>${money(act.filter(r=>r.type!=='FTE').reduce((a,r)=>a+num(r.spread),0))}<small>/hr</small></b><small>${act.length} on billing</small></div>`:'')
     +`<div class="panel"><h2>IMS Leaders</h2><p class="sub">${esc(perLabel())} · click a heading to sort${canRoute('leaders')&&canSec('leaders.detail')?' · click a leader to open their report':''}</p>${metricTable(LEADS().filter(l=>mgrOf(l)===F.mgr).map(l=>{const ff={lead:l,pod:F.pod};return{n:l,nr:recsIn(ff).length,m:M(ff,rg)}}).sort((a,b)=>b.m.ec-a.m.ec),'IMS Leader',canRoute('leaders')&&canSec('leaders.detail'),true).replace(/data-pick=/g,'data-golead=')}</div>`;
   const pods=canSec('managers.pods')?PODS().map(p0=>{const ff=Object.assign({},f,{pod:p0}),s0=V.subs.filter(x=>inR(x.date,rg)&&okF(sc('subs',x),ff)),mm=M(ff,rg);return{n:p0,am:s0.length,ec:mm.ec,rej:s0.filter(x=>x.finalStatus==='Rejected').length,fb:s0.filter(x=>x.finalStatus==='Pending Feedback - AM').length,int:mm.int,st:mm.st}}).filter(x=>x.am||x.int||x.st):null;
-  const podP=pods?`<div class="panel"><h2>PODs</h2><p class="sub">AM screens from this team, by account manager</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>POD</th><th class="n">AM screens</th><th class="n">Client submittals</th><th class="n">Rejected</th><th class="n">Awaiting feedback</th><th class="n">Interviews</th><th class="n">Starts</th></tr></thead><tbody>${pods.map(x=>`<tr><td class="nw">${esc(x.n)}</td><td class="n">${x.am}</td><td class="n">${x.ec}</td><td class="n">${pct(x.rej,x.am)}</td><td class="n" style="${x.fb>2?'color:var(--pf);font-weight:800':''}">${x.fb}</td><td class="n">${x.int}</td><td class="n">${x.st}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No activity.</td></tr>'}</tbody></table></div></div>`:'';
+  const podP=pods?`<div class="panel"><h2>PODs</h2><p class="sub">AM screens from this team, by account manager</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>POD</th><th class="n">AM screens</th><th class="n">Client submittals</th><th class="n">Rejected</th><th class="n">Pending feedback</th><th class="n">Interviews</th><th class="n">Starts</th></tr></thead><tbody>${pods.map(x=>`<tr><td class="nw">${esc(x.n)}</td><td class="n">${x.am}</td><td class="n">${x.ec}</td><td class="n">${pct(x.rej,x.am)}</td><td class="n" style="${x.fb>2?'color:var(--pf);font-weight:800':''}">${x.fb}</td><td class="n">${x.int}</td><td class="n">${x.st}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No activity.</td></tr>'}</tbody></table></div></div>`:'';
   const bilP=canSec('managers.billing')?`<div class="panel"><h2>Billing status</h2><p class="sub">All placements for this team</p>${bars(Object.entries(bs).sort((a,b)=>b[1]-a[1]),Math.max(1,...Object.values(bs)))}<p class="sub" style="margin-top:12px">FTE fees ${esc(perLabel().toLowerCase())}: <b>${money(m.fte)}</b> · Backouts: <b>${m.bo}</b></p></div>`:'';
   if(podP||bilP)h+=podP&&bilP?`<div class="two">${podP}${bilP}</div>`:podP+bilP;
   if(canSec('managers.billing'))h+=`<div class="panel"><h2>Placements</h2><p class="sub">Newest starts first · click a heading to sort</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>Candidate</th><th>Client</th><th>Recruiter</th><th>Type</th><th>Status</th><th class="n">Spread</th><th class="n">FTE amount</th><th>Start</th><th>Billing</th></tr></thead><tbody>${pl.sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||'')).slice(0,30).map(r=>`<tr><td class="nw"><b>${esc(r.candidate)}</b></td><td class="nw">${esc(r.client)}</td><td class="nw">${esc(r.recruiter)}</td><td>${esc(r.type)}</td><td><span class="pill" style="--c:${SC[r.status]||'var(--oh)'}">${esc(r.status)}</span></td><td class="n">${r.spread?money(num(r.spread)):'—'}</td><td class="n">${r.fteAmount?money(num(r.fteAmount)):'—'}</td><td class="nw">${esc(fmtD(r.startDate))}</td><td>${esc(r.billingStatus||'')}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">No placements.</td></tr>'}</tbody></table></div></div>`;
