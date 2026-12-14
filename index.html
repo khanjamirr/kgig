@@ -1427,18 +1427,26 @@ function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage)
   case'Placed':return`Started ${esc(fmtD(c.startDate))}<small>${esc(c.billingStatus||'')}</small>`;
   default:return`${c.rejectReason?`<b>${esc(c.rejectReason)}</b>`:''}<span class="mut" style="display:block">${esc((fAcc('cand','comments')!=='hidden'?c.comments:'')||(c.rejectReason?'':c.interviewStatus)||'')}</span>`}}
 /* pipeline cards: counts for the chosen period; a card filters the table */
+/* the date a candidate reached the stage it is at now */
+function stageDate(c){const d=x=>String(x||'').slice(0,10);switch(c.stage){
+  case'Screening scheduled':case'Pending feedback':return c.screeningDate;case'Ready to submit':return csDate(c);case'Submitted to client':return d(c.vmsSubmittedAt)||csDate(c);
+  case'Interview':case'Client rejected':return c.interviewDate||c.intReceived;case'Offer':case'Backout':return c.offerDate||c.startDate;case'Placed':return c.startDate;
+  case'Rejected':return d(c.amFeedbackAt)||c.amSubDate;default:return c.amSubDate}}
+const inStage=(c,list,r)=>list.includes(c.stage)&&inR(stageDate(c)||c.amSubDate,r);
+/* pipeline cards: where each candidate is now. AM Screens counts every profile the AM approved in the period */
 const PCARD=[['am','AM Screens','var(--mark)',(c,r)=>inR(c.amSubDate,r)],
-  ['scr','Screening Scheduled','var(--ss)',(c,r)=>(!c.route||c.route==='Screening')&&inR(c.screeningDate,r)],
-  /* pending feedback is a state, not an event: every candidate still waiting counts, whatever the period */
+  ['scr','Screening Scheduled','var(--ss)',(c,r)=>!DUE.has(c.id)&&inStage(c,['Screening scheduled'],r)],
   ['pend','Pending Feedback','var(--pf)',c=>DUE.has(c.id)||c.stage==='Pending feedback'],
-  ['cs','Client Submittals','var(--cs)',(c,r)=>isCS(c)&&!isRej(c)&&inR(csDate(c),r)],
-  ['int','Interviews','var(--iv)',(c,r)=>inR(c.interviewDate||c.intReceived,r)],
-  ['off','Offers','var(--tl)',(c,r)=>c.placementStatus!=='Backout'&&inR(c.offerDate,r)],
-  ['st','Starts','var(--cs)',(c,r)=>c.placementStatus!=='Backout'&&c.startDate&&c.startDate<=today()&&inR(c.startDate,r)],
-  ['rej','Rejected','var(--rj)',(c,r)=>(isRej(c)||c.interviewStatus==='Rejected')&&inR(c.interviewStatus==='Rejected'?(c.interviewDate||c.intReceived||c.amSubDate):c.route==='Assessment'?c.amSubDate:(String(c.amFeedbackAt||'').slice(0,10)||c.screeningDate||c.amSubDate),r)]];
-const EPER=[['week','This week'],['month','This month'],['all','All time']];
-const ePerRg=()=>{const u=P.ePer||'week';return u==='all'?null:perRange(u,0)};
-const STG2CARD={'Pending feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr'};
+  ['cs','Client Submittals','var(--cs)',(c,r)=>inStage(c,['Ready to submit','Submitted to client'],r)],
+  ['int','Interviews','var(--iv)',(c,r)=>inStage(c,['Interview'],r)],
+  ['off','Offers','var(--tl)',(c,r)=>inStage(c,['Offer'],r)],
+  ['st','Starts','var(--cs)',(c,r)=>inStage(c,['Placed'],r)],
+  ['rej','Rejected','var(--rj)',(c,r)=>inStage(c,['Rejected','Client rejected','Backout'],r)]];
+/* with no card picked, the table lists candidates with any activity in the period */
+const activeIn=(c,r)=>!r||[c.amSubDate,c.screeningDate,String(c.amFeedbackAt||'').slice(0,10),csDate(c),String(c.vmsSubmittedAt||'').slice(0,10),c.interviewDate,c.intReceived,c.offerDate,c.startDate].some(x=>inR(x,r));
+const EPER=[['all','All time'],['month','This month'],['week','This week']];
+const ePerRg=()=>{const u=P.ePer2||'all';return u==='all'?null:perRange(u,0)};
+const STG2CARD={'Pending feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr','Ready to submit':'cs','Submitted to client':'cs','Backout':'rej'};
 /* table columns: admins choose which and in what order (Columns button); saved for everyone */
 const vcellOf=(c,ed)=>c.vmsSubmitted?`<span class="vok" title="Submitted to client">✓</span><small>${esc(fmtDT(c.vmsSubmittedAt))}</small>`:isCS(c)&&!isRej(c)&&ed?`<button class="btn sm" data-vms="${esc(c.id)}" type="button">Mark submitted</button>`:'<span class="mut">—</span>';
 const dcell=v=>v?`<span class="nw">${esc(fmtD(v))}</span>`:'<span class="mut">—</span>',tcell=v=>v===''||v==null?'<span class="mut">—</span>':esc(v);
@@ -1473,17 +1481,17 @@ function colsDialog(){if(!isAdmin())return;const CCOL=CCOLS();let on=candCols().
 let DUE=new Set();
 function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase(),ed=can('cand','edit')&&!V.sample,F=getF(),rg=ePerRg();
   DUE=new Set(pendingUpd(F).map(o=>o.c.id));
-  if(eStat&&STG2CARD[eStat]){eWk=STG2CARD[eStat];P.ePer='all';eStat=''}
+  if(eStat&&STG2CARD[eStat]){eWk=STG2CARD[eStat];P.ePer2='all';eStat=''}
   const inScope=V.cand.filter(c=>okF(sc('cand',c),F));
-  $('ePer').innerHTML=EPER.map(([k,l])=>`<button type="button" data-eper="${k}" aria-pressed="${(P.ePer||'week')===k}">${l}</button>`).join('');
+  $('ePer').innerHTML=EPER.map(([k,l])=>`<button type="button" data-eper="${k}" aria-pressed="${(P.ePer2||'all')===k}">${l}</button>`).join('');
   $('wkRng').textContent=rg?rngText(rg):'Everything recorded';
   $('wkCards').innerHTML=PCARD.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"${k==='pend'?' title="Everyone still waiting for feedback, whatever the period"':''}><span><i></i>${l}</span><b>${n}</b>${k==='pend'?'<small>waiting now</small>':''}</button>`}).join('');
   $('stgChip').innerHTML=eStat?`<button type="button" class="fchip" data-stg="">Stage: ${esc(eStat)} <span aria-hidden="true">×</span></button>`:'';
   const wf=PCARD.find(x=>x[0]===eWk);
-  const base=inScope.filter(c=>(!wf||wf[3](c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
+  const base=inScope.filter(c=>(wf?wf[3](c,rg):activeIn(c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
   const rows=base.sort((a,b)=>(DUE.has(b.id)?1:0)-(DUE.has(a.id)?1:0)||String(b.amSubDate||'').localeCompare(String(a.amSubDate||''))||(b.updatedAt||0)-(a.updatedAt||0));
   const cols=candCols(),C=CCOLS();
-  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' · '+(EPER.find(x=>x[0]===(P.ePer||'week'))||[])[1].toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
+  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' · '+(EPER.find(x=>x[0]===(P.ePer2||'all'))||[])[1].toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
   $('eTbl').innerHTML=rows.length?`<table class="tbl sortable"><thead><tr>${cols.map(k=>`<th>${esc(C[k][0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,600).map(c=>`<tr class="click${DUE.has(c.id)?' due':''}" data-row="${esc(c.id)}" tabindex="0">${cols.map(k=>`<td class="${k==='next'||k==='comments'||k==='remarks'?'wrap':''}">${C[k][1](c,ed)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>600?'<p class="sub" style="padding:10px 14px">Showing the newest 600. Search to narrow down.</p>':''}`
     :`<div class="empty"><b>${inScope.length?'Nothing here':'No candidates yet'}</b>${inScope.length?'Pick another card or period, or clear the search.':can('cand','edit')?'Use “+ New candidate” when an account manager approves a profile, or import from Excel.':''}</div>`}
 function vmsDialog(id){const c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];if(!c||!raw)return;
@@ -1506,7 +1514,7 @@ function refreshGeneric(){const k=P.entry,s=SCH[k];if(!s||!$('eTbl'))return;cons
     :`<div class="empty"><b>${V[k].length?'Nothing matches':'No '+s.name.toLowerCase()+' yet'}</b>${V[k].length?'Try a different search or status.':can(k,'edit')?'Use “+ New '+s.one+'” or import from Excel.':''}</div>`}
 $('entryBody').addEventListener('click',e=>{const sg=e.target.closest('[data-stg]');if(sg){eStat=sg.dataset.stg;refreshEntry();return}
   const wk=e.target.closest('[data-wkc]');if(wk){eWk=eWk===wk.dataset.wkc?'':wk.dataset.wkc;eStat='';refreshEntry();return}
-  const pe=e.target.closest('[data-eper]');if(pe){P.ePer=pe.dataset.eper;saveP();refreshEntry();return}
+  const pe=e.target.closest('[data-eper]');if(pe){P.ePer2=pe.dataset.eper;saveP();refreshEntry();return}
   const vb=e.target.closest('[data-vms]');if(vb){e.stopPropagation();vmsDialog(vb.dataset.vms);return}
   const tr=e.target.closest('[data-row]');if(tr)rowOpen(tr.dataset.row)});
 $('entryBody').addEventListener('keydown',e=>{const tr=e.target.closest('[data-row]');if(tr&&e.key==='Enter')rowOpen(tr.dataset.row)});
