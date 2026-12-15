@@ -736,7 +736,7 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .bar{background:var(--fill)}
 .bb{border-radius:7px 7px 3px 3px}
 /* pipeline cards in the Candidate tracker */
-.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 10px}.pipeh b{font-size:15px}.agenda h3 .mix{font-weight:500;color:var(--mut);margin-left:6px;font-size:13px}
+.pipeh{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:0 0 10px}.pipeh b{font-size:15px}.lsel{min-width:190px;max-width:280px;font-size:13px;min-height:36px}.agenda h3 .mix{font-weight:500;color:var(--mut);margin-left:6px;font-size:13px}
 /* the period and team bar lives in the sticky header, so it stays on screen while the page scrolls */
 .top{flex-wrap:wrap;row-gap:10px;padding-bottom:10px}
 .top .fbar{order:10;flex-basis:100%;margin:0;gap:8px}
@@ -807,13 +807,11 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .rjl{display:grid;gap:6px}.rjrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:6px 6px 6px 12px;font-size:14px}.rjrow span:first-child{flex:1}.rjrow .mv{display:flex;gap:4px}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
-<script type="application/json" id="whatsnew">{"version":"2026.12.15","items":[
-"The dashboard is now called SubmitIQ.",
-"Submitted to client now uses the client submittal date you enter in the form.",
-"A redesigned form: bigger and clearer, with section tabs at the top to jump around.",
-"Admins can download a full backup of everything, users and rights included, in one Excel file.",
-"Downloading and printing are now rights the admin gives per role.",
-"You will see a notice like this whenever SubmitIQ is updated."
+<script type="application/json" id="whatsnew">{"version":"2026.12.15.2","items":[
+"IMS Managers now have their own list in Settings › Team: add or remove managers there.",
+"Each IMS Leader picks their manager from a dropdown.",
+"Admins can link a login to each manager, leader and recruiter straight from Settings › Team.",
+"Admins can delete a user's login (the delete password is needed; their records stay)."
 ]}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -970,7 +968,8 @@ const visLead=l=>fullAcc()||ME().L.has(l);
 const visRec=r=>fullAcc()||r===ME().p||ME().L.has((roster().recs[r]||{}).lead);
 const LEADS=()=>Object.keys(roster().leaders).filter(visLead);
 const RECS=()=>Object.keys(roster().recs).filter(visRec).sort();
-const MGRS=()=>[...new Set(LEADS().map(l=>roster().leaders[l]).filter(Boolean))].sort();
+const ALLMGRS=()=>[...new Set([...(S.cfg.managers||[]),...Object.values(roster().leaders).filter(Boolean)])].sort();
+const MGRS=()=>fullAcc()?ALLMGRS():[...new Set(LEADS().map(l=>roster().leaders[l]).filter(Boolean))].sort();
 const PODS=()=>fullAcc()?(roster().pods||[]):[...new Set(RECS().map(r=>(roster().recs[r]||{}).pod).filter(Boolean))];
 const teamPicker=()=>fullAcc()||['mgr','lead'].includes(ME().kind);
 const CLIENTS=()=>{const a=S.cfg.clients||[];if(a.length)return a;const V=view();return[...new Set(V.jobs.map(j=>j.client).concat(V.cand.map(c=>c.endClient)).filter(Boolean))].sort()};
@@ -1022,11 +1021,12 @@ function toRow(kind,o){const r={is_sample:!!o.sample};SCH[kind].f.forEach(([k,,t
 function actDocs(rows){const A={};rows.forEach(r=>{const d=r.activity_date;const doc=A[d]=A[d]||{date:d,rows:{},sample:false};doc.rows[r.recruiter]={jobs:r.jobs_worked==null?'':Number(r.jobs_worked),cpf:r.cpf==null?'':Number(r.cpf),ab:!!r.absent};if(r.is_sample)doc.sample=true});return A}
 async function fetchAll(t,sel='*'){let out=[],from=0;for(;;){const{data,error}=await S.sb.from(t).select(sel).range(from,from+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;from+=1000}return out}
 async function loadKind(k){const rows=await fetchAll(TBL[k]);S.D[k]=k==='act'?actDocs(rows):Object.fromEntries(rows.map(r=>[r.id,fromRow(k,r)]))}
-async function loadTeam(){const[l,r,p,s,cl,cf]=await Promise.all([fetchAll('leaders'),fetchAll('recruiters'),fetchAll('pods'),fetchAll('app_settings'),fetchAll('clients').catch(()=>[]),fetchAll('custom_fields').catch(()=>[])]);S.cfg.cfields=cf;
+async function loadTeam(){const[l,r,p,s,cl,cf,mg]=await Promise.all([fetchAll('leaders'),fetchAll('recruiters'),fetchAll('pods'),fetchAll('app_settings'),fetchAll('clients').catch(()=>[]),fetchAll('custom_fields').catch(()=>[]),fetchAll('managers').catch(()=>[])]);S.cfg.cfields=cf;
+  S.cfg.managers=mg.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.clients=cl.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.roster=(l.length||r.length||p.length)?{leaders:Object.fromEntries(l.map(x=>[x.name,x.manager||''])),recs:Object.fromEntries(r.map(x=>[x.name,{lead:x.leader||'',pod:x.pod||''}])),pods:p.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.name)}:{leaders:{},recs:{},pods:[]};
   const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const fc=s.find(x=>x.key==='field_config');S.cfg.fcfg=fc&&fc.value||{};const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
-async function loadProfiles(){try{const ps=await fetchAll('profiles','id,display_name,email');S.profiles=Object.fromEntries(ps.map(p=>[p.id,p]))}catch(e){}}
+async function loadProfiles(){try{const ps=await fetchAll('profiles','id,display_name,email,person_name,active');S.profiles=Object.fromEntries(ps.map(p=>[p.id,p]))}catch(e){}}
 async function loadAll(){setSync('','Loading');await Promise.all([...KINDS.map(loadKind),loadTeam(),loadProfiles(),S.sb.rpc('has_any_data').then(r=>{S.anyData=!!(r&&r.data)},()=>{})]);S.ready=true;setSync('ok','Live');bump()}
 const hasData=()=>KINDS.some(k=>Object.keys(S.D[k]).length);
 let VC=null,VCv=-1;
@@ -1067,7 +1067,7 @@ function askPw(title,msg,label,fn){modal(title,`<p>${esc(msg)}</p><div class="fl
 function setSync(c,t){$('sync').className='sync '+c;$('syncTxt').textContent=t}
 let chan=null;
 function subscribe(){if(chan)S.sb.removeChannel(chan);const tm={};chan=S.sb.channel('ims-live');
-  const tables=[...Object.values(TBL),'leaders','recruiters','pods','clients','app_settings','profiles','roles','role_permissions','field_rights','custom_fields'];
+  const tables=[...Object.values(TBL),'leaders','recruiters','pods','managers','clients','app_settings','profiles','roles','role_permissions','field_rights','custom_fields'];
   tables.forEach(t=>chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{clearTimeout(tm[t]);tm[t]=setTimeout(async()=>{try{
     if(KIND_OF[t])await loadKind(KIND_OF[t]);else if(t==='profiles'){await loadProfiles();await refreshMe()}else if(t==='roles'||t==='role_permissions'||t==='field_rights'){const b0=JSON.stringify(S.frights);await refreshMe();if(JSON.stringify(S.frights)!==b0)render(true)}else await loadTeam();bump()}catch(e){}},400)}));
   chan.subscribe(st=>{if(st==='SUBSCRIBED')setSync('ok','Live');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')setSync('warn','Live updates paused')})}
@@ -1886,10 +1886,21 @@ function renderSettings(full){const tabs=STABS.filter(t=>t[2]());if(!tabs.some(t
   const k=P.set;if(k==='team')setTeam();else if(k==='targets')setTargets();else if(k==='data')setData();else if(k==='security')setSecurity();else if(full||!ADM)loadAdmin()}
 $('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='fields'&&(FRdirty||(FC&&FC.dirty))&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving your changes?'))return;FR=null;FRdirty=false;FC=null;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
 /* team editor */
-function teamDraft(){const R=roster();return{clients:[...(S.cfg.clients||[])],pods:[...R.pods],leaders:Object.entries(R.leaders).map(([name,manager])=>({name,manager})),recs:Object.entries(R.recs).map(([name,v])=>({name,leader:v.lead,pod:v.pod}))}}
+async function linkLogin(t){const n=t.dataset.link,uid=t.value,users=Object.values(S.profiles||{}),prev=users.find(u=>n&&u.person_name===n);
+    if(TDdirty&&!roster().recs[n]&&!(n in roster().leaders)&&!(S.cfg.managers||[]).includes(n)){toast('Save the team first, then link the login.');setTeam();return}
+    try{if(prev&&prev.id!==uid){const{error}=await S.sb.from('profiles').update({person_name:null}).eq('id',prev.id);if(error)throw error}
+      if(uid){const{error}=await S.sb.from('profiles').update({person_name:n}).eq('id',uid);if(error)throw error}
+      await loadProfiles();if(ADM)ADM.profiles.forEach(p=>{if(S.profiles[p.id])p.person_name=S.profiles[p.id].person_name});toast(uid?`${n} is linked to ${S.profiles[uid].display_name||loginName(S.profiles[uid].email)}`:`${n} has no login now`);setTeam()}
+    catch(er){toast(errMsg(er));setTeam()}}
+function teamDraft(){const R=roster();return{managers:ALLMGRS(),clients:[...(S.cfg.clients||[])],pods:[...R.pods],leaders:Object.entries(R.leaders).map(([name,manager])=>({name,manager})),recs:Object.entries(R.recs).map(([name,v])=>({name,leader:v.lead,pod:v.pod}))}}
 function setTeam(){const ed=can('settings.team','edit');if(!TD)TD=teamDraft();const b=$('setBody'),ro=ed?'':' disabled';
-  const mgrs=[...new Set(TD.leaders.map(l=>l.manager).filter(Boolean))],q=tSearch.toLowerCase();
-  b.innerHTML=`<datalist id="mgrList">${mgrs.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><div class="sgrid">
+  const q=tSearch.toLowerCase(),adm=isAdmin(),users=Object.values(S.profiles||{}).sort((a,b)=>String(a.display_name||a.email).localeCompare(String(b.display_name||b.email)));
+  /* the login linked to a team member: admins pick it here (same as Team member in Users) */
+  const loginOf=n=>users.find(u=>n&&u.person_name===n),loginSel=n=>adm?`<select class="lsel" data-link="${esc(n)}" aria-label="Login for ${esc(n)}"${n?'':' disabled'}><option value="">No login</option>${users.map(u=>`<option value="${u.id}"${loginOf(n)===u?' selected':''}>${esc(u.display_name||loginName(u.email))} · ${esc(loginName(u.email))}${u.person_name&&u.person_name!==n?' (linked to '+esc(u.person_name)+')':''}</option>`).join('')}</select>`:'';
+  b.innerHTML=`<div class="sgrid">
+  <div class="panel"><div class="ph"><div><h2>IMS Managers</h2><p class="sub">${TD.managers.length} managers. Leaders pick their manager from this list.${adm?' Link each one to their login so they see their teams.':''}</p></div></div>
+    <div class="scroll"><table class="tbl tlist"><thead><tr><th>Manager</th><th class="n">IMS Leaders</th>${adm?'<th>Login</th>':''}${ed?'<th></th>':''}</tr></thead><tbody>${TD.managers.map((m,i)=>`<tr><td><b>${esc(m)}</b></td><td class="n">${TD.leaders.filter(l=>l.manager===m).length}</td>${adm?`<td>${loginSel(m)}</td>`:''}${ed?`<td><button class="xbtn" type="button" data-tdel="managers" data-i="${i}" aria-label="Remove ${esc(m)}">×</button></td>`:''}</tr>`).join('')||'<tr><td colspan="4" class="mut">No managers yet.</td></tr>'}</tbody></table></div>
+    ${ed?'<div class="addrow"><label class="sr" for="newMgr">New IMS Manager</label><input id="newMgr" placeholder="Manager name"><button class="btn ghost" id="addMgr" type="button">Add manager</button></div>':''}</div>
   <div class="panel"><div class="ph"><div><h2>PODs (account managers)</h2><p class="sub">${TD.pods.length} PODs. They appear in forms and filters.</p></div></div>
     <div class="chips">${TD.pods.map((p,i)=>`<span class="chip">${esc(p)}${ed?`<button type="button" data-tdel="pods" data-i="${i}" aria-label="Remove ${esc(p)}">×</button>`:''}</span>`).join('')||'<span class="mut">No PODs yet.</span>'}</div>
     ${ed?'<div class="addrow"><label class="sr" for="newPod">New POD</label><input id="newPod" placeholder="Account manager name"><button class="btn ghost" id="addPod" type="button">Add</button></div>':''}</div>
@@ -1897,28 +1908,35 @@ function setTeam(){const ed=can('settings.team','edit');if(!TD)TD=teamDraft();co
     <div class="chips">${TD.clients.map((c,i)=>`<span class="chip">${esc(c)}${ed?`<button type="button" data-tdel="clients" data-i="${i}" aria-label="Remove ${esc(c)}">×</button>`:''}</span>`).join('')||'<span class="mut">No end clients yet.</span>'}</div>
     ${ed?'<div class="addrow"><label class="sr" for="newClient">New end client</label><input id="newClient" placeholder="End client name"><button class="btn ghost" id="addClient" type="button">Add</button></div>':''}</div>
   <div class="two">
-  <div class="panel"><div class="ph"><div><h2>IMS Leaders</h2><p class="sub">Each leader reports to one IMS Manager. Managers come from this list.</p></div>${ed?'<button class="btn ghost sm" data-tadd="leaders" type="button">+ Add leader</button>':''}</div>
-    <div class="scroll"><table class="tbl tlist"><thead><tr><th>Leader</th><th>IMS Manager</th><th class="n">Recruiters</th>${ed?'<th></th>':''}</tr></thead><tbody>${TD.leaders.map((l,i)=>`<tr><td><input data-tf="leaders" data-i="${i}" data-k="name" value="${esc(l.name)}" aria-label="Leader name"${ro}></td><td><input data-tf="leaders" data-i="${i}" data-k="manager" value="${esc(l.manager)}" list="mgrList" aria-label="Manager"${ro}></td><td class="n">${TD.recs.filter(r=>r.leader===l.name).length}</td>${ed?`<td><button class="xbtn" type="button" data-tdel="leaders" data-i="${i}" aria-label="Remove leader">×</button></td>`:''}</tr>`).join('')||'<tr><td colspan="4" class="mut">No leaders yet.</td></tr>'}</tbody></table></div></div>
+  <div class="panel"><div class="ph"><div><h2>IMS Leaders</h2><p class="sub">Each leader reports to one IMS Manager, picked from the managers list above.</p></div>${ed?'<button class="btn ghost sm" data-tadd="leaders" type="button">+ Add leader</button>':''}</div>
+    <div class="scroll"><table class="tbl tlist"><thead><tr><th>Leader</th><th>IMS Manager</th><th class="n">Recruiters</th>${adm?'<th>Login</th>':''}${ed?'<th></th>':''}</tr></thead><tbody>${TD.leaders.map((l,i)=>`<tr><td><input data-tf="leaders" data-i="${i}" data-k="name" value="${esc(l.name)}" aria-label="Leader name"${ro}></td><td><select data-tf="leaders" data-i="${i}" data-k="manager" aria-label="IMS Manager for ${esc(l.name)}"${ro}>${opt(TD.managers,'Choose a manager…',l.manager)}</select></td><td class="n">${TD.recs.filter(r=>r.leader===l.name).length}</td>${adm?`<td>${loginSel(l.name)}</td>`:''}${ed?`<td><button class="xbtn" type="button" data-tdel="leaders" data-i="${i}" aria-label="Remove leader">×</button></td>`:''}</tr>`).join('')||'<tr><td colspan="4" class="mut">No leaders yet.</td></tr>'}</tbody></table></div></div>
   <div class="panel"><div class="ph"><div><h2>Recruiters</h2><p class="sub">${TD.recs.length} recruiters. Pick each one's leader and POD.</p></div>${ed?'<button class="btn ghost sm" data-tadd="recs" type="button">+ Add recruiter</button>':''}</div>
     <div class="search" style="max-width:none;margin-bottom:10px">${SRCH}<input id="tSearch" type="search" placeholder="Find a recruiter" value="${esc(tSearch)}" aria-label="Find a recruiter"></div>
-    <div class="scroll" style="max-height:520px;overflow:auto"><table class="tbl tlist"><thead><tr><th>Recruiter</th><th>IMS Leader</th><th>POD</th>${ed?'<th></th>':''}</tr></thead><tbody>${TD.recs.map((r,i)=>(!q||r.name.toLowerCase().includes(q)||r.leader.toLowerCase().includes(q))?`<tr><td><input data-tf="recs" data-i="${i}" data-k="name" value="${esc(r.name)}" aria-label="Recruiter name"${ro}></td><td><select data-tf="recs" data-i="${i}" data-k="leader" aria-label="Leader"${ro}>${opt(TD.leaders.map(l=>l.name).filter(Boolean),'—',r.leader)}</select></td><td><select data-tf="recs" data-i="${i}" data-k="pod" aria-label="POD"${ro}>${opt(TD.pods,'—',r.pod)}</select></td>${ed?`<td><button class="xbtn" type="button" data-tdel="recs" data-i="${i}" aria-label="Remove recruiter">×</button></td>`:''}</tr>`:'').join('')||'<tr><td colspan="4" class="mut">No recruiters yet.</td></tr>'}</tbody></table></div></div></div></div>
+    <div class="scroll" style="max-height:520px;overflow:auto"><table class="tbl tlist"><thead><tr><th>Recruiter</th><th>IMS Leader</th><th>POD</th>${adm?'<th>Login</th>':''}${ed?'<th></th>':''}</tr></thead><tbody>${TD.recs.map((r,i)=>(!q||r.name.toLowerCase().includes(q)||r.leader.toLowerCase().includes(q))?`<tr><td><input data-tf="recs" data-i="${i}" data-k="name" value="${esc(r.name)}" aria-label="Recruiter name"${ro}></td><td><select data-tf="recs" data-i="${i}" data-k="leader" aria-label="Leader"${ro}>${opt(TD.leaders.map(l=>l.name).filter(Boolean),'—',r.leader)}</select></td><td><select data-tf="recs" data-i="${i}" data-k="pod" aria-label="POD"${ro}>${opt(TD.pods,'—',r.pod)}</select></td>${adm?`<td>${loginSel(r.name)}</td>`:''}${ed?`<td><button class="xbtn" type="button" data-tdel="recs" data-i="${i}" aria-label="Remove recruiter">×</button></td>`:''}</tr>`:'').join('')||'<tr><td colspan="4" class="mut">No recruiters yet.</td></tr>'}</tbody></table></div></div></div></div>
   ${ed?`<div class="savebar"><span>${TDdirty?'<b class="dirty">Unsaved changes</b>':'Changes are saved for the whole team when you press Save.'}</span><button class="btn ghost" id="tDiscard" type="button"${TDdirty?'':' disabled'}>Discard</button><button class="btn" id="tSave" type="button"${TDdirty?'':' disabled'}>Save team</button></div>`:'<p class="sub">You can view the team. Ask an admin for edit rights to change it.</p>'}`;
+  /* linking a login is saved straight away */
+  if(!b._lw){b._lw=1;b.addEventListener('change',e=>{if(P.set==='team'&&e.target.dataset&&e.target.dataset.link!==undefined)linkLogin(e.target)})}
   if(!ed)return;
-  const dirty=()=>{TDdirty=true;const s=b.querySelector('.savebar span');if(s)s.innerHTML='<b class="dirty">Unsaved changes</b>';$('tSave').disabled=false;$('tDiscard').disabled=false};
+  const dirty=()=>{TDdirty=true;
+
+const s=b.querySelector('.savebar span');if(s)s.innerHTML='<b class="dirty">Unsaved changes</b>';$('tSave').disabled=false;$('tDiscard').disabled=false};
   b.oninput=e=>{const t=e.target;if(t.id==='tSearch'){tSearch=t.value;const pos=t.selectionStart;setTeam();const n=$('tSearch');n.focus();n.setSelectionRange(pos,pos);return}if(t.dataset.tf){const L=TD[t.dataset.tf][+t.dataset.i],old=L[t.dataset.k];L[t.dataset.k]=t.value;if(t.dataset.tf==='leaders'&&t.dataset.k==='name')TD.recs.forEach(r=>{if(r.leader===old)r.leader=t.value});dirty()}};
-  b.onchange=e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.tf){TD[e.target.dataset.tf][+e.target.dataset.i][e.target.dataset.k]=e.target.value;dirty()}};
+  b.onchange=e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.tf){if(e.target.dataset.tf==='leaders'){TD.leaders[+e.target.dataset.i].manager=e.target.value;dirty();setTeam();return}TD[e.target.dataset.tf][+e.target.dataset.i][e.target.dataset.k]=e.target.value;dirty()}};
   b.onclick=e=>{const d=e.target.closest('[data-tdel]'),a=e.target.closest('[data-tadd]');
-    if(d){TD[d.dataset.tdel].splice(+d.dataset.i,1);TDdirty=true;setTeam()}
+    if(d){const L=d.dataset.tdel,i=+d.dataset.i;if(L==='managers'){const m=TD.managers[i],n=TD.leaders.filter(l=>l.manager===m).length;if(n&&!window.confirm(`${m} manages ${n} leader${n===1?'':'s'}. Remove anyway? Those leaders will have no manager until you pick one.`))return;TD.leaders.forEach(l=>{if(l.manager===m)l.manager=''})}
+      TD[L].splice(i,1);TDdirty=true;setTeam()}
+    if(e.target.id==='addMgr'){const v=$('newMgr').value.trim();if(v&&!TD.managers.some(m=>m.toLowerCase()===v.toLowerCase())){TD.managers.push(v);TD.managers.sort((a,b)=>a.localeCompare(b));TDdirty=true;setTeam();$('newMgr').focus()}}
     if(a){if(a.dataset.tadd==='leaders')TD.leaders.push({name:'',manager:''});else{tSearch='';TD.recs.unshift({name:'',leader:'',pod:''})}TDdirty=true;setTeam();const sel=a.dataset.tadd==='leaders'?`[data-tf="leaders"][data-i="${TD.leaders.length-1}"][data-k="name"]`:'[data-tf="recs"][data-i="0"][data-k="name"]';b.querySelector(sel)?.focus()}
     if(e.target.id==='addPod'){const v=$('newPod').value.trim();if(v&&!TD.pods.includes(v)){TD.pods.push(v);TDdirty=true;setTeam();$('newPod').focus()}}
     if(e.target.id==='addClient'){const v=$('newClient').value.trim();if(v&&!TD.clients.some(c=>c.toLowerCase()===v.toLowerCase())){TD.clients.push(v);TD.clients.sort((a,b)=>a.localeCompare(b));TDdirty=true;setTeam();$('newClient').focus()}}
     if(e.target.id==='tDiscard'){TD=null;TDdirty=false;setTeam()}
     if(e.target.id==='tSave')saveTeam()};
+  const nm=$('newMgr');if(nm)nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('addMgr').click()}};
   const np=$('newPod');if(np)np.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('addPod').click()}};
   const nc=$('newClient');if(nc)nc.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('addClient').click()}}}
 async function saveTeam(){const names=TD.recs.map(r=>r.name.trim()).filter(Boolean),dup=names.filter((n,i)=>names.indexOf(n)!==i);
   if(dup.length){toast('Duplicate recruiter: '+dup[0]);return}
-  $('tSave').disabled=true;const{error}=await S.sb.rpc('replace_team',{p_leaders:TD.leaders,p_recruiters:TD.recs,p_pods:TD.pods,p_clients:TD.clients});
+  $('tSave').disabled=true;const{error}=await S.sb.rpc('replace_team',{p_leaders:TD.leaders,p_recruiters:TD.recs,p_pods:TD.pods,p_clients:TD.clients,p_managers:TD.managers});
   if(error){toast(errMsg(error));$('tSave').disabled=false;return}
   TD=null;TDdirty=false;await loadTeam();bump();setTeam();toast('Team saved')}
 function setTargets(){const T=tgt(),ed=can('settings.targets','edit');
@@ -2124,7 +2142,7 @@ function setUsers(){const R=ADM.roles,pend=ADM.profiles.filter(p=>!p.role_id&&p.
     <td><select data-u="role_id" aria-label="Role" style="min-width:160px"><option value="">No role (waiting)</option>${R.map(r=>`<option value="${r.id}"${r.id===p.role_id?' selected':''}>${esc(r.name)}</option>`).join('')}</select></td>
     <td><select data-u="person_name" aria-label="Team member" style="min-width:170px">${personOpts(p.person_name||'')}</select></td>
     <td><label class="sw"><input type="checkbox" data-u="active"${p.active?' checked':''} aria-label="Active"><span></span></label></td><td class="nw mut">${p.last_seen_at?fmtET(Date.parse(p.last_seen_at),{month:'short',day:'numeric'}):'Never'}</td>
-    <td class="nw"><button class="btn sm" data-usave type="button" hidden>Save</button> <button class="btn ghost sm" data-upw type="button">Set password</button>${String(p.email||'').endsWith('@'+LOCAL)?'':' <button class="btn ghost sm" data-ureset type="button">Email reset link</button>'}</td></tr>`).join('')}</tbody></table></div><div class="tfoot">Set password gives someone a new temporary password; they choose their own at next sign-in. Deactivated users cannot sign in or see data. The last active admin cannot be removed. Team member links a login to a recruiter, IMS leader or IMS manager in Settings › Team: unless their role has "See every team's data", they see only that team.</div></div></div>`;
+    <td class="nw"><button class="btn sm" data-usave type="button" hidden>Save</button> <button class="btn ghost sm" data-upw type="button">Set password</button>${String(p.email||'').endsWith('@'+LOCAL)?'':' <button class="btn ghost sm" data-ureset type="button">Email reset link</button>'}${p.id!==S.uid?' <button class="btn danger sm" data-udel type="button">Delete</button>':''}</td></tr>`).join('')}</tbody></table></div><div class="tfoot">Set password gives someone a new temporary password; they choose their own at next sign-in. Deactivated users cannot sign in or see data. The last active admin cannot be removed. Team member links a login to a recruiter, IMS leader or IMS manager in Settings › Team: unless their role has "See every team's data", they see only that team.</div></div></div>`;
   const b=$('setBody');
   $('nuGen').onclick=()=>{$('nuPass').value=genPw()};
   $('nuName').oninput=()=>{const v=$('nuName').value.trim().toLowerCase(),o=[...$('nuPerson').options].find(x=>x.value&&x.value.toLowerCase()===v);if(o)$('nuPerson').value=o.value};
@@ -2134,9 +2152,10 @@ function setUsers(){const R=ADM.roles,pend=ADM.profiles.filter(p=>!p.role_id&&p.
     if(e.target.closest('[data-usave]')){const upd={display_name:tr.querySelector('[data-u=display_name]').value.trim(),role_id:tr.querySelector('[data-u=role_id]').value||null,person_name:tr.querySelector('[data-u=person_name]').value||null,active:tr.querySelector('[data-u=active]').checked};
       const{error}=await S.sb.from('profiles').update(upd).eq('id',p.id);if(error){toast(errMsg(error));return}Object.assign(p,upd);tr.querySelector('[data-usave]').hidden=true;toast('User updated');loadProfiles()}
     if(e.target.closest('[data-upw]'))setPwDialog(p);
+    if(e.target.closest('[data-udel]'))askPw(`Delete ${p.display_name||loginName(p.email)}?`,`Their login is removed for good and they can no longer sign in. Candidates, jobs and CPF they entered stay. To stop someone signing in for a while, switch Active off instead.`,'Delete user',async pw=>{const{error}=await S.sb.rpc('admin_delete_user',{p_user:p.id,p_password:pw});if(error)throw new Error(errMsg(error));await loadAdmin();loadProfiles();toast('User deleted')});
     if(e.target.closest('[data-ureset]'))confirmBox(`Email a password reset link to ${p.email}?`,async()=>{const{error}=await S.sb.auth.resetPasswordForEmail(p.email,{redirectTo:location.origin+location.pathname});toast(error?errMsg(error):'Reset link sent to '+p.email)},'Send link')}}
 function personOpts(cur){const R0=roster(),g=(lab,list)=>list.length?`<optgroup label="${lab}">${list.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`).join('')}</optgroup>`:'';
-  const mg=[...new Set(Object.values(R0.leaders).filter(Boolean))].sort(),ld=Object.keys(R0.leaders).sort(),rc=Object.keys(R0.recs).filter(r=>!(r in R0.leaders)).sort(),known=[...mg,...ld,...rc];
+  const mg=ALLMGRS(),ld=Object.keys(R0.leaders).sort(),rc=Object.keys(R0.recs).filter(r=>!(r in R0.leaders)).sort(),known=[...mg,...ld,...rc];
   return `<option value="">Not linked</option>${g('IMS Managers',mg)}${g('IMS Leaders',ld)}${g('Recruiters',rc)}${cur&&!known.includes(cur)?`<option selected value="${esc(cur)}">${esc(cur)} (not in the team)</option>`:''}`}
 const genPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=crypto.getRandomValues(new Uint32Array(12));return [...a].map(x=>c[x%c.length]).join('')};
 async function addUser(){const name=$('nuName').value.trim(),login=$('nuEmail').value.trim(),pass=$('nuPass').value,role=$('nuRole').value,msg=$('nuMsg');msg.className='msg err';
@@ -2202,7 +2221,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.15';
+const APP_VERSION='2026.12.15.2';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
