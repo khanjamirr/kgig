@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IMS Screening Scheduler</title>
+<title>SubmitIQ</title>
 <meta name="description" content="Recruiting team workspace: overview, data entry, calendar, leader and manager reports, team progress, custom reports and settings.">
 <style>
 /* VOICE work, calm and bold: a modern SaaS workspace for a staffing desk
@@ -78,7 +78,7 @@ body.in .gate{display:none}
 </style>
 <div class="gate" id="gate">
   <div class="gcard">
-    <div class="glogo"><span>IMS</span><b>IMS Screening Scheduler</b></div>
+    <div class="glogo"><span>IQ</span><b>SubmitIQ</b></div>
     <div id="gLoading"><div class="spin"></div><p style="text-align:center" id="gLoadTxt">Loading…</p></div>
     <form id="gSetup" hidden novalidate>
       <h1>Connect your database</h1>
@@ -184,7 +184,7 @@ input.ro{background:var(--soft);color:var(--mut);cursor:default;pointer-events:n
 @media(max-width:860px){.nav{transform:translateX(-100%);width:248px!important}body.peek .nav{transform:none}.main{margin-left:0!important}.ham{display:grid!important}.navfoot{display:none}body.col .nav .lbl,body.col .brand b,body.col .ng{display:revert}body.col .nav a{justify-content:flex-start}.ubtn span{display:none}.sync span{display:none}.ttl p{display:none}}
 </style>
 <nav class="nav" id="nav" aria-label="Modules">
-  <div class="brand"><span class="logo">IMS</span><b class="lbl">IMS Screening Scheduler</b></div>
+  <div class="brand"><span class="logo">IQ</span><b class="lbl">SubmitIQ</b></div>
   <div class="navsc" id="navList"></div>
   <div class="navfoot">
     <button class="nb" id="colBtn" type="button" title="Collapse to icons"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="colIco" d="M10 3 5 8l5 5"/></svg><span class="lbl">Collapse</span></button>
@@ -550,7 +550,8 @@ body.guard.hide #shield{display:grid}
 body.guard.in #wm{display:block}
 body.guard .main,body.guard .nav,body.guard .ov,body.guard .mod{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.guard input,body.guard textarea,body.guard select{-webkit-user-select:text;user-select:text}
-@media print{body.guard>*{display:none!important}body.guard::before{content:"Printing is turned off for your account.";display:block;padding:40px;font:20px sans-serif}}
+@media print{body.noprint>*{display:none!important}body.noprint::before{content:"";display:block}}
+body.nodl #eDl,body.nodl #eAll,body.nodl #dlAll,body.nodl #dlSample,body.nodl #dlBlank,body.nodl #pvDl,body.nodl #dlBackup,body.nodl [data-dl]{display:none!important}
 .drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;background:var(--soft);transition:border-color .15s,background .15s;cursor:pointer}
 .drop:hover,.drop.over{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 6%,var(--soft))}
 .drop b{display:block;font-size:16px;margin-bottom:4px}
@@ -594,7 +595,7 @@ body.guard input,body.guard textarea,body.guard select{-webkit-user-select:text;
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navyd);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw}
 </style>
 <div class="ov" id="ov" hidden><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-  <div class="dh"><h2 id="dTitle"></h2><button class="xbtn" id="dClose" type="button" aria-label="Close">×</button></div>
+  <div class="dh"><div class="dhead"><div><span class="dkind" id="dKind"></span><h2 id="dTitle"></h2></div><button class="xbtn" id="dClose" type="button" aria-label="Close">×</button></div><nav class="dnav" id="dNav" aria-label="Form sections"></nav></div>
   <form id="dForm" novalidate style="display:contents"><div class="dbody" id="dBody"></div>
   <div class="dfoot"><span class="msg" id="dMsg" role="alert"></span><button class="btn danger" id="dDel" type="button" hidden>Delete</button><button class="btn ghost" id="dCancel" type="button">Cancel</button><button class="btn" id="dSave" type="submit">Save</button></div></form>
 </aside></div>
@@ -604,6 +605,40 @@ body.guard input,body.guard textarea,body.guard select{-webkit-user-select:text;
 <div id="wm" aria-hidden="true"></div>
 
 <style id="ios">
+/* the form: a centred sheet with section tabs */
+.ov{justify-content:center;align-items:center;padding:24px}
+.drawer{width:min(860px,100%);height:min(900px,calc(100vh - 48px));margin:0;border-radius:26px;animation:sheetIn .32s cubic-bezier(.2,.9,.25,1.12)}
+@keyframes sheetIn{from{transform:translateY(28px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.drawer{animation:none}}
+.dh{display:block!important;padding:20px 26px 0!important}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.dkind{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mark);margin-bottom:2px}
+.dh h2{font-size:28px!important;font-weight:800!important;letter-spacing:-.03em;line-height:1.15}
+.dnav{display:flex;gap:6px;overflow-x:auto;padding:14px 0 12px;scrollbar-width:none}.dnav::-webkit-scrollbar{display:none}
+.dnav button{all:unset;flex:none;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--fill);padding:7px 14px;border-radius:999px;transition:background .15s,color .15s}
+.dnav button:hover{background:color-mix(in srgb,var(--mark) 12%,var(--fill))}
+.dnav button[aria-current=true]{background:var(--mark);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--mark) 35%,transparent)}
+.dnav button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.dbody{padding:10px 22px 26px!important;scroll-behavior:smooth;position:relative}
+.dbody fieldset{padding:18px 20px 20px!important;border-radius:20px!important;margin:14px 0 0!important;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dbody legend{font-size:17px!important;font-weight:700!important;text-transform:none!important;letter-spacing:-.01em!important;color:var(--ink)!important;display:flex;align-items:center;gap:9px;margin-bottom:14px!important}
+.dbody legend::before{content:"";width:8px;height:22px;border-radius:4px;background:linear-gradient(180deg,#3d9bff,#0060df)}
+.dgrid{gap:14px 16px!important}
+.dgrid label{font-size:13px!important;color:var(--mut);font-weight:600!important;margin-bottom:5px}
+.dbody input,.dbody select,.dbody textarea{min-height:46px;font-size:16px;border-radius:13px;background-color:var(--soft);border-color:transparent}
+.dbody input:focus,.dbody select:focus,.dbody textarea:focus{background-color:var(--panel);border-color:var(--mark)}
+.dbody input.bad,.dbody select.bad{border-color:var(--rj);background-color:color-mix(in srgb,var(--rj) 6%,var(--panel))}
+.dfoot{padding:14px 22px!important;gap:10px!important}
+.dfoot .btn{min-height:46px;border-radius:14px;padding:10px 22px;font-size:15.5px}
+.dfoot #dSave{min-width:170px;box-shadow:0 6px 18px color-mix(in srgb,var(--mark) 35%,transparent)}
+.dfoot .msg{flex:1 1 100%;order:-1}.dfoot .msg:empty{display:none}.dfoot #dCancel{margin-left:auto}
+@media(max-width:760px){.ov{padding:0;align-items:flex-end}.drawer{height:96vh;width:100%;border-radius:22px 22px 0 0}.dh h2{font-size:23px!important}.dgrid{grid-template-columns:1fr!important}}
+/* update notice */
+.upd{position:fixed;right:20px;bottom:20px;z-index:90;width:min(380px,calc(100vw - 40px));background:var(--panel);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.22);padding:18px 18px 16px;animation:sheetIn .35s cubic-bezier(.2,.9,.25,1.12)}
+.upd h4{margin:0 0 4px;font-size:16px;font-weight:700;display:flex;gap:8px;align-items:center}.upd h4 i{width:10px;height:10px;border-radius:50%;background:#34c759;box-shadow:0 0 0 4px color-mix(in srgb,#34c759 25%,transparent)}
+.upd ul,.wn ul{margin:8px 0 14px;padding-left:18px;font-size:14px;line-height:1.5}.upd ul li,.wn ul li{margin:3px 0}
+.upd .mact{justify-content:flex-end;margin:0}
+.wn .ver{font-size:12px;font-weight:700;color:var(--mark);text-transform:uppercase;letter-spacing:.06em}
 /* iOS look: system font, grouped grey background, white rounded cards, iOS blue, light sidebar, segmented controls */
 :root{
 --bg:light-dark(#f2f2f7,#000);--panel:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mut:light-dark(#86868b,#98989f);
@@ -772,6 +807,14 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .rjl{display:grid;gap:6px}.rjrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:6px 6px 6px 12px;font-size:14px}.rjrow span:first-child{flex:1}.rjrow .mv{display:flex;gap:4px}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
+<script type="application/json" id="whatsnew">{"version":"2026.12.15","items":[
+"The dashboard is now called SubmitIQ.",
+"Submitted to client now uses the client submittal date you enter in the form.",
+"A redesigned form: bigger and clearer, with section tabs at the top to jump around.",
+"Admins can download a full backup of everything, users and rights included, in one Excel file.",
+"Downloading and printing are now rights the admin gives per role.",
+"You will see a notice like this whenever SubmitIQ is updated."
+]}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -870,6 +913,8 @@ const FB_OK='Approved (Client Submittal)';
 const CSTG=[['AM sub','var(--oh)','Added after the account manager approved the profile. Next: schedule the screening call.'],['Assessment','var(--iv)','Assessment jobs: waiting for the result.'],['Screening scheduled','var(--ss)','Call with the account manager is booked.'],['Pending feedback','var(--pf)','Screening done, waiting for the account manager.'],['Ready to submit','var(--tl)','Approved for client submittal, not yet submitted to the client.'],['Submitted to client','var(--cs)','Submitted to the client.'],['Interview','var(--iv)','Interviewing with the client.'],['Offer','var(--pf)','Offer made or accepted.'],['Placed','var(--cs)','Started.'],['Rejected','var(--rj)','Rejected by the account manager or failed the assessment.'],['Client rejected','var(--rj)','Rejected after the interview.'],['Backout','var(--rj)','Backed out.']];
 const STC=Object.fromEntries(CSTG.map(x=>[x[0],x[1]]));
 const isCS=c=>c.route==='No screening'||(c.route==='Assessment'&&c.assessment==='Passed')||(c.route!=='No screening'&&c.route!=='Assessment'&&c.amFeedback===FB_OK);
+/* "Submitted to client at": the client submittal date from the form, with the current New York time */
+const subStamp=d=>{const now=etStr(Date.now());if(!d||d>=now.slice(0,10))return now;return d+'T'+now.slice(11)};
 const rejShown=d=>d.amFeedback==='Rejected'||d.interviewStatus==='Rejected'||(d.route==='Assessment'&&d.assessment==='Failed');
 const DEF_REJ=['Communication not strong enough','Not enough hands-on experience','Missing required skill or certification','Rate expectation too high','Notice period too long','Location or work authorization','Client wants local candidates only','Other'];
 const REJ=()=>(S.cfg.rejReasons&&S.cfg.rejReasons.length)?S.cfg.rejReasons:DEF_REJ;
@@ -1033,6 +1078,7 @@ function subscribe(){if(chan)S.sb.removeChannel(chan);const tm={};chan=S.sb.chan
 const PT=[
  ['overview','Overview','V',[['overview.kpi','Figure cards'],['overview.insights','Insight cards'],['overview.charts','Funnel and weekly trend'],['overview.people','Leaders and top recruiters'],['overview.today',"Today's schedule"],['overview.tat','Turnaround (TAT)']]],
  ['','Data entry','',[['jobs','Jobs','VEDIX'],['cand','Candidate tracker','VEDIX'],['act','CPF tracker','VEIX']]],
+ ['','Downloads and printing','',[['tools.download','Download files (Excel and CSV)','V'],['tools.print','Print pages','V']],'Without these, download buttons are hidden and printing gives a blank page. What a download contains still follows each sheet\'s Export right.'],
  ['','Team access and attendance','',[['scope.all',"See every team's data (otherwise only their own team)",'V'],['act.absent','Mark recruiters absent (AB) in the CPF tracker','E']],'Link each login to a team member in Users. Without the first right, people see only their own IMS leader\'s team.'],
  ['calendar','Calendar','V',[['calendar.scr','Screenings'],['calendar.int','Interviews'],['calendar.start','Starts'],['calendar.offer','Offers']]],
  ['leaders','IMS Leader reports','V',[['leaders.compare','All-leaders table'],['leaders.detail','Leader detail and recruiters'],['leaders.sheet','Weekly sheet'],['leaders.pipeline','Pipeline lists']]],
@@ -1409,9 +1455,9 @@ pvEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.fv){P.pv.filter
 $('pvClear').onclick=()=>{Object.assign(P.pv,{rows:[],cols:[],val:null,agg:'count',filters:{}});saveP();renderPivot()};
 $('pvSave').onclick=()=>modal('Save this report','<div class="fld"><label for="rName">Report name</label><input id="rName" maxlength="60" placeholder="e.g. Weekly Client submittals by POD"></div><p class="help">Saved reports are personal and follow you to any device.</p>',[['Cancel','ghost',null],['Save','',()=>{const n=$('rName').value.trim()||'Report '+(P.reports.length+1);P.reports.push({name:n,pv:JSON.parse(JSON.stringify(P.pv))});saveP();renderPivot();toast('Report saved')}]]);
 const pvCsv=()=>{const d=pvData(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [['',...d.C,...(P.pv.cols.length?['Total']:[])].map(q).join(','),...d.R.map(a=>[a,...d.C.map(b=>d.v(a,b)??''),...(P.pv.cols.length?[d.rt(a)]:[])].map(q).join(','))].join('\r\n')};
-$('pvCsv').onclick=()=>copyText(pvCsv(),'report');$('pvDl').onclick=()=>can('reports','export')&&downloadFile(`IMS_report_${today()}.csv`,pvCsv());
+$('pvCsv').onclick=()=>copyText(pvCsv(),'report');$('pvDl').onclick=()=>can('reports','export')&&downloadFile(`SubmitIQ_report_${today()}.csv`,pvCsv());
 async function copyText(t,what){if(!isAdmin()){toast('Copying is turned off for your account.');return}try{await navigator.clipboard.writeText(t);toast(`Copied the ${what}. Paste it into Excel or Sheets.`)}catch(e){toast('The browser blocked copying.')}}
-function downloadFile(fn,data){const u=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function downloadFile(fn,data){if(noDL())return;const u=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 
 /* ================= DATA ENTRY ================= */
 const ETABS=[['cand','Candidate tracker'],['jobs','Jobs'],['act','CPF tracker']];
@@ -1428,7 +1474,7 @@ function buildEntry(){const tabs=ETABS.filter(([k])=>can(k));if(!tabs.some(t=>t[
     <div class="sp">${can(k,'import')?'<button class="btn ghost sm" id="eImp" type="button">Import from Excel</button>':''}${can(k,'export')?'<button class="btn ghost sm" id="eDl" type="button">Download CSV</button>':''}</div></div>
     <div class="tcard"><div class="scroll" id="eTbl"></div><div class="tfoot" id="eCount"></div></div>`;
   $('eSearch').oninput=e=>{eQ=e.target.value;refreshEntry()};$('eStat').onchange=e=>{eStat=e.target.value;refreshEntry()};
-  if($('eDl'))$('eDl').onclick=()=>downloadFile(`IMS_${s.name}_${today()}.csv`,csvOf(k));if($('eImp'))$('eImp').onclick=()=>importDialog(k);
+  if($('eDl'))$('eDl').onclick=()=>downloadFile(`SubmitIQ_${s.name}_${today()}.csv`,csvOf(k));if($('eImp'))$('eImp').onclick=()=>importDialog(k);
   refreshEntry()}
 $('eNewCand').onclick=()=>openDrawer('cand',null);$('eNewJob').onclick=()=>openDrawer('jobs',null);$('eAll').onclick=exportAll;
 function refreshEntry(){if(P.entry==='cand')refreshCand();else refreshGeneric()}
@@ -1439,7 +1485,7 @@ function buildCand(){const k='cand',b=$('entryBody');
   <div class="tcard"><div class="scroll" id="eTbl"></div><div class="tfoot" id="eCount"></div></div>`;
   $('eSearch').oninput=e=>{eQ=e.target.value;refreshEntry()};$('eRoute').onchange=e=>{eRoute=e.target.value;refreshEntry()};
   if($('eCols'))$('eCols').onclick=colsDialog;
-  if($('eDl'))$('eDl').onclick=()=>downloadFile(`IMS_Candidate_tracker_${today()}.csv`,csvOf(k));if($('eImp'))$('eImp').onclick=()=>importDialog(k);
+  if($('eDl'))$('eDl').onclick=()=>downloadFile(`SubmitIQ_Candidate_tracker_${today()}.csv`,csvOf(k));if($('eImp'))$('eImp').onclick=()=>importDialog(k);
   refreshEntry()}
 function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage){
   case'AM sub':return'<span class="mut">Schedule the screening call</span>';
@@ -1447,7 +1493,7 @@ function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage)
   case'Pending feedback':return`Screened ${esc(fmtD(c.screeningDate))}<small>Waiting for the account manager</small>${DUE.has(c.id)?'<span class="duetag">Update status</span>':''}`;
   case'Screening scheduled':if(DUE.has(c.id))return`Screened ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')}<br><span class="duetag">Update status</span>`;return`Call ${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')} ${z(c.timeZone)}`;
   case'Ready to submit':return`Approved ${esc(fmtD(csDate(c)))}<small>Submit to the client</small>`;
-  case'Submitted to client':return`Submitted ${esc(fmtDT(c.vmsSubmittedAt))}`;
+  case'Submitted to client':return`Submitted ${esc(subShow(c))}`;
   case'Interview':return`Interview ${esc(fmtD(c.interviewDate))} ${esc(c.interviewTime||'')} ${z(c.interviewTz)}<small>${esc(c.interviewStatus||'Scheduled')}</small>`;
   case'Offer':return`Offer ${esc(fmtD(c.offerDate))}${c.startDate?`<small>Starts ${esc(fmtD(c.startDate))}</small>`:''}`;
   case'Placed':return`Started ${esc(fmtD(c.startDate))}<small>${esc(c.billingStatus||'')}</small>`;
@@ -1455,7 +1501,7 @@ function candNext(c){const z=t=>esc(String(t||'').split(' ')[0]);switch(c.stage)
 /* pipeline cards: counts for the chosen period; a card filters the table */
 /* the date a candidate reached the stage it is at now */
 function stageDate(c){const d=x=>String(x||'').slice(0,10);switch(c.stage){
-  case'Screening scheduled':case'Pending feedback':return c.screeningDate;case'Ready to submit':return csDate(c);case'Submitted to client':return d(c.vmsSubmittedAt)||csDate(c);
+  case'Screening scheduled':case'Pending feedback':return c.screeningDate;case'Ready to submit':return csDate(c);case'Submitted to client':return csDate(c)||d(c.vmsSubmittedAt);
   case'Interview':case'Client rejected':return c.interviewDate||c.intReceived;case'Offer':case'Backout':return c.offerDate||c.startDate;case'Placed':return c.startDate;
   case'Rejected':return d(c.amFeedbackAt)||c.amSubDate;default:return c.amSubDate}}
 const inStage=(c,list,r)=>list.includes(c.stage)&&inR(stageDate(c)||c.amSubDate,r);
@@ -1474,7 +1520,9 @@ const EPER=[['all','All time'],['month','This month'],['week','This week']];
 const ePerRg=()=>{const u=P.ePer2||'all';return u==='all'?null:perRange(u,0)};
 const STG2CARD={'Pending feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr','Ready to submit':'cs','Submitted to client':'cs','Backout':'rej'};
 /* table columns: admins choose which and in what order (Columns button); saved for everyone */
-const vcellOf=(c,ed)=>c.vmsSubmitted?`<span class="vok" title="Submitted to client">✓</span><small>${esc(fmtDT(c.vmsSubmittedAt))}</small>`:isCS(c)&&!isRej(c)&&ed?`<button class="btn sm" data-vms="${esc(c.id)}" type="button">Mark submitted</button>`:'<span class="mut">—</span>';
+const vcellOf=(c,ed)=>c.vmsSubmitted?`<span class="vok" title="Submitted to client">✓</span><small>${esc(subShow(c))}</small>`:isCS(c)&&!isRej(c)&&ed?`<button class="btn sm" data-vms="${esc(c.id)}" type="button">Mark submitted</button>`:'<span class="mut">—</span>';
+/* the date shown is the client submittal date; the time is when it was marked */
+const subShow=c=>{const d=c.clientSubDate||String(c.vmsSubmittedAt||'').slice(0,10),t=String(c.vmsSubmittedAt||'').slice(0,10)===d?fmtDT(c.vmsSubmittedAt):fmtD(d);return t};
 const dcell=v=>v?`<span class="nw">${esc(fmtD(v))}</span>`:'<span class="mut">—</span>',tcell=v=>v===''||v==null?'<span class="mut">—</span>':esc(v);
 const CCOL={candidate:['Candidate',c=>`<b>${esc(c.candidate)}</b><small>${esc(c.jobTitle)}</small>`],endClient:['End client',c=>tcell(c.endClient)],jobTitle:['Job title',c=>tcell(c.jobTitle)],type:['Contract/FTE',c=>tcell(c.type)],route:['Route',c=>tcell(c.route||'Screening')],
   recruiter:['Recruiter',c=>`${esc(c.recruiter)}<small>${esc(c.leader)}</small>`],leader:['IMS Lead',c=>tcell(c.leader)],imsManager:['IMS Manager',c=>tcell(c.imsManager)],accountManager:['Account manager',c=>tcell(c.accountManager)],
@@ -1520,8 +1568,8 @@ function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCa
   $('eTbl').innerHTML=rows.length?`<table class="tbl sortable"><thead><tr>${cols.map(k=>`<th>${esc(C[k][0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,600).map(c=>`<tr class="click${DUE.has(c.id)?' due':''}" data-row="${esc(c.id)}" tabindex="0">${cols.map(k=>`<td class="${k==='next'||k==='comments'||k==='remarks'?'wrap':''}">${C[k][1](c,ed)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>600?'<p class="sub" style="padding:10px 14px">Showing the newest 600. Search to narrow down.</p>':''}`
     :`<div class="empty"><b>${inScope.length?'Nothing here':'No candidates yet'}</b>${inScope.length?'Pick another card or period, or clear the search.':can('cand','edit')?'Use “+ New candidate” when an account manager approves a profile, or import from Excel.':''}</div>`}
 function vmsDialog(id){const c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];if(!c||!raw)return;
-  modal('Mark as submitted to the client?',`<p><b>${esc(c.candidate)}</b> · ${esc(c.jobTitle)} · ${esc(c.endClient)}</p><p class="help">It will be recorded at the current Eastern Time (now ${esc(fmtDT(etStr(Date.now())))} ET) and used for the TAT report.</p><div class="msg err" id="vmsMsg"></div>`,
-  [['Cancel','ghost',null],['Yes, mark submitted','',async()=>{const v=etStr(Date.now());
+  modal('Mark as submitted to the client?',`<p><b>${esc(c.candidate)}</b> · ${esc(c.jobTitle)} · ${esc(c.endClient)}</p><p class="help">It will be recorded on the client submittal date, ${esc(fmtD(raw.clientSubDate||csDate(raw)||today()))}, at the current Eastern Time, and used for the TAT report.</p><div class="msg err" id="vmsMsg"></div>`,
+  [['Cancel','ghost',null],['Yes, mark submitted','',async()=>{const v=subStamp(raw.clientSubDate||csDate(raw));
     try{await put('cand',id,Object.assign({},raw,{vmsSubmitted:true,vmsSubmittedAt:v,clientSubDate:raw.clientSubDate||csDate(c)}));toast(c.candidate+' marked as submitted to the client')}catch(e){$('vmsMsg').textContent=e.message;return false}}]])}
 function refreshGeneric(){const k=P.entry,s=SCH[k];if(!s||!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCase();
   const F=getF(),rgT=tRg(),rows=V[k].filter(r=>okF(sc(k,r),F)&&(!rgT||inR(r[s.date],rgT))&&(!eStat||r[s.stat]===eStat)&&(!q||s.f.some(([f])=>String(r[f]??'').toLowerCase().includes(q)))).sort((a,b)=>String(b[s.date]||'').localeCompare(String(a[s.date]||''))||(b.updatedAt||0)-(a.updatedAt||0));
@@ -1559,7 +1607,12 @@ function inputFor(key,t,o){if(t==='sel')return`<select id="f_${key}">${opt(optLi
   if(t==='dtl')return`<input id="f_${key}" type="datetime-local" readonly tabindex="-1" class="ro" aria-readonly="true">`;
   return`<input id="f_${key}" type="${t==='num'?'number':t==='dtl'?'datetime-local':t}"${t==='num'?' step="any" min="0" inputmode="decimal"':''}${t==='text'?' maxlength="300"':''}>`}
 function formVals(k){const d={};FIELDS(k).forEach(([f,,t])=>{const el=$('f_'+f);if(!el)return;d[f]=t==='bool'?el.checked:el.value.trim()});return d}
-function groupVis(){const s=SCH[P.entry];if(!s||!s.g||$('ov').hidden&&!$('dBody').children.length)return;const d=Object.assign({},editing?view()[P.entry].find(x=>x.id===editing)||{}:{},formVals(P.entry));GROUPS(P.entry).forEach(([,,show],gi)=>{const fs=$('dBody').querySelector(`[data-g="${gi}"]`);if(fs)fs.hidden=!!show&&!show(d)})}
+/* section tabs at the top of the form: jump to a section, and follow the scroll */
+function drawDNav(){const fs=[...$('dBody').querySelectorAll('fieldset:not([hidden])')];$('dNav').innerHTML=fs.map((f,i)=>`<button type="button" data-dn="${f.dataset.g}"${i?'':' aria-current="true"'}>${esc(f.querySelector('legend').textContent)}</button>`).join('');$('dNav').hidden=fs.length<2}
+$('dNav').addEventListener('click',e=>{const b=e.target.closest('[data-dn]');if(!b)return;const f=$('dBody').querySelector(`fieldset[data-g="${b.dataset.dn}"]`);if(f){$('dBody').scrollTo({top:f.offsetTop-8,behavior:'smooth'});const fi=f.querySelector('input:not([disabled]),select:not([disabled]):not([hidden])');if(fi)setTimeout(()=>fi.focus({preventScroll:true}),350)}});
+$('dBody').addEventListener('scroll',()=>{const y=$('dBody').scrollTop+40;let cur=null;$('dBody').querySelectorAll('fieldset:not([hidden])').forEach(f=>{if(f.offsetTop<=y)cur=f.dataset.g});if($('dBody').scrollTop+$('dBody').clientHeight>=$('dBody').scrollHeight-4){const l=[...$('dBody').querySelectorAll('fieldset:not([hidden])')].pop();if(l)cur=l.dataset.g}
+  $('dNav').querySelectorAll('[data-dn]').forEach(b=>{const on=b.dataset.dn===cur;if(on!==(b.getAttribute('aria-current')==='true')){b.toggleAttribute('aria-current',on);if(on){b.setAttribute('aria-current','true');b.scrollIntoView({block:'nearest',inline:'nearest'})}}})},{passive:true});
+function groupVis(){const s=SCH[P.entry];if(!s||!s.g||$('ov').hidden&&!$('dBody').children.length)return;const d=Object.assign({},editing?view()[P.entry].find(x=>x.id===editing)||{}:{},formVals(P.entry));setTimeout(drawDNav,0);GROUPS(P.entry).forEach(([,,show],gi)=>{const fs=$('dBody').querySelector(`[data-g="${gi}"]`);if(fs)fs.hidden=!!show&&!show(d)})}
 function inputForJob(key){const js=view().jobs;return`<select id="f_${key}" hidden tabindex="-1" aria-hidden="true"><option value=""></option>${js.map(j=>`<option value="${esc(j.id)}">${esc(jobLabel(j))}</option>`).join('')}</select>`}
 const jobLabel=j=>[j.client,j.jobTitle,j.reqId].filter(Boolean).join(' · ');
 function wireJobPick(key){const q=$('f_'+key+'_q'),L=$('f_'+key+'_l'),sel=$('f_'+key);if(!q)return;let hi=0,items=[];
@@ -1581,7 +1634,8 @@ function wireCand(){const DUM={value:'',checked:false,focus(){}},g=x=>$('f_'+x)|
     if(j.recruiter&&!g('recruiter').value){g('recruiter').value=j.recruiter;autoTeam()}if(j.leader&&!g('leader').value)g('leader').value=j.leader;if(j.pod&&!g('accountManager').value)g('accountManager').value=j.pod;if(g('leader').value&&!g('imsManager').value)g('imsManager').value=mgrOf(g('leader').value);fillCS();groupVis()};
   g('route').onchange=()=>{fillCS();groupVis()};g('assessment').onchange=fillCS;g('amSubDate').onchange=fillCS;
   const fb0=g('amFeedback').value,fbAt0=g('amFeedbackAt').value;g('amFeedback').onchange=()=>{const v=g('amFeedback').value;g('amFeedbackAt').value=!v?'':(v===fb0&&fbAt0)||etStr(Date.now());fillCS();groupVis();if(g('amFeedback').value==='Rejected')setTimeout(()=>g('rejectReason')?.focus(),30)};
-  g('vmsSubmitted').onchange=()=>{if(g('vmsSubmitted').checked){if(!isCS(formVals('cand'))){g('vmsSubmitted').checked=false;$('dMsg').className='msg err';$('dMsg').textContent='Mark the client submittal first: AM approval, a passed assessment, or the No screening route.';return}g('vmsSubmittedAt').value=etStr(Date.now())}else g('vmsSubmittedAt').value=''};
+  g('vmsSubmitted').onchange=()=>{if(g('vmsSubmitted').checked){if(!isCS(formVals('cand'))){g('vmsSubmitted').checked=false;$('dMsg').className='msg err';$('dMsg').textContent='Mark the client submittal first: AM approval, a passed assessment, or the No screening route.';return}if(!g('clientSubDate').value&&g('clientSubDate').disabled===false)g('clientSubDate').value=today();g('vmsSubmittedAt').value=subStamp(g('clientSubDate').value)}else g('vmsSubmittedAt').value=''};
+  g('clientSubDate').addEventListener('change',()=>{if(g('vmsSubmitted').checked&&g('clientSubDate').value)g('vmsSubmittedAt').value=subStamp(g('clientSubDate').value)});
   g('interviewStatus').onchange=()=>{if(g('interviewStatus').value==='Offered'&&!g('offerDate').value)g('offerDate').value=today()}}
 function openDrawer(k,id){const s=SCH[k],F=FLD(k),r=id?S.D[k][id]:null;editing=id;
   $('dTitle').textContent=(id?'Update ':'New ')+s.one;$('dDel').hidden=!id||!can(k,'delete');$('dSave').textContent=id?'Save changes':'Save '+s.one;$('dMsg').textContent='';$('dMsg').className='msg';
@@ -1596,7 +1650,7 @@ function openDrawer(k,id){const s=SCH[k],F=FLD(k),r=id?S.D[k][id]:null;editing=i
   if(k==='cand'){if($('f_jobId'))wireCand();wireJobPick('jobId')}
   $('dBody').querySelectorAll('[data-ro] input,[data-ro] select,[data-ro] textarea').forEach(el=>el.disabled=true);
   $('dBody').querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>el.classList.remove('bad')));
-  groupVis();$('ov').hidden=false;setTimeout(()=>{const f=$('dBody').querySelector('input:not([type=hidden]),select:not([hidden])');if(f&&f.id!=='f_jobId_q')f.focus()},30)}
+  groupVis();$('dKind').textContent=(k==='cand'?'Candidate tracker':s.name)+(id?' · editing':' · new');$('ov').hidden=false;$('dBody').scrollTop=0;setTimeout(()=>{const f=$('dBody').querySelector('input:not([type=hidden]),select:not([hidden])');if(f&&f.id!=='f_jobId_q')f.focus()},30)}
 function autoTeam(){if(!$('f_recruiter'))return;const r=$('f_recruiter').value,l=leadOf(r),p=podOf(r);if(!r)return;if($('f_leader')&&l)$('f_leader').value=l;if($('f_imsManager')&&mgrOf(l))$('f_imsManager').value=mgrOf(l);if($('f_accountManager')&&p&&!$('f_accountManager').value)$('f_accountManager').value=p;if($('f_pod')&&p&&!$('f_pod').value)$('f_pod').value=p}
 const closeDrawer=()=>{$('ov').hidden=true;editing=null};
 $('dBody').addEventListener('change',()=>groupVis());
@@ -1608,7 +1662,9 @@ $('dForm').addEventListener('submit',async e=>{e.preventDefault();const k=P.entr
   if('route' in d&&!d.route)d.route='Screening';   /* the database needs a route */
   if(miss.length){miss.forEach(f=>$('f_'+f).classList.add('bad'));$('f_'+miss[0]).focus();say('Please fill in: '+[...new Set(miss)].map(f=>f==='rejectReason'?'a rejection reason':lbl(k,f)).join(', '));return}
   if(k==='cand'){if(d.vmsSubmitted&&!isCS(d)){say('Mark the client submittal first: AM approval, a passed assessment, or the No screening route.');return}
-    const stamp=etStr(Date.now());if(d.vmsSubmitted&&!d.vmsSubmittedAt)d.vmsSubmittedAt=stamp;if(!d.vmsSubmitted)d.vmsSubmittedAt='';if(d.amFeedback&&!d.amFeedbackAt)d.amFeedbackAt=stamp;if(!d.amFeedback)d.amFeedbackAt='';
+    const stamp=etStr(Date.now());if(d.vmsSubmitted&&!d.vmsSubmittedAt)d.vmsSubmittedAt=subStamp(d.clientSubDate);
+    /* the client submittal date in the form is the date it was submitted */
+    if(d.vmsSubmitted&&d.clientSubDate&&String(d.vmsSubmittedAt).slice(0,10)!==d.clientSubDate)d.vmsSubmittedAt=subStamp(d.clientSubDate);if(!d.vmsSubmitted)d.vmsSubmittedAt='';if(d.amFeedback&&!d.amFeedbackAt)d.amFeedbackAt=stamp;if(!d.amFeedback)d.amFeedbackAt='';
     if(isCS(d)&&!d.clientSubDate)d.clientSubDate=csDate(Object.assign({},d,{clientSubDate:''}))}
   const id=editing||newId(),prev=editing?S.D[k][editing]:null;$('dSave').disabled=true;
   try{await put(k,id,Object.assign({},d,{sample:prev?!!prev.sample:false,_x:prev?prev._x:{}}));closeDrawer();toast(prev?'Changes saved':s.one[0].toUpperCase()+s.one.slice(1)+' saved');
@@ -1879,22 +1935,41 @@ const TEAMF=[['recruiter','Recruiter','text'],['leader','IMS Leader','text'],['p
 const IMPK=[...SHEETS,['team','Team structure'],['clients','End clients']];
 const fieldsOf=k=>k==='act'?ACTF:k==='team'?TEAMF:k==='clients'?CLF:FIELDS(k).filter(f=>f[2]!=='job'&&fAcc(k,f[0])!=='hidden');
 const canImp=k=>k==='team'?can('settings.team','edit'):k==='clients'?canAddClient():can(k,'import');
-async function exportAll(){let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}const wb=X.utils.book_new(),V=view();let n=0;
+/* admins: one Excel file with everything in the dashboard, for keeping a copy */
+async function fullBackup(btn){if(!isAdmin()||noDL())return;let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}if(btn){btn.disabled=true;btn.textContent='Preparing backup…'}
+  try{const get=t=>fetchAll(t).catch(()=>[]);
+    const[cand,jobs,act,leaders,recs,pods,clients,settings,profiles,roles,rperm,frights,cfields,audit]=await Promise.all(['candidates','jobs','daily_activity','leaders','recruiters','pods','clients','app_settings','profiles','roles','role_permissions','field_rights','custom_fields','audit_log'].map(get));
+    const wb=X.utils.book_new(),add=(name,aoa)=>{const ws=X.utils.aoa_to_sheet(aoa.length?aoa:[['(empty)']]);ws['!cols']=(aoa[0]||['']).map(h=>({wch:Math.min(40,Math.max(12,String(h).length+3))}));X.utils.book_append_sheet(wb,ws,name.slice(0,31))};
+    const cell=v=>v==null?'':typeof v==='object'?JSON.stringify(v):typeof v==='boolean'?(v?'Yes':''):v;
+    const tbl=rows=>{if(!rows.length)return[];const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))];return[keys,...rows.map(r=>keys.map(k=>cell(r[k])))]};
+    const rname=id=>(roles.find(r=>r.id===id)||{}).name||'',pname=id=>{const p=profiles.find(x=>x.id===id);return p?(p.display_name||loginName(p.email)):''};
+    add('About',[['SubmitIQ · full backup'],[`Made ${fmtDT(etStr(Date.now()))} Eastern Time by ${(S.profile&&S.profile.display_name)||loginName(S.email)}`],[],['Every table of the dashboard is a sheet. Columns are the database names.'],['Passwords are not included: Supabase stores them encrypted and nobody can read them.'],['To restore records, upload the Candidate tracker, Jobs and CPF tracker sheets from “Download all data” in Settings › Data.']]);
+    add('Candidates',tbl(cand));add('Jobs',tbl(jobs));add('CPF tracker',tbl(act));
+    add('Team – recruiters',tbl(recs));add('Team – IMS leaders',tbl(leaders));add('Team – PODs',tbl(pods));add('End clients',tbl(clients));
+    add('Users',[['Name','Username or email','Role','Team member','Active','Must change password','Last seen (ET)','Created (ET)','User id'],...profiles.map(p=>[p.display_name||'',loginName(p.email),rname(p.role_id),p.person_name||'',p.active?'Yes':'No',p.must_change_password?'Yes':'',p.last_seen_at?fmtET(Date.parse(p.last_seen_at),{dateStyle:'medium',timeStyle:'short'}):'',p.created_at?fmtET(Date.parse(p.created_at),{dateStyle:'medium',timeStyle:'short'}):'',p.id])]);
+    add('Roles and rights',[['Role','Admin','Module or section','View','Add and edit','Delete','Import','Export'],...roles.flatMap(r=>r.is_admin?[[r.name,'Yes','Everything','Yes','Yes','Yes','Yes','Yes']]:rperm.filter(x=>x.role_id===r.id).map(x=>[r.name,'',x.module,x.can_view?'Yes':'',x.can_edit?'Yes':'',x.can_delete?'Yes':'',x.can_import?'Yes':'',x.can_export?'Yes':'']))]);
+    add('Field rights',[['Role','Sheet','Field','Access'],...frights.map(x=>[rname(x.role_id),x.sheet==='cand'?'Candidate tracker':'Jobs',lbl(x.sheet,x.field),x.access])]);
+    add('Custom fields',tbl(cfields));
+    add('Settings',[['Setting','Value'],...settings.map(x=>[x.key,JSON.stringify(x.value)])]);
+    add('Activity log',[['When (ET)','Who','Action','Table','Record','Details'],...audit.sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(l=>[fmtET(Date.parse(l.at),{dateStyle:'medium',timeStyle:'short'}),pname(l.user_id),l.action,l.table_name,l.record_id||'',l.summary||''])]);
+    X.writeFile(wb,`SubmitIQ_full_backup_${today()}.xlsx`);toast('Full backup downloaded')}
+  catch(e){toast(errMsg(e))}finally{if(btn){btn.disabled=false;btn.textContent='Full backup (.xlsx)'}}}
+async function exportAll(){if(noDL())return;let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}const wb=X.utils.book_new(),V=view();let n=0;
   const add=(name,aoa)=>{const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map(h=>({wch:Math.max(12,String(h).length+3)}));X.utils.book_append_sheet(wb,ws,name);n++};
   const fv=(t,v)=>t==='bool'?(v?'Yes':''):t==='dtl'?String(v||'').replace('T',' '):v??'';
-  add('About',[['IMS Screening Scheduler · all data'],[`Exported ${fmtDT(etStr(Date.now()))} Eastern Time`],[],['Edit and upload this file in Settings › Data › Upload data.'],['Rows that keep their Record ID update that record. Rows without one are added as new.'],['All dates and times are Eastern Time (New York).']]);
+  add('About',[['SubmitIQ · all data'],[`Exported ${fmtDT(etStr(Date.now()))} Eastern Time`],[],['Edit and upload this file in Settings › Data › Upload data.'],['Rows that keep their Record ID update that record. Rows without one are added as new.'],['All dates and times are Eastern Time (New York).']]);
   [['jobs','Jobs'],['cand','Candidate tracker']].forEach(([k,name])=>{if(!can(k,'export'))return;const F=fieldsOf(k);add(name,[[...F.map(f=>f[1]),'Record ID'],...V[k].map(r=>[...F.map(([f,,t])=>fv(t,r[f])),r.id])])});
   if(can('act','export'))add('CPF tracker',[ACTF.map(f=>f[1]),...V.actRows.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.recruiter).localeCompare(String(b.recruiter))).map(r=>[r.date,r.recruiter,r.jobs??'',r.cpf??'',r.ab?'AB':''])]);
   if(canSec('settings.team')){const R0=roster(),rows=Object.entries(R0.recs).map(([r,v])=>[r,v.lead,v.pod,mgrOf(v.lead)]);Object.entries(R0.leaders).forEach(([l,m])=>{if(!rows.some(x=>x[1]===l))rows.push(['',l,'',m])});add('Team',[TEAMF.map(f=>f[1]),...rows]);add('End clients',[['End client'],...CLIENTS().map(c=>[c])])}
   if(n<2){toast('Your role has no export rights.');return}
-  X.writeFile(wb,`IMS_all_data_${today()}.xlsx`);toast('All data downloaded')}
+  X.writeFile(wb,`SubmitIQ_all_data_${today()}.xlsx`);toast('All data downloaded')}
 function sampleRows(k){const smp=SAMPLE=SAMPLE||makeSample();if(k==='act'){const out=[];Object.values(smp.act).slice(-10).forEach(d=>Object.entries(d.rows).forEach(([r,v])=>out.push({date:d.date,recruiter:r,jobs:v.jobs,cpf:v.cpf,ab:!!v.ab})));return out}return Object.values(smp[k]).slice(0,k==='cand'?150:50)}
-async function downloadWorkbook(blank){let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}const wb=X.utils.book_new();
-  const ins=[['IMS Screening Scheduler · upload file'],[],['How to fill it in'],['1. Keep the sheet names and the header row as they are. Extra columns are ignored.'],['2. One row per record. Dates as YYYY-MM-DD or normal Excel dates. Times as HH:MM, 24-hour, Eastern Time.'],['3. Recruiter, leader, manager and POD names should match Settings › Team.'],['4. Delete any sheet you do not need.'],['5. Upload it in Settings › Data › Upload data.'],[],[blank?'This is a blank template.':'The rows are sample data. Tick "Mark as sample data" when you upload it, so you can remove it later.']];
+async function downloadWorkbook(blank){if(noDL())return;let X;try{X=await loadXLSX()}catch(e){toast(e.message);return}const wb=X.utils.book_new();
+  const ins=[['SubmitIQ · upload file'],[],['How to fill it in'],['1. Keep the sheet names and the header row as they are. Extra columns are ignored.'],['2. One row per record. Dates as YYYY-MM-DD or normal Excel dates. Times as HH:MM, 24-hour, Eastern Time.'],['3. Recruiter, leader, manager and POD names should match Settings › Team.'],['4. Delete any sheet you do not need.'],['5. Upload it in Settings › Data › Upload data.'],[],[blank?'This is a blank template.':'The rows are sample data. Tick "Mark as sample data" when you upload it, so you can remove it later.']];
   const wi=X.utils.aoa_to_sheet(ins);wi['!cols']=[{wch:100}];X.utils.book_append_sheet(wb,wi,'Instructions');
   [...SHEETS,['team','Team'],['clients','End clients']].forEach(([k,name])=>{const F=fieldsOf(k),rowsOf=k==='team'?Object.entries(DEF_ROSTER.recs).map(([r,v])=>({recruiter:r,leader:v.lead,pod:v.pod,manager:DEF_ROSTER.leaders[v.lead]})):k==='clients'?[...new Set(Object.values((SAMPLE=SAMPLE||makeSample()).jobs).map(j=>j.client))].map(name=>({name})):sampleRows(k);
     const aoa=[F.map(f=>f[1]),...(blank?[]:rowsOf.map(o=>F.map(([f,,t])=>t==='bool'?(o[f]?'Yes':''):t==='dtl'?String(o[f]||'').replace('T',' '):o[f]??'')))];const ws=X.utils.aoa_to_sheet(aoa);ws['!cols']=F.map(f=>({wch:Math.max(13,f[1].length+3)}));X.utils.book_append_sheet(wb,ws,name)});
-  X.writeFile(wb,blank?'IMS_upload_template.xlsx':'IMS_sample_data.xlsx');toast(blank?'Template downloaded':'Sample data downloaded')}
+  X.writeFile(wb,blank?'SubmitIQ_upload_template.xlsx':'SubmitIQ_sample_data.xlsx');toast(blank?'Template downloaded':'Sample data downloaded')}
 function sampleCsv(k){const F=fieldsOf(k),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [F.map(f=>q(f[1])).join(','),...sampleRows(k).map(o=>F.map(([f])=>q(o[f])).join(','))].join('\r\n')}
 const HINTA={subs:{date:'amSubDate',timezone:'timeZone'},ints:{status:'interviewStatus',timezone:'interviewTz',date:'intReceived'},plc:{status:'placementStatus',candidatestatus:'_skip',date:'startDate'},'':{date:'amSubDate',status:'_skip',stage:'_skip'}};
 const hintOf=n=>{n=NK(n);return n.includes('interv')?'ints':n.includes('place')?'plc':n.includes('sub')?'subs':''};
@@ -1963,7 +2038,7 @@ async function runUpload(){const sample=$('upSample').checked,out=[];$('upGo').d
 function setData(){const conn=S.conn||{},fromFile=!!(window.IMS_CONFIG&&window.IMS_CONFIG.supabaseUrl);const counts=KINDS.map(k=>[SCH[k]?SCH[k].name:'CPF tracker days',Object.keys(S.D[k]).length]);
   const canUp=SHEETS.some(([k])=>can(k,'import')),expK=['cand','jobs'].filter(k=>can(k,'export'));
   $('setBody').innerHTML=`<div class="panel"><div class="uphead"><div><h2>Upload data</h2><p class="sub" style="margin-bottom:0">Download everything in one Excel file, edit it, and upload it again. Excel (.xlsx, .xls) or CSV. Sheets and columns are matched by name.</p></div>
-    <div class="sp"><button class="btn sm" id="dlAll" type="button">Download all data (.xlsx)</button><button class="btn ghost sm" id="dlSample" type="button">Sample file</button><button class="btn ghost sm" id="dlBlank" type="button">Blank template</button></div></div>
+    <div class="sp"><button class="btn sm" id="dlAll" type="button">Download all data (.xlsx)</button>${isAdmin()?'<button class="btn sm" id="dlBackup" type="button" title="Everything, including users, roles, rights and the activity log">Full backup (.xlsx)</button>':''}<button class="btn ghost sm" id="dlSample" type="button">Sample file</button><button class="btn ghost sm" id="dlBlank" type="button">Blank template</button></div></div>
     ${canUp?`<label class="drop" id="upDrop" for="upFile"><b>Drop a file here, or click to choose</b><span class="mut">Use the template so the columns line up. Each sheet becomes Jobs, Candidate tracker or CPF tracker. Old Submissions, Interviews and Placements sheets also work: they are merged into one record per candidate.</span><input type="file" id="upFile" accept=".xlsx,.xls,.csv"></label>`:'<p class="mut">You can download the files. Uploading needs the Import right on at least one sheet.</p>'}
     <div class="msg" id="upMsg" style="margin-top:10px"></div><div id="upPrev"></div>
     <p class="help" style="margin-top:12px">Sample data as CSV: ${SHEETS.map(([k,n])=>`<button class="link" type="button" data-scsv="${k}">${n}</button>`).join(' · ')}</p></div>
@@ -1975,9 +2050,9 @@ function setData(){const conn=S.conn||{},fromFile=!!(window.IMS_CONFIG&&window.I
   const fi=$('upFile');if(fi)fi.onchange=()=>{if(fi.files[0])readUpload(fi.files[0]);fi.value=''};
   const dz=$('upDrop');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readUpload(f)}}
   $b.onchange=e=>{const s=e.target.closest('[data-upk]');if(s&&UP){UP.sheets[+s.dataset.upk].k=s.value;drawUpload()}};
-  $b.onclick=e=>{if(e.target.id==='dlAll')exportAll();if(e.target.id==='dlSample')downloadWorkbook(false);if(e.target.id==='dlBlank')downloadWorkbook(true);if(e.target.id==='upGo')runUpload();if(e.target.id==='upCancel'){UP=null;drawUpload();$('upMsg').textContent=''}
-    const sc=e.target.closest('[data-scsv]');if(sc)downloadFile(`IMS_sample_${SHEETS.find(x=>x[0]===sc.dataset.scsv)[1].replace(/ /g,'_')}.csv`,sampleCsv(sc.dataset.scsv));
-    const x=e.target.closest('[data-exp]');if(x)downloadFile(`IMS_${SCH[x.dataset.exp].name}_${today()}.csv`,csvOf(x.dataset.exp));
+  $b.onclick=e=>{if(e.target.id==='dlAll')exportAll();if(e.target.id==='dlBackup')fullBackup(e.target);if(e.target.id==='dlSample')downloadWorkbook(false);if(e.target.id==='dlBlank')downloadWorkbook(true);if(e.target.id==='upGo')runUpload();if(e.target.id==='upCancel'){UP=null;drawUpload();$('upMsg').textContent=''}
+    const sc=e.target.closest('[data-scsv]');if(sc)downloadFile(`SubmitIQ_sample_${SHEETS.find(x=>x[0]===sc.dataset.scsv)[1].replace(/ /g,'_')}.csv`,sampleCsv(sc.dataset.scsv));
+    const x=e.target.closest('[data-exp]');if(x)downloadFile(`SubmitIQ_${SCH[x.dataset.exp].name}_${today()}.csv`,csvOf(x.dataset.exp));
     if(e.target.id==='dDisc')confirmBox('Disconnect from this database on this browser? You will need the URL and key again.',()=>{localStorage.removeItem('ims-sb');S.sb.auth.signOut().finally(()=>location.reload())},'Disconnect');
     if(e.target.id==='dLoadS')confirmBox('Add about 450 sample records for the whole team? You can remove them later.',loadSample,'Add sample');
     if(e.target.id==='dRmS')askSampleRemove()}}
@@ -2126,13 +2201,31 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
   $('setBody').innerHTML=`<div class="tcard"><div class="scroll"><table class="tbl"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Record</th></tr></thead><tbody>${ADM.log.map(l=>`<tr><td class="nw mut">${fmtET(Date.parse(l.at),{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td class="nw">${esc(names[l.user_id]||'System')}</td><td class="nw">${esc(TN[l.table_name]||l.table_name)} ${esc(AN[l.action]||l.action)}</td><td>${esc(l.summary||'')}</td></tr>`).join('')||'<tr><td colspan="4"><div class="empty"><b>No changes yet</b>Every add, edit and delete will show here.</div></td></tr>'}</tbody></table></div><div class="tfoot">Latest 200 changes. Sample data is not logged.</div></div>`}
 
 /* ================= screen protection (everyone except admins) ================= */
+/* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
+const APP_VERSION='2026.12.15';
+const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
+let updShown='';
+async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
+  const r=await fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const APP_VERSION='([^']+)'/);if(!m||m[1]===APP_VERSION||updShown===m[1])return;
+  let notes=[];try{const j=JSON.parse((t.match(/<script type="application\/json" id="whatsnew">([\s\S]*?)<\/script>/)||[])[1]||'{}');notes=j.items||[]}catch(e){}
+  updShown=m[1];showUpd(notes)}catch(e){}}
+function showUpd(notes){let el=$('updBox');if(!el){el=document.createElement('div');el.id='updBox';el.className='upd';el.setAttribute('role','alertdialog');el.setAttribute('aria-labelledby','updT');document.body.appendChild(el)}
+  el.innerHTML=`<h4 id="updT"><i></i>A new version of SubmitIQ is ready</h4><p class="sub" style="margin:0">Refresh to get it. Anything you are typing is kept until you refresh.</p>${notes.length?`<ul>${notes.slice(0,6).map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<div style="height:12px"></div>'}<div class="mact"><button class="btn ghost sm" type="button" id="updLater">Later</button><button class="btn sm" type="button" id="updNow">Refresh now</button></div>`;
+  el.hidden=false;$('updLater').onclick=()=>{el.hidden=true};$('updNow').onclick=()=>{if(!$('ov').hidden&&!window.confirm('Your open form will close without saving. Refresh now?'))return;location.reload()}}
+function whatsNew(n=0){const seen=lsGet('ims-ver');if(!seen||seen===APP_VERSION||!(WHATSNEW.items||[]).length){lsSet('ims-ver',APP_VERSION);return}
+  /* wait until no other dialog (such as a password change) is open */
+  setTimeout(()=>{if(!$('mod').hidden||!S.ready){if(n<120)whatsNew(n+1);return}lsSet('ims-ver',APP_VERSION);modal("What's new in SubmitIQ",`<div class="wn"><span class="ver">Version ${esc(APP_VERSION)}</span><ul>${WHATSNEW.items.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`,[['Got it','',null]])},900)}
+setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkUpdate,1500)});
 let guardOn=false;
-function setGuard(on){guardOn=!!on;document.body.classList.toggle('guard',guardOn);document.body.classList.remove('hide');if(!guardOn)return;
+const canDL=()=>isAdmin()||can('tools.download'),canPrint=()=>isAdmin()||can('tools.print');
+const noDL=()=>{if(canDL())return false;toast('Downloads are turned off for your account.');return true};
+function setGuard(on){guardOn=!!on;document.body.classList.toggle('guard',guardOn);document.body.classList.remove('hide');document.body.classList.toggle('nodl',!canDL());document.body.classList.toggle('noprint',!canPrint());if(!guardOn)return;
   const t=`${(S.profile&&S.profile.display_name)||''} · ${loginName(S.email)} · ${etDate().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240"><text x="30" y="140" transform="rotate(-22 210 120)" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="rgba(110,122,131,0.17)">${esc(t)}</text></svg>`;
   $('wm').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`}
 const shield=ms=>{if(!guardOn)return;document.body.classList.add('hide');if(ms)setTimeout(()=>{if(document.hasFocus()&&!document.hidden)document.body.classList.remove('hide')},ms)};
 window.addEventListener('blur',()=>shield());
+window.addEventListener('beforeprint',()=>{if(!canPrint())document.body.classList.add('hide')});window.addEventListener('afterprint',()=>{if(document.hasFocus())document.body.classList.remove('hide')});
 window.addEventListener('focus',()=>document.body.classList.remove('hide'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)shield();else if(document.hasFocus())document.body.classList.remove('hide')});
 ['copy','cut'].forEach(ev=>document.addEventListener(ev,e=>{if(!guardOn)return;e.preventDefault();toast('Copying is turned off for your account.')},true));
@@ -2142,8 +2235,8 @@ document.addEventListener('selectstart',e=>{if(guardOn&&!elOf(e.target)?.closest
 document.addEventListener('dragstart',e=>{if(guardOn&&!elOf(e.target)?.closest('[draggable="true"]'))e.preventDefault()},true);
 document.addEventListener('keydown',e=>{if(!guardOn)return;const k=(e.key||'').toLowerCase(),mod=e.ctrlKey||e.metaKey,inField=!!elOf(e.target)?.closest('input,textarea');
   const shot=k==='printscreen'||(e.metaKey&&e.shiftKey&&['3','4','5','6','s'].includes(k))||(e.key==='Meta'&&e.shiftKey);
-  const block=shot||k==='f12'||(mod&&['c','x','p','s','u'].includes(k))||(mod&&k==='a'&&!inField)||(mod&&e.shiftKey&&['i','j','c','k'].includes(k));
-  if(block){e.preventDefault();e.stopPropagation();if(shot)shield(1500);toast(shot?'Screenshots are turned off for your account.':'That shortcut is turned off for your account.')}},true);
+  const block=shot||k==='f12'||(mod&&['c','x','s','u'].includes(k))||(mod&&k==='p'&&!canPrint())||(mod&&k==='a'&&!inField)||(mod&&e.shiftKey&&['i','j','c','k'].includes(k));
+  if(block){e.preventDefault();e.stopPropagation();if(shot||(mod&&k==='s'))shield(1500);toast(shot?'Screenshots are turned off for your account.':'That shortcut is turned off for your account.')}},true);
 document.addEventListener('keyup',e=>{if(guardOn&&e.key==='PrintScreen'){if(navigator.clipboard)navigator.clipboard.writeText('').catch(()=>{});shield(1500);toast('Screenshots are turned off for your account.')}},true);
 
 /* ================= account ================= */
@@ -2159,7 +2252,7 @@ async function signOut(){try{sessionStorage.removeItem('ims-ac')}catch(e){}try{a
 /* ================= render ================= */
 let lastRoute=null;
 function render(full){if(!document.body.classList.contains('in'))return;const r=route();
-  if(r!==lastRoute){full=true;lastRoute=r;ROUTES.forEach(n=>$('v-'+n).hidden=n!==r);markNav();const[t,d]=TITLES[r];$('pageTitle').textContent=t;$('pageDesc').textContent=d;document.title=t+' · IMS Screening Scheduler';CH.forEach((v,el)=>{if(!document.body.contains(el))CH.delete(el)});entryBuilt=null;closeDrawer();window.scrollTo(0,0)}
+  if(r!==lastRoute){full=true;lastRoute=r;ROUTES.forEach(n=>$('v-'+n).hidden=n!==r);markNav();const[t,d]=TITLES[r];$('pageTitle').textContent=t;$('pageDesc').textContent=d;document.title=t+' · SubmitIQ';CH.forEach((v,el)=>{if(!document.body.contains(el))CH.delete(el)});entryBuilt=null;closeDrawer();window.scrollTo(0,0)}
   $('fbar').hidden=r==='settings';$('fScope').hidden=(r==='entry'||r==='actions')&&!teamPicker();drawPer();
   notice();acBadge();setTimeout(acPopup,600);
   try{if(r==='overview')renderOverview();else if(r==='entry'){if(full||entryBuilt!==P.entry)buildEntry();else if(SCH[P.entry])refreshEntry()}else if(r==='calendar')renderCalendar();else if(r==='leaders')renderLeaders();else if(r==='managers')renderManagers();else if(r==='progress')renderProgress();else if(r==='actions')renderActions();else if(r==='reports')renderPivot();else if(r==='settings'){if(full)renderSettings(true)}}
@@ -2215,7 +2308,7 @@ async function enter(user){S.uid=user.id;S.email=user.email||'';gate('gLoading',
   let ok;try{ok=await loadMe()}catch(e){showLogin(errMsg(e));return}
   if(!ok){showPending();return}
   if(entered){setGuard(!isAdmin());document.body.classList.add('in');render(true);mustChange();return}entered=true;
-  setGuard(!isAdmin());document.body.classList.add('in');whoChip();await loadPrefs();applyNav();buildNav();fillFilters();drawPer();
+  setGuard(!isAdmin());document.body.classList.add('in');whoChip();await loadPrefs();applyNav();buildNav();fillFilters();drawPer();whatsNew();setTimeout(checkUpdate,20000);
   S.sb.rpc('touch_last_seen').then(()=>{},()=>{});
   if(isAdmin())S.sb.rpc('recovery_key_is_default').then(({data})=>{keyDefault=!!data;notice()},()=>{});
   render(true);
