@@ -842,22 +842,24 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .acc-edit{background-color:color-mix(in srgb,var(--cs) 12%,transparent);color:var(--cs)}
 .acc-view{background-color:color-mix(in srgb,var(--pf) 12%,transparent);color:var(--pf)}
 .acc-hidden{background-color:var(--fill);color:var(--mut)}
-.rjl{display:grid;gap:6px}.rjrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:6px 6px 6px 12px;font-size:14px}.rjrow span:first-child{flex:1}.rjrow .mv{display:flex;gap:4px}
+.rjl{display:grid;gap:6px}.rjrow.edit input{flex:1;min-height:34px}.rjrow small{font-size:11.5px}
+.rjrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:6px 6px 6px 12px;font-size:14px}.rjrow span:first-child{flex:1}.rjrow .mv{display:flex;gap:4px}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
-"version": "2026.12.16.4",
+"version": "2026.12.16.5",
 "items": [
-"Leadership: a Grand total row for IMS Leaders and IMS Managers.",
-"Leadership: new EC/RC column (client submittals per recruiter).",
-"Daily tracker: recruiters marked absent show AB in CPF, AM and Sub for that day.",
-"Daily tracker: subtotals for each group when grouped by IMS Leader, IMS Manager or POD.",
-"Settings › Fields › Dropdown options: any field can be a dropdown with your own choices, or free entry.",
-"Overview: the Trend card is a line chart like Team progress. Click the figures, or the figure cards, to show or hide them.",
-"Fixed: Leadership: removed the Sub→Int and Rejected % columns.",
-"Fixed: Rejection reasons moved into Dropdown options."
+"Dropdown options: rename any choice with Edit. Locked choices can be renamed too; renaming offers to update records that use the old name."
 ],
 "releases": [
+{
+"version": "2026.12.16.5",
+"date": "Dec 16, 2026",
+"new": [
+"Dropdown options: rename any choice with Edit. Locked choices can be renamed too; renaming offers to update records that use the old name."
+],
+"fixed": []
+},
 {
 "version": "2026.12.16.4",
 "date": "Dec 16, 2026",
@@ -1060,7 +1062,11 @@ const ddOK=f=>f[0]!=='candidate'&&(f[2]==='text'||(f[2]==='sel'&&!DDTEAM.include
 const ddKey=(k,f)=>f[2]==='sel'&&typeof f[4]==='string'?f[4]:'f:'+k+'.'+f[0];
 const ddBase=(k,f)=>f[2]==='sel'?(Array.isArray(f[4])?f[4]:f[4]==='rejr'?REJ():(O[f[4]]||[])):[];
 const ddMode=(k,f)=>{if(f[2]==='sel'&&DDWORK.includes(f[4]))return'list';const m=((S.cfg.dd||{})._mode||{})[k+'.'+f[0]];return m||(f[2]==='sel'?'list':'free')};
-const ddChoices=(k,f)=>{const key=ddKey(k,f),own=(S.cfg.dd||{})[key];if(key==='rejr')return REJ();if(!own||!own.length||DDFIXED.includes(key))return ddBase(k,f);const lk=DDLOCK[key]||[];return[...own,...lk.filter(v=>!own.includes(v))]};
+const ddLab=key=>(((S.cfg.dd||{})._label||{})[key])||{};
+/* a choice as people see it: a renamed locked choice shows its new name */
+const ddShow=(k,f,v)=>{const F0=FIELDS0(k).find(x=>x[0]===f);return F0&&v?(ddLab(ddKey(k,F0))[v]||v):v};
+const ddChoices0=(k,f)=>{const key=ddKey(k,f),own=(S.cfg.dd||{})[key];if(key==='rejr')return REJ();if(!own||!own.length||DDFIXED.includes(key))return ddBase(k,f);const lk=DDLOCK[key]||[];return[...own,...lk.filter(v=>!own.includes(v))]};
+const ddChoices=(k,f)=>{const a=[...ddChoices0(k,f)];a.lab=ddLab(ddKey(k,f));return a};
 const FIELDS=k=>FIELDS0(k).map(f=>{const o=FCFG(k)[f[0]];let req=f[3];if(o&&o.req!==undefined)req=o.req?1:0;if((LOCK_REQ[k]||[]).includes(f[0]))req=1;if(f[2]==='dtl')req=0;
   if(ddOK(f)){const m=ddMode(k,f);if(m==='list')return[f[0],f[1],'sel',req,ddChoices(k,f)];return[f[0],f[1],'text',req,undefined]}
   return[f[0],f[1],f[2],req,f[4]]});
@@ -1405,7 +1411,7 @@ const setPer=(u,o)=>{PER={u,o:u==='all'?0:Math.max(-104,Math.min(600,o))};
   drawPer();render(true)};
 $('perPrev').onclick=()=>setPer(PER.u,PER.o+1);$('perNext').onclick=()=>setPer(PER.u,PER.o-1);$('perNow').onclick=()=>setPer(PER.u,0);
 $('perUnit').onclick=e=>{const b=e.target.closest('[data-u]');if(b)setPer(b.dataset.u,0)};
-const opt=(list,first,cur)=>`<option value="">${esc(first)}</option>`+list.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
+const opt=(list,first,cur,lab)=>`<option value="">${esc(first)}</option>`+list.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc((lab&&lab[v])||v)}</option>`).join('');
 /* one Team picker instead of four dropdowns */
 let SCOPE='';
 const getF=()=>{const i=SCOPE.indexOf(':'),t=SCOPE.slice(0,i),n=SCOPE.slice(i+1);return{mgr:t==='mgr'?n:'',lead:t==='lead'?n:'',pod:t==='pod'?n:'',rec:t==='rec'?n:''}};
@@ -1708,7 +1714,7 @@ const CCOL={candidate:['Candidate',c=>`<b>${esc(c.candidate)}</b><small>${esc(c.
   recruiter:['Recruiter',c=>`${esc(c.recruiter)}<small>${esc(c.leader)}</small>`],leader:['IMS Lead',c=>tcell(c.leader)],imsManager:['IMS Manager',c=>tcell(c.imsManager)],accountManager:['Account manager',c=>tcell(c.accountManager)],
   amSubDate:['AM sub',c=>dcell(c.amSubDate)],stage:['Stage',c=>`<span class="pill" style="--c:${STC[c.stage]}">${esc(c.stage)}</span><small>${esc(c.route||'Screening')}</small>`],
   screening:['Screening call',c=>c.screeningDate?`<span class="nw">${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')}</span><small>${esc(String(c.timeZone||'').split(' ')[0])}</small>`:'<span class="mut">—</span>'],
-  amFeedback:['Status',c=>c.amFeedback?`${esc(c.amFeedback===FB_OK?'Approved':c.amFeedback)}<small>${esc(fmtDT(c.amFeedbackAt))}</small>`:'<span class="mut">—</span>'],comments:['Comments / reason',c=>tcell(c.comments)],
+  amFeedback:['Status',c=>c.amFeedback?`${esc(ddShow('cand','amFeedback',c.amFeedback))}<small>${esc(fmtDT(c.amFeedbackAt))}</small>`:'<span class="mut">—</span>'],comments:['Comments / reason',c=>tcell(c.comments)],
   clientSubDate:['Client submittal date',c=>dcell(csDate(c))],vms:['Submitted to client',(c,ed)=>vcellOf(c,ed)],
   interview:['Interview',c=>c.interviewDate?`<span class="nw">${esc(fmtD(c.interviewDate))} ${esc(c.interviewTime||'')}</span><small>${esc(c.interviewStatus||'Scheduled')}</small>`:'<span class="mut">—</span>'],
   offerDate:['Offer date',c=>dcell(c.offerDate)],startDate:['Start date',c=>dcell(c.startDate)],placementStatus:['Placement status',c=>tcell(c.placementStatus)],billingStatus:['Billing status',c=>tcell(c.billingStatus)],
@@ -1775,11 +1781,11 @@ function rowOpen(id){const k=P.entry,V=view();if(V.sample||!can(k,'edit')){const
 function showRecord(k,r){if(['subs','ints','plc'].includes(k)){k='cand';r=view().cand.find(x=>x.id===r.id)||r}const s=SCH[k];
   const fv=(f,t,v)=>t==='bool'?(v?'Yes':'No'):t==='dtl'?fmtDT(v):/date|Date|intReceived/.test(f)?fmtD(v):v;
   const list=FIELDS(k).filter(([f,,t])=>t!=='job'&&fAcc(k,f)!=='hidden'&&(t==='bool'?r[f]:r[f]!==''&&r[f]!=null));const tt=k==='cand'?tatOf(r):null;
-  modal(s.one[0].toUpperCase()+s.one.slice(1)+': '+(r.candidate||r.jobTitle||''),`${k==='cand'?`<p><span class="pill" style="--c:${STC[r.stage]||'var(--oh)'}">${esc(r.stage)}</span></p>`:''}<dl class="dl">${list.map(([f,l,t])=>`<dt>${esc(l)}</dt><dd>${esc(fv(f,t,r[f]))}</dd>`).join('')}</dl>`,
+  modal(s.one[0].toUpperCase()+s.one.slice(1)+': '+(r.candidate||r.jobTitle||''),`${k==='cand'?`<p><span class="pill" style="--c:${STC[r.stage]||'var(--oh)'}">${esc(r.stage)}</span></p>`:''}<dl class="dl">${list.map(([f,l,t])=>`<dt>${esc(l)}</dt><dd>${esc(t==='sel'&&(k==='cand'||k==='jobs')?ddShow(k,f,fv(f,t,r[f])):fv(f,t,r[f]))}</dd>`).join('')}</dl>`,
     !view().sample&&can(k,'edit')?[['Close','ghost',null],['Edit','',()=>{P.entry=k;saveP();if(route()!=='entry')location.hash='entry';setTimeout(()=>{if(entryBuilt!==k)buildEntry();openDrawer(k,r.id)},150)}]]:null)}
 $('etabs').addEventListener('click',e=>{const t=e.target.closest('[data-et]');if(!t)return;P.entry=t.dataset.et;saveP();eQ='';eStat='';buildEntry()});
 /* drawer form */
-function inputFor(key,t,o){if(t==='sel')return`<select id="f_${key}">${opt(optList(o),'Select…','')}</select>`;
+function inputFor(key,t,o){if(t==='sel'){const L=optList(o);return`<select id="f_${key}">${opt(L,'Select…','',L.lab)}</select>`}
   if(t==='job'){const sel=inputForJob(key);return`<div class="jpick"><input id="f_${key}_q" type="search" autocomplete="off" placeholder="Search by client, job title, REQ ID or recruiter…" role="combobox" aria-expanded="false" aria-controls="f_${key}_l"><div class="jlist" id="f_${key}_l" role="listbox" hidden></div>${sel}</div>`}
   if(t==='job_'){const js=view().jobs.slice().sort((a,b)=>(a.status==='Open'?0:1)-(b.status==='Open'?0:1)||String(a.client).localeCompare(String(b.client)));return`<select id="f_${key}"><option value="">Pick a job to fill in client, title, route and team…</option>${js.map(j=>`<option value="${esc(j.id)}">${esc(j.client+' · '+j.jobTitle+(j.reqId?' · '+j.reqId:'')+(j.status&&j.status!=='Open'?' ('+j.status+')':''))}</option>`).join('')}</select>`}
   if(t==='bool')return`<label class="sw" style="margin-top:9px"><input type="checkbox" id="f_${key}"><span></span></label>`;
@@ -2330,12 +2336,15 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
 </div></div>`;
   const dds=ddFields(FSHEET),fOf=()=>FIELDS0(FSHEET).find(x=>x[0]===DDK);if(!dds.some(x=>x[0]===DDK)){DDK=(dds.find(x=>x[0]==='rejectReason')||dds[0]||[])[0]||'';DDV=null}
   $('ddPick').value=DDK;
-  if(!DDV&&DDK){const f=fOf();DDV={list:[...ddChoices(FSHEET,f)],mode:ddMode(FSHEET,f)}}
+  if(!DDV&&DDK){const f=fOf();DDV={list:[...ddChoices0(FSHEET,f)],mode:ddMode(FSHEET,f),lab:Object.assign({},ddLab(ddKey(FSHEET,f))),ren:{}}}
+  let DDE=-1;
   const drawDD=()=>{const f=fOf(),key=ddKey(FSHEET,f),lk=DDLOCK[key]||[],work=f[2]==='sel'&&DDWORK.includes(f[4]);
     $('ddMode').innerHTML=`<button type="button" data-ddm="list" aria-pressed="${DDV.mode==='list'}">Dropdown</button><button type="button" data-ddm="free" aria-pressed="${DDV.mode==='free'}"${work?' disabled title="The workflow needs this dropdown"':''}>Free entry</button>`;
     $('ddBody').hidden=DDV.mode!=='list';$('ddFree').hidden=DDV.mode==='list';
-    $('ddList').innerHTML=DDV.list.length?DDV.list.map((v,i)=>`<div class="rjrow"><span>${esc(v)}${lk.includes(v)?' <span class="lock" title="The workflow uses this choice">Locked</span>':''}</span><span class="mv"><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(v)} up"${i?'':' disabled'}>↑</button>${lk.includes(v)?'':`<button class="btn ghost sm" type="button" data-ddx="${i}" aria-label="Remove ${esc(v)}">×</button>`}</span></div>`).join(''):'<p class="mut" style="margin:4px 0">No choices yet. Add the first one below.</p>'};
-  if(DDK)drawDD();$('ddPick').onchange=()=>{DDK=$('ddPick').value;DDV=null;const f=fOf();DDV={list:[...ddChoices(FSHEET,f)],mode:ddMode(FSHEET,f)};$('ddSave').hidden=true;$('ddMsg').textContent='';drawDD()};
+    $('ddList').innerHTML=DDV.list.length?DDV.list.map((v,i)=>{const L=lk.includes(v),shown=DDV.lab[v]||v;
+      if(i===DDE)return`<div class="rjrow edit"><label class="sr" for="ddEd">New name for ${esc(shown)}</label><input id="ddEd" maxlength="80" value="${esc(shown)}"><span class="mv"><button class="btn sm" type="button" data-ddok="${i}">Save</button><button class="btn ghost sm" type="button" data-ddno>Cancel</button></span></div>`;
+      return`<div class="rjrow"><span>${esc(shown)}${L?` <span class="lock" title="The workflow uses this choice, so it can be renamed but not removed">Locked</span>`:''}${L&&DDV.lab[v]?` <small class="mut">stored as “${esc(v)}”</small>`:''}</span><span class="mv"><button class="btn ghost sm" type="button" data-dde="${i}" aria-label="Rename ${esc(shown)}">Edit</button><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(shown)} up"${i?'':' disabled'}>↑</button>${L?`<button class="btn ghost sm" type="button" disabled title="Locked: the workflow uses it" aria-label="${esc(shown)} cannot be removed">×</button>`:`<button class="btn ghost sm" type="button" data-ddx="${i}" aria-label="Remove ${esc(shown)}">×</button>`}</span></div>`}).join(''):'<p class="mut" style="margin:4px 0">No choices yet. Add the first one below.</p>'};
+  if(DDK)drawDD();$('ddPick').onchange=()=>{DDK=$('ddPick').value;DDV=null;DDE=-1;const f=fOf();DDV={list:[...ddChoices0(FSHEET,f)],mode:ddMode(FSHEET,f),lab:Object.assign({},ddLab(ddKey(FSHEET,f))),ren:{}};$('ddSave').hidden=true;$('ddMsg').textContent='';drawDD()};
   $('ddNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ddAdd').click()}};
   $('cfType').onchange=()=>$('cfOptW').hidden=$('cfType').value!=='sel';
   b.onchange=e=>{const t=e.target;
@@ -2354,12 +2363,21 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       const{error}=await S.sb.from('custom_fields').insert({sheet:FSHEET,key:k2,label,type,options:type==='sel'?opts:[],grp:$('cfGrp').value==='Additional details'?'':$('cfGrp').value,required:$('cfReq').checked,sort_order:CF(FSHEET).length});
       if(error){m.textContent=errMsg(error);return}await loadTeam();setFields();toast('Field added: '+label)}
     const del=t.closest('[data-cfdel]');if(del){const c=CF(FSHEET).find(x=>x.id===del.dataset.cfdel);if(!c)return;confirmBox(`Delete the field "${c.label}"? Values already saved stay in the database and come back if you add a field with the same name. To hide it for a while instead, switch it off.`,async()=>{const{error}=await S.sb.from('custom_fields').delete().eq('id',c.id);if(error){toast(errMsg(error));return}await S.sb.from('field_rights').delete().eq('sheet',FSHEET).eq('field','cf_'+c.key);await loadTeam();FR=null;setFields();toast('Field removed')},'Delete')}
+    const de=t.closest('[data-dde]');if(de){DDE=+de.dataset.dde;drawDD();const x=$('ddEd');x.focus();x.select();x.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();b.querySelector('[data-ddok]').click()}if(ev.key==='Escape'){ev.preventDefault();DDE=-1;drawDD()}};return}
+    if(t.closest('[data-ddno]')){DDE=-1;drawDD();return}
+    const dk=t.closest('[data-ddok]');if(dk){const i=+dk.dataset.ddok,v=DDV.list[i],nv=$('ddEd').value.trim(),f=fOf(),lk=DDLOCK[ddKey(FSHEET,f)]||[];
+      if(!nv){$('ddEd').focus();return}if(DDV.list.some((x,j)=>j!==i&&(DDV.lab[x]||x).toLowerCase()===nv.toLowerCase())){$('ddMsg').className='msg err';$('ddMsg').textContent='That choice is already in the list.';return}
+      if(lk.includes(v)){if(nv===v)delete DDV.lab[v];else DDV.lab[v]=nv}else{DDV.list[i]=nv;if(v!==nv)DDV.ren[v]=nv}
+      DDE=-1;$('ddMsg').textContent='';drawDD();$('ddSave').hidden=false;return}
     const dm=t.closest('[data-ddm]');if(dm&&!dm.disabled){DDV.mode=dm.dataset.ddm;drawDD();$('ddSave').hidden=false}
     if(t.id==='ddAdd'){const v=$('ddNew').value.trim();if(v&&!DDV.list.some(x=>x.toLowerCase()===v.toLowerCase())){DDV.list.push(v);$('ddNew').value='';drawDD();$('ddSave').hidden=false;$('ddNew').focus()}}
     const du=t.closest('[data-ddu]');if(du){const i=+du.dataset.ddu,L=DDV.list;[L[i-1],L[i]]=[L[i],L[i-1]];drawDD();$('ddSave').hidden=false}
     const dx=t.closest('[data-ddx]');if(dx){DDV.list.splice(+dx.dataset.ddx,1);drawDD();$('ddSave').hidden=false}
     if(t.id==='ddSave'){const f=fOf(),key=ddKey(FSHEET,f);if(DDV.mode==='list'&&!DDV.list.length){$('ddMsg').className='msg err';$('ddMsg').textContent='Add at least one choice, or make it free entry.';return}
-      const mode=Object.assign({},(S.cfg.dd||{})._mode||{},{[FSHEET+'.'+DDK]:DDV.mode});const all=Object.assign({},S.cfg.dd||{},{[key]:DDV.list,_mode:mode});const{error}=await S.sb.from('app_settings').upsert({key:'dropdowns',value:all});if(error){toast(errMsg(error));return}S.cfg.dd=all;if(key==='rejr')S.cfg.rejReasons=[...DDV.list];$('ddSave').hidden=true;$('ddMsg').className='msg ok';$('ddMsg').textContent=DDV.mode==='list'?'Saved. Everyone sees the new choices.':'Saved. People now type this field freely.';toast('Saved')}}}
+      const mode=Object.assign({},(S.cfg.dd||{})._mode||{},{[FSHEET+'.'+DDK]:DDV.mode}),labs=Object.assign({},(S.cfg.dd||{})._label||{},{[key]:DDV.lab});const all=Object.assign({},S.cfg.dd||{},{[key]:DDV.list,_mode:mode,_label:labs});const{error}=await S.sb.from('app_settings').upsert({key:'dropdowns',value:all});if(error){toast(errMsg(error));return}S.cfg.dd=all;if(key==='rejr')S.cfg.rejReasons=[...DDV.list];
+      /* renamed choices: offer to update records that use the old name */
+      const ren=Object.entries(DDV.ren);DDV.ren={};if(ren.length&&!view().sample){const sheetRows=Object.entries(S.D[FSHEET]||{}),hits=sheetRows.filter(([,r])=>ren.some(([o])=>getv(r,DDK)===o));
+        if(hits.length)confirmBox(`${hits.length} record${hits.length===1?' uses':'s use'} the old name. Update ${hits.length===1?'it':'them'} to the new name too?`,async()=>{let n=0;for(const[id,r]of hits){const nv=(ren.find(([o])=>getv(r,DDK)===o)||[])[1];try{await put(FSHEET,id,Object.assign({},r,{[DDK]:nv}));n++}catch(e){}}toast(`${n} record${n===1?'':'s'} updated`)},'Update records')}$('ddSave').hidden=true;$('ddMsg').className='msg ok';$('ddMsg').textContent=DDV.mode==='list'?'Saved. Everyone sees the new choices.':'Saved. People now type this field freely.';toast('Saved')}}}
 const roleName=id=>(ADM.roles.find(r=>r.id===id)||{}).name||'No role (waiting)';
 function setUsers(){const R=ADM.roles,pend=ADM.profiles.filter(p=>!p.role_id&&p.active);
   $('setBody').innerHTML=`<div class="sgrid">${pend.length?`<div class="notice" style="margin:0"><i></i><span><b>${pend.length} ${pend.length===1?'person is':'people are'} waiting for access.</b> Give them a role below.</span></div>`:''}
@@ -2451,7 +2469,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.16.4';
+const APP_VERSION='2026.12.16.5';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
