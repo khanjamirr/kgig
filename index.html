@@ -840,11 +840,19 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
-"version": "2026.12.16.1",
+"version": "2026.12.16.2",
 "items": [
-"A What's new button in the top bar lists every update, with what's new and what's fixed."
+"Fixed: Client Submittals – Approval Rate is now client submittals divided by AM screens."
 ],
 "releases": [
+{
+"version": "2026.12.16.2",
+"date": "Dec 16, 2026",
+"new": [],
+"fixed": [
+"Client Submittals – Approval Rate is now client submittals divided by AM screens."
+]
+},
 {
 "version": "2026.12.16.1",
 "date": "Dec 16, 2026",
@@ -1258,7 +1266,8 @@ function M(F,rg){const V=view(),T=today(),m={cpf:0,jw:0,am:0,ec:0,int:0,off:0,st
   for(const c of V.cand)if((!c.route||c.route==='Screening')&&c.amFeedback&&inR(String(c.amFeedbackAt||'').slice(0,10),rg)&&okF(sc('cand',c),F)){m.fb++;if(c.amFeedback===FB_OK)m.appr++}
   for(const r of V.plc)if(okF(sc('plc',r),F)){if(inR(r.offerDate,rg)&&r.status!=='Backout')m.off++;if(r.status!=='Backout'&&inR(r.startDate,rg)&&r.startDate<=T){m.st++;if(r.type==='FTE')m.fte+=num(r.fteAmount)}if(r.status==='Backout'&&inR(r.offerDate||r.startDate,rg))m.bo++}
   const pr=presDays(F,rg,'<=');m.wd=pr.wd;m.pres=pr.pres;m.ab=pr.ab;m.hc=pr.wd?pr.pres/pr.wd:0;m.wk=Math.max(1,pr.wd/5);
-  m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.cpfr=m.hc?m.cpfw/m.hc:0;m.ecr=m.hc?m.ecw/m.hc:0;m.apr=m.fb?Math.round(m.appr/m.fb*100):0;
+  m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.cpfr=m.hc?m.cpfw/m.hc:0;m.ecr=m.hc?m.ecw/m.hc:0;/* approval rate: client submittals out of AM screens in the period */
+  m.apr=m.am?Math.round(m.ec/m.am*100):0;
   return m}
 const activeSpread=F=>view().plc.filter(r=>okF(sc('plc',r),F)&&(r.status==='Started'||r.status==='Active')&&r.type!=='FTE').reduce((a,r)=>a+num(r.spread),0);
 const weekRg=w=>{const a=addD(monday(etDate()),-7*w);return[iso(a),iso(addD(a,6))]};
@@ -1427,7 +1436,7 @@ function ins(tone,value,text,items,action){return{tone,val:value,text,items,acti
 const CARDS={
   k_hc:kpiCard('hc','Weekly Avg. Headcount',false,c=>`${c.m.wd} working day${c.m.wd===1?'':'s'} · ${c.m.ab} absent day${c.m.ab===1?'':'s'} (AB) left out`),
   k_csw:kpiCard('ecr','Avg. Client Submittals / Week',true,c=>`per recruiter · team ${fmt1(c.m.ecw)} a week · ${c.m.ec} in total`),
-  k_apr:kpiCard('apr','Client Submittals – Approval Rate',false,c=>c.m.fb?`${c.m.appr} approved of ${c.m.fb} with AM feedback`:'No AM feedback in this period'),
+  k_apr:kpiCard('apr','Client Submittals – Approval Rate',false,c=>c.m.am?`${c.m.ec} client submittals from ${c.m.am} AM screens`:'No AM screens in this period'),
   k_cpf:kpiCard('cpfr','Weekly Avg. CPF',false,c=>`per recruiter · team ${fmt1(c.m.cpfw)} a week · ${c.m.cpf.toLocaleString()} in total`),
   k_am:kpiCard('am','AM Screens'),k_ec:kpiCard('ec','Client Submittals'),k_int:kpiCard('int','Interviews'),
   k_off:kpiCard('off','Offers Accepted'),k_st:kpiCard('st','Starts'),
@@ -2377,7 +2386,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.16.1';
+const APP_VERSION='2026.12.16.2';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
