@@ -748,7 +748,16 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .sheetwrap .sheet tr.tot td{position:sticky;bottom:0;z-index:2;background:color-mix(in srgb,var(--mark) 8%,var(--panel));font-weight:700}
 .sheetwrap .sheet tr.tot td:first-child{z-index:4}
 .sheetwrap .sheet tr.grp td{position:sticky;left:0;background:var(--soft);font-weight:700;text-align:left}
-.dpanel{padding-bottom:14px}.ldseg{margin:0 0 16px}.ldseg .tabs button{min-width:150px;min-height:36px;font-size:14.5px}.lsel{min-width:190px;max-width:280px;font-size:13px;min-height:36px}.agenda h3 .mix{font-weight:500;color:var(--mut);margin-left:6px;font-size:13px}
+.dpanel{padding-bottom:14px}
+.pgm{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.pgm button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--fill);color:var(--mut);transition:background .15s,color .15s}
+.pgm button i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}
+.pgm button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--c)}
+.pgm button[aria-pressed=true] i{opacity:1}
+.pgm button:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.sheet .dsep{border-left:2.5px solid color-mix(in srgb,var(--ink) 70%,transparent)!important}
+.sheetwrap .sheet thead tr:first-child th{height:44px}.sheetwrap .sheet thead tr:nth-child(2) th{top:44px}
+.sheet td:first-child,.sheet th:first-child{border-right:2.5px solid color-mix(in srgb,var(--ink) 70%,transparent)!important}.ldseg{margin:0 0 16px}.ldseg .tabs button{min-width:150px;min-height:36px;font-size:14.5px}.lsel{min-width:190px;max-width:280px;font-size:13px;min-height:36px}.agenda h3 .mix{font-weight:500;color:var(--mut);margin-left:6px;font-size:13px}
 /* the period and team bar lives in the sticky header, so it stays on screen while the page scrolls */
 .top{flex-wrap:wrap;row-gap:10px;padding-bottom:10px}
 .top .fbar{order:10;flex-basis:100%;margin:0;gap:8px}
@@ -819,10 +828,13 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .rjl{display:grid;gap:6px}.rjrow{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:11px;padding:6px 6px 6px 12px;font-size:14px}.rjrow span:first-child{flex:1}.rjrow .mv{display:flex;gap:4px}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
-<script type="application/json" id="whatsnew">{"version":"2026.12.15.4","items":[
-"New Daily tracker under Reports: every recruiter's CPF, AM screens and client submittals, day by day.",
-"The headings and the Recruiter column stay on screen while you scroll, and totals stay at the bottom.",
-"Group the tracker by IMS Leader, IMS Manager or POD."
+<script type="application/json" id="whatsnew">{"version":"2026.12.16","items":[
+"Account manager feedback is now called Candidate Status.",
+"Admins can add, remove and reorder dropdown choices in Settings › Fields.",
+"Daily tracker: a bold line now separates each day.",
+"Team progress: Turnaround (TAT) stays closed until you click Show data.",
+"Weekly Avg. CPF and Avg. Client Submittals / Week now show the per-recruiter average.",
+"Team progress trend: click any figure from the Overview cards to add it to the chart."
 ]}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -875,7 +887,7 @@ jobs:{name:'Jobs',one:'job',date:'date',stat:'status',f:[['date','Date','date',1
 cand:{name:'Candidates',one:'candidate',date:'amSubDate',stat:'stage',f:[['candidate','Candidate name','text',1],['jobId','Job','job',0],['endClient','End client name','client',1],['jobTitle','Job title','text',1],['type','Contract/FTE','sel',0,'itype'],['route','Submission route','sel',1,'route'],['amSubDate','AM sub date','date',1],
   ['recruiter','Recruiter name','sel',1,'rec'],['leader','IMS Lead','sel',1,'lead'],['imsManager','IMS Manager','sel',1,'mgr'],['accountManager','Account manager','sel',1,'pod'],
   ['assessment','Assessment result','sel',0,'assess'],['screeningDate','Screening date','date'],['screeningTime','Screening time','time'],['timeZone','Time zone','sel',0,'tz'],
-  ['amFeedback','AM feedback','sel',0,'fb'],['amFeedbackAt','Feedback given at','dtl'],['rejectReason','Rejection reason','sel',0,'rejr'],['comments','Comments','text'],
+  ['amFeedback','Status','sel',0,'fb'],['amFeedbackAt','Status given at','dtl'],['rejectReason','Rejection reason','sel',0,'rejr'],['comments','Comments','text'],
   ['clientSubDate','Client submittal date','date'],['vmsSubmitted','Submitted to client','bool'],['vmsSubmittedAt','Submitted to client at','dtl'],
   ['intReceived','Interview received','date'],['interviewDate','Interview date','date'],['interviewTime','Interview time','time'],['interviewTz','Interview time zone','sel',0,'tz'],['interviewStatus','Interview status','sel',0,'istat'],
   ['offerDate','Offer date','date'],['payRate','Pay rate','num'],['billRate','Bill rate','num'],['gm','GM/Fee','num'],['duration','Duration','text'],
@@ -884,7 +896,7 @@ cand:{name:'Candidates',one:'candidate',date:'amSubDate',stat:'stage',f:[['candi
   g:[['Candidate and job',['candidate','jobId','endClient','jobTitle','type','route','amSubDate']],['Team',['recruiter','leader','imsManager','accountManager']],
     ['Assessment',['assessment'],d=>d.route==='Assessment'],
     ['Screening call with the account manager',['screeningDate','screeningTime','timeZone'],d=>!d.route||d.route==='Screening'],
-    ['Account manager feedback',['amFeedback','amFeedbackAt','comments'],d=>!d.route||d.route==='Screening'],
+    ['Candidate Status',['amFeedback','amFeedbackAt','comments'],d=>!d.route||d.route==='Screening'],
     ['Rejection',['rejectReason'],d=>rejShown(d)],
     ['Client submittal',['clientSubDate','vmsSubmitted','vmsSubmittedAt']],
     ['Interview',['intReceived','interviewDate','interviewTime','interviewTz','interviewStatus']],
@@ -985,7 +997,11 @@ const PODS=()=>fullAcc()?(roster().pods||[]):[...new Set(RECS().map(r=>(roster()
 const teamPicker=()=>fullAcc()||['mgr','lead'].includes(ME().kind);
 const CLIENTS=()=>{const a=S.cfg.clients||[];if(a.length)return a;const V=view();return[...new Set(V.jobs.map(j=>j.client).concat(V.cand.map(c=>c.endClient)).filter(Boolean))].sort()};
 const canAddClient=()=>can('jobs','edit')||can('cand','edit')||can('settings.team','edit');
-const optList=k=>Array.isArray(k)?k:k==='rejr'?REJ():k==='mgr'?MGRS():k==='lead'?LEADS():k==='rec'?RECS():k==='pod'?PODS():O[k]||[];
+/* dropdown lists the admin edits in Settings › Fields; values the workflow depends on stay in every list */
+const DDLOCK={fb:['Approved (Client Submittal)','Rejected'],assess:['Pending','Passed','Failed'],istat:['Scheduled','Offered','Rejected','Backout'],pstat:['Offer Accepted','Started','Backout'],jstat:['Open','Closed','Filled'],route:O.route,tz:O.tz};
+const DDFIXED=['route','tz'];
+const ddList=k=>{const own=(S.cfg.dd||{})[k];if(!own||!own.length||DDFIXED.includes(k))return O[k]||[];const lk=DDLOCK[k]||[];return[...own,...lk.filter(v=>!own.includes(v))]};
+const optList=k=>Array.isArray(k)?k:k==='rejr'?REJ():k==='mgr'?MGRS():k==='lead'?LEADS():k==='rec'?RECS():k==='pod'?PODS():ddList(k);
 
 /* ================= sample data (preview only, until real data exists) ================= */
 function makeSample(){
@@ -1036,7 +1052,7 @@ async function loadTeam(){const[l,r,p,s,cl,cf,mg]=await Promise.all([fetchAll('l
   S.cfg.managers=mg.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.clients=cl.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.roster=(l.length||r.length||p.length)?{leaders:Object.fromEntries(l.map(x=>[x.name,x.manager||''])),recs:Object.fromEntries(r.map(x=>[x.name,{lead:x.leader||'',pod:x.pod||''}])),pods:p.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.name)}:{leaders:{},recs:{},pods:[]};
-  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const fc=s.find(x=>x.key==='field_config');S.cfg.fcfg=fc&&fc.value||{};const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
+  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const dd=s.find(x=>x.key==='dropdowns');S.cfg.dd=dd&&dd.value||{};const fc=s.find(x=>x.key==='field_config');S.cfg.fcfg=fc&&fc.value||{};const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
 async function loadProfiles(){try{const ps=await fetchAll('profiles','id,display_name,email,person_name,active');S.profiles=Object.fromEntries(ps.map(p=>[p.id,p]))}catch(e){}}
 async function loadAll(){setSync('','Loading');await Promise.all([...KINDS.map(loadKind),loadTeam(),loadProfiles(),S.sb.rpc('has_any_data').then(r=>{S.anyData=!!(r&&r.data)},()=>{})]);S.ready=true;setSync('ok','Live');bump()}
 const hasData=()=>KINDS.some(k=>Object.keys(S.D[k]).length);
@@ -1150,7 +1166,7 @@ function M(F,rg){const V=view(),T=today(),m={cpf:0,jw:0,am:0,ec:0,int:0,off:0,st
   for(const c of V.cand)if((!c.route||c.route==='Screening')&&c.amFeedback&&inR(String(c.amFeedbackAt||'').slice(0,10),rg)&&okF(sc('cand',c),F)){m.fb++;if(c.amFeedback===FB_OK)m.appr++}
   for(const r of V.plc)if(okF(sc('plc',r),F)){if(inR(r.offerDate,rg)&&r.status!=='Backout')m.off++;if(r.status!=='Backout'&&inR(r.startDate,rg)&&r.startDate<=T){m.st++;if(r.type==='FTE')m.fte+=num(r.fteAmount)}if(r.status==='Backout'&&inR(r.offerDate||r.startDate,rg))m.bo++}
   const pr=presDays(F,rg,'<=');m.wd=pr.wd;m.pres=pr.pres;m.ab=pr.ab;m.hc=pr.wd?pr.pres/pr.wd:0;m.wk=Math.max(1,pr.wd/5);
-  m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.apr=m.fb?Math.round(m.appr/m.fb*100):0;
+  m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.cpfr=m.hc?m.cpfw/m.hc:0;m.ecr=m.hc?m.ecw/m.hc:0;m.apr=m.fb?Math.round(m.appr/m.fb*100):0;
   return m}
 const activeSpread=F=>view().plc.filter(r=>okF(sc('plc',r),F)&&(r.status==='Started'||r.status==='Active')&&r.type!=='FTE').reduce((a,r)=>a+num(r.spread),0);
 const weekRg=w=>{const a=addD(monday(etDate()),-7*w);return[iso(a),iso(addD(a,6))]};
@@ -1291,7 +1307,7 @@ function ovCtx(){const F=getF(),rg=curRg(),rgp=prevRg(),V=view(),T=today();
   return c}
 const LIM={S:3,M:5,L:10};
 const dchip=c=>(k)=>'';
-const fmtK=(k,v)=>k==='apr'?(v||0)+'%':['hc','cpfw','ecw'].includes(k)?fmt1(v):(v||0).toLocaleString();
+const fmtK=(k,v)=>k==='apr'?(v||0)+'%':['hc','cpfw','ecw','cpfr','ecr'].includes(k)?fmt1(v):(v||0).toLocaleString();
 function chipOf(c,k){if(PER.u==='all')return'';const d=c.m[k]-c.mp[k],e=Math.abs(d)<.05;return `<span class="dchip ${e?'':d>0?'up':'dn'}" title="${fmtK(k,c.mp[k])} in the ${prevLabel()}">${e?'→':d>0?'↑':'↓'} ${k==='apr'?Math.abs(d)+' pts':fmt1(Math.abs(d))} vs ${prevLabel()}</span>`}
 function sparkMini(vals){const mx=Math.max(1,...vals),n=vals.length,pts=vals.map((v,i)=>`${(i/(n-1||1)*100).toFixed(1)},${(30-v/mx*26).toFixed(1)}`).join(' ');return `<svg class="smini" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,32 ${pts} 100,32" fill="color-mix(in srgb,var(--mark) 10%,transparent)"/><polyline points="${pts}" fill="none" stroke="var(--mark)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function kpiCard(k,lab,feat,note){return{t:lab,def:'S',feat,metric:k,r:(c,sz)=>{const vals=c.weeks().map(w=>w[k]);let h=`<div class="kt"><div><div class="big">${fmtK(k,c.m[k])}</div>${chipOf(c,k)}</div>${sz==='S'?sparkMini(vals):''}</div>${note?`<div class="cnote">${note(c)}</div>`:''}`;
@@ -1318,9 +1334,9 @@ function startsIns(c,sz){const tg=tgt().starts,mr=PER.u==='month'?c.rg:perRange(
 function ins(tone,value,text,items,action){return{tone,val:value,text,items,action,h:`<div class="big">${value}</div><p>${esc(text)}</p>${items&&items.length?`<ul>${items.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>`:''}${action?`<p class="act">${esc(action)}</p>`:''}`}}
 const CARDS={
   k_hc:kpiCard('hc','Weekly Avg. Headcount',false,c=>`${c.m.wd} working day${c.m.wd===1?'':'s'} · ${c.m.ab} absent day${c.m.ab===1?'':'s'} (AB) left out`),
-  k_csw:kpiCard('ecw','Avg. Client Submittals / Week',true,c=>`${fmt1(c.m.hc?c.m.ecw/c.m.hc:0)} per recruiter a week · ${c.m.ec} in total`),
+  k_csw:kpiCard('ecr','Avg. Client Submittals / Week',true,c=>`per recruiter · team ${fmt1(c.m.ecw)} a week · ${c.m.ec} in total`),
   k_apr:kpiCard('apr','Client Submittals – Approval Rate',false,c=>c.m.fb?`${c.m.appr} approved of ${c.m.fb} with AM feedback`:'No AM feedback in this period'),
-  k_cpf:kpiCard('cpfw','Weekly Avg. CPF',false,c=>`${fmt1(c.m.hc?c.m.cpfw/c.m.hc:0)} per recruiter a week · ${c.m.cpf.toLocaleString()} in total`),
+  k_cpf:kpiCard('cpfr','Weekly Avg. CPF',false,c=>`per recruiter · team ${fmt1(c.m.cpfw)} a week · ${c.m.cpf.toLocaleString()} in total`),
   k_am:kpiCard('am','AM Screens'),k_ec:kpiCard('ec','Client Submittals'),k_int:kpiCard('int','Interviews'),
   k_off:kpiCard('off','Offers Accepted'),k_st:kpiCard('st','Starts'),
   k_open:{t:'Open jobs',def:'S',r:(c,sz)=>{const js=c.V.jobs.filter(j=>j.status==='Open'&&okF(sc('jobs',j),c.F));const op=js.reduce((a,j)=>a+num(j.openings),0);
@@ -1541,7 +1557,7 @@ const CCOL={candidate:['Candidate',c=>`<b>${esc(c.candidate)}</b><small>${esc(c.
   recruiter:['Recruiter',c=>`${esc(c.recruiter)}<small>${esc(c.leader)}</small>`],leader:['IMS Lead',c=>tcell(c.leader)],imsManager:['IMS Manager',c=>tcell(c.imsManager)],accountManager:['Account manager',c=>tcell(c.accountManager)],
   amSubDate:['AM sub',c=>dcell(c.amSubDate)],stage:['Stage',c=>`<span class="pill" style="--c:${STC[c.stage]}">${esc(c.stage)}</span><small>${esc(c.route||'Screening')}</small>`],
   screening:['Screening call',c=>c.screeningDate?`<span class="nw">${esc(fmtD(c.screeningDate))} ${esc(c.screeningTime||'')}</span><small>${esc(String(c.timeZone||'').split(' ')[0])}</small>`:'<span class="mut">—</span>'],
-  amFeedback:['AM feedback',c=>c.amFeedback?`${esc(c.amFeedback==='Rejected'?'Rejected':'Approved')}<small>${esc(fmtDT(c.amFeedbackAt))}</small>`:'<span class="mut">—</span>'],comments:['Comments / reason',c=>tcell(c.comments)],
+  amFeedback:['Status',c=>c.amFeedback?`${esc(c.amFeedback===FB_OK?'Approved':c.amFeedback)}<small>${esc(fmtDT(c.amFeedbackAt))}</small>`:'<span class="mut">—</span>'],comments:['Comments / reason',c=>tcell(c.comments)],
   clientSubDate:['Client submittal date',c=>dcell(csDate(c))],vms:['Submitted to client',(c,ed)=>vcellOf(c,ed)],
   interview:['Interview',c=>c.interviewDate?`<span class="nw">${esc(fmtD(c.interviewDate))} ${esc(c.interviewTime||'')}</span><small>${esc(c.interviewStatus||'Scheduled')}</small>`:'<span class="mut">—</span>'],
   offerDate:['Offer date',c=>dcell(c.offerDate)],startDate:['Start date',c=>dcell(c.startDate)],placementStatus:['Placement status',c=>tcell(c.placementStatus)],billingStatus:['Billing status',c=>tcell(c.billingStatus)],
@@ -1803,8 +1819,8 @@ $('calBody').addEventListener('keydown',e=>{const ev=e.target.closest('[data-ev]
 
 /* ================= LEADER, MANAGER AND PROGRESS REPORTS ================= */
 const MET=[['cpf','CPF'],['am','AM screens'],['ec','Client submittals'],['int','Interviews'],['off','Offers accepted'],['st','Starts']];
-const TMET=[['ecw','Client submittals / week'],['cpfw','CPF / week'],['am','AM screens'],['ec','Client submittals'],['int','Interviews'],['off','Offers accepted'],['st','Starts']];
-const MLBL=k=>((TMET.find(x=>x[0]===k)||MET.find(x=>x[0]===k)||[])[1])||({hc:'Weekly avg. headcount',apr:'Approval rate %'})[k]||k;
+const TMET=[['ecr','Client submittals / week (per recruiter)'],['cpfr','CPF / week (per recruiter)'],['am','AM screens'],['ec','Client submittals'],['int','Interviews'],['off','Offers accepted'],['st','Starts']];
+const MLBL=k=>((TMET.find(x=>x[0]===k)||MET.find(x=>x[0]===k)||[])[1])||({hc:'Weekly avg. headcount',apr:'Approval rate %',ecw:'Client submittals / week',cpfw:'CPF / week'})[k]||k;
 const kpiRow=(m,mp,extra)=>`<div class="kpis">${MET.map(([k,l])=>{const d=mp?m[k]-mp[k]:null;return `<div class="kp"><span>${l}</span><b>${m[k].toLocaleString()}</b><small>${d==null?'&nbsp;':`<span class="${d>0?'up':d<0?'dn':''}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(d)}</span> vs ${prevLabel()}`}</small></div>`}).join('')}${extra||''}</div>`;
 function metricTable(rows,label,click,showN){const T=tgt(),rg=curRg(),wks=Math.max(1/7,rgDays(rg)/7);
   return `<div class="scroll"><table class="tbl sortable"><thead><tr><th>${label}</th>${showN?'<th class="n">Recruiters</th>':''}${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→Sub</th><th class="n">Sub→Int</th><th class="n">Rejected</th>${wks?'<th style="min-width:140px">Submittals vs target</th>':''}</tr></thead><tbody>${rows.map(r=>{const m=r.m,tg=wks?T.ec*(r.nr||1)*wks:0,att=tg?m.ec/tg:0;
@@ -1820,10 +1836,10 @@ function weekSheet(recs,groupBy,full){const I=view().I,ws=addD(monday(etDate()),
   const ordered=groupBy?[...recs].sort((a,b)=>(groupBy(a)||'').localeCompare(groupBy(b)||'')||a.localeCompare(b)):recs;
   ordered.forEach(r=>{if(groupBy&&groupBy(r)!==last){last=groupBy(r);body+=`<tr class="grp"><td colspan="23">${esc(last||'—')}</td></tr>`}
     const t=[sum(I.jobs,r),sum(I.cpf,r),sum(I.am,r),sum(I.ec,r),sum(I.int,r),sum(I.off,r),sum(I.st,r)];t.forEach((v,i)=>tot.t[i]+=v);
-    body+=`<tr><td class="nw">${esc(r)}</td>${days.map((d,i)=>{const a=[g(I.cpf,r,d),g(I.am,r,d),g(I.ec,r,d)];a.forEach((v,j)=>tot.days[i][j]+=v);return c(a[0])+c(a[1])+c(a[2])}).join('')}${t.map((v,i)=>i===3?`<td class="${v<T.ec?'hi':''}">${v}</td>`:c(v)).join('')}</tr>`});
-  body+=`<tr class="tot"><td>Total</td>${tot.days.map(a=>a.map(v=>`<td>${v}</td>`).join('')).join('')}${tot.t.map(v=>`<td>${v}</td>`).join('')}</tr>`;
+    body+=`<tr><td class="nw">${esc(r)}</td>${days.map((d,i)=>{const a=[g(I.cpf,r,d),g(I.am,r,d),g(I.ec,r,d)];a.forEach((v,j)=>tot.days[i][j]+=v);return c(a[0]).replace('<td class="','<td class="dsep ')+c(a[1])+c(a[2])}).join('')}${t.map((v,i)=>i===3?`<td class="${v<T.ec?'hi':''}">${v}</td>`:i===0?c(v).replace('<td class="','<td class="dsep '):c(v)).join('')}</tr>`});
+  body+=`<tr class="tot"><td>Total</td>${tot.days.map(a=>a.map((v,j)=>`<td${j?'':' class="dsep"'}>${v}</td>`).join('')).join('')}${tot.t.map((v,i)=>`<td${i?'':' class="dsep"'}>${v}</td>`).join('')}</tr>`;
   return `<div class="ph"><div><h2>Week of ${fmtD(ws)} – ${fmtD(addD(ws,6))}</h2><p class="sub">${recs.length} recruiters · highlighted client submittals are below the weekly target of ${T.ec} · the headings stay on screen as you scroll</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${full?`<div class="tabs mini" role="group" aria-label="Group by">${DGRP.map(([k,l])=>`<button type="button" data-dg="${k}" aria-pressed="${(P.dailyGrp||'lead')===k}">${l}</button>`).join('')}</div>`:''}<button class="btn ghost sm" data-wk="1" type="button">‹ Previous</button><button class="btn ghost sm" data-wk="0" type="button">This week</button><button class="btn ghost sm" data-wk="-1" type="button">Next ›</button></div></div>
-  <div class="scroll sheetwrap"><table class="sheet"><thead><tr><th>Recruiter</th>${days.map(d=>`<th colspan="3">${pd(d).toLocaleDateString('en-US',{weekday:'long'})}</th>`).join('')}<th colspan="7">Total</th></tr><tr><th></th>${days.map(()=>'<th>CPF</th><th title="AM screens">AM</th><th title="Client submittals">Sub</th>').join('')}<th>Jobs</th><th>CPF</th><th title="AM screens">AM</th><th title="Client submittals">Sub</th><th title="Interviews">Int</th><th>Offers</th><th>Starts</th></tr></thead><tbody>${body}</tbody></table></div>`}
+  <div class="scroll sheetwrap"><table class="sheet"><thead><tr><th>Recruiter</th>${days.map(d=>`<th colspan="3" class="dsep">${pd(d).toLocaleDateString('en-US',{weekday:'long'})}<small style="display:block;font-weight:500;color:var(--mut)">${fmtD(d)}</small></th>`).join('')}<th colspan="7" class="dsep">Total</th></tr><tr><th></th>${days.map(()=>'<th class="dsep">CPF</th><th title="AM screens">AM</th><th title="Client submittals">Sub</th>').join('')}<th class="dsep">Jobs</th><th>CPF</th><th title="AM screens">AM</th><th title="Client submittals">Sub</th><th title="Interviews">Int</th><th>Offers</th><th>Starts</th></tr></thead><tbody>${body}</tbody></table></div>`}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){const v=+w.dataset.wk;if(PER.u==='week'){setPer('week',v===0?0:PER.o+v);return}sheetWk=v===0?0:Math.max(0,sheetWk+v);render(true);return}
   const gl=e.target.closest('[data-golead]');if(gl){SCOPE='lead:'+gl.dataset.golead;fillFilters();location.hash='leaders';return}
   const pk=e.target.closest('[data-pick]');if(pk){const r=route()==='leadership'?ldTab():route();if(r==='leaders')setFilter('fLead',pk.dataset.pick);else if(r==='managers')setFilter('fMgr',pk.dataset.pick);else if(r==='progress')setFilter('fRec',pk.dataset.pick)}
@@ -1870,6 +1886,9 @@ function renderManagers(){const el=$('v-managers'),F=getF(),rg=curRg(),rgp=prevR
   if(canSec('managers.billing'))h+=`<div class="panel"><h2>Placements</h2><p class="sub">Newest starts first · click a heading to sort</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>Candidate</th><th>Client</th><th>Recruiter</th><th>Type</th><th>Status</th><th class="n">Spread</th><th class="n">FTE amount</th><th>Start</th><th>Billing</th></tr></thead><tbody>${pl.sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||'')).slice(0,30).map(r=>`<tr><td class="nw"><b>${esc(r.candidate)}</b></td><td class="nw">${esc(r.client)}</td><td class="nw">${esc(r.recruiter)}</td><td>${esc(r.type)}</td><td><span class="pill" style="--c:${SC[r.status]||'var(--oh)'}">${esc(r.status)}</span></td><td class="n">${r.spread?money(num(r.spread)):'—'}</td><td class="n">${r.fteAmount?money(num(r.fteAmount)):'—'}</td><td class="nw">${esc(fmtD(r.startDate))}</td><td>${esc(r.billingStatus||'')}</td></tr>`).join('')||'<tr><td colspan="9" class="mut">No placements.</td></tr>'}</tbody></table></div></div>`;
   if(canSec('managers.pipeline'))h+=pipeLists(f);
   el.innerHTML=h}
+let tatOpen=false;
+$('v-progress').addEventListener('click',e=>{if(e.target.closest('[data-tat]')){tatOpen=!tatOpen;const y=window.scrollY;renderProgress();window.scrollTo(0,y)}
+  const pm=e.target.closest('[data-pm]');if(pm){const k=pm.dataset.pm,a=new Set(P.pgMet||PGDEF);a.has(k)?a.delete(k):a.add(k);if(!a.size)a.add(k);P.pgMet=[...a];saveP();drawPgTrend()}});
 function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(1,recsIn(F).length),V=view(),now=etDate(),rg=curRg();
   /* targets count only days people are present: AB days are taken out */
   const pW=presDays(F,weekRg(0),'').pres/5,pM=presDays(F,perRange('month',0),'').pres/5;
@@ -1879,7 +1898,7 @@ function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(
     h+=`<div class="two"><div class="panel"><h2>This week</h2><p class="sub">Day ${dW} of 5 · the dark tick is where the team should be by today</p>${prog('CPF',wk.cpf,T.cpf*pW,dW/5)}${prog('AM screens',wk.am,T.am*pW,dW/5)}${prog('Client submittals',wk.ec,T.ec*pW,dW/5)}${prog('Interviews',wk.int,T.int*pW,dW/5)}</div>
     <div class="panel"><h2>This month</h2><p class="sub">Day ${now.getDate()} of ${dimo}</p>${prog('CPF',mo.cpf,T.cpf*pM,mf)}${prog('AM screens',mo.am,T.am*pM,mf)}${prog('Client submittals',mo.ec,T.ec*pM,mf)}${prog('Interviews',mo.int,T.int*pM,mf)}${prog('Starts',mo.st,T.starts,mf)}</div></div>`}
   if(canSec('progress.trend')){const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return{l:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}),m:M(F,[iso(d),iso(new Date(d.getFullYear(),d.getMonth()+1,0))])}});
-    h+=`<div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${SU()}s up to ${esc(perLabel().toLowerCase())} · hover for values</p>${TLEG.replace('</div>','<span><i style="background:var(--pf)"></i>Starts</span></div>')}<div class="fig" style="min-height:280px"><svg id="pgTrend"></svg></div></div>
+    h+=`<div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${SU()}s up to ${esc(perLabel().toLowerCase())} · click the figures to show or hide them · hover for values</p><div class="pgm" id="pgMet" role="group" aria-label="Figures in the chart"></div><div class="fig" style="min-height:300px"><svg id="pgTrend"></svg></div><p class="cnote" id="pgNote"></p></div>
     <div class="panel"><h2>Month by month</h2><p class="sub">Last six months · click a heading to sort</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>Month</th>${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→Sub</th><th class="n">Sub→Int</th><th class="n">FTE fees</th></tr></thead><tbody>${months.map(x=>`<tr><td class="nw"><b>${x.l}</b></td>${MET.map(([k])=>`<td class="n">${x.m[k]}</td>`).join('')}<td class="n">${pct(x.m.ec,x.m.am)}</td><td class="n">${pct(x.m.int,x.m.ec)}</td><td class="n">${money(x.m.fte)}</td></tr>`).join('')}</tbody></table></div></div>`}
   if(canSec('progress.board')){const top=recsIn(F).map(r=>({n:r,m:M({rec:r},rg)})).sort((a,b)=>b.m.ec-a.m.ec||b.m.am-a.m.am).slice(0,10);
     const cl={};V.subs.filter(s0=>inR(s0.date,rg)&&okF(sc('subs',s0),F)).forEach(s0=>{const c=cl[s0.endClient]=cl[s0.endClient]||{am:0,ec:0,int:0};c.am++;if(s0.clientSub==='YES')c.ec++});V.ints.filter(i=>inR(i.intReceived,rg)&&okF(sc('ints',i),F)).forEach(i=>{const c=cl[i.client]=cl[i.client]||{am:0,ec:0,int:0};c.int++});
@@ -1890,13 +1909,22 @@ function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(
     const grp=fn=>{const g={};L.forEach(o=>{const k=fn(o.c)||'—';(g[k]=g[k]||[]).push(o)});return Object.entries(g).map(([k,a])=>[k,tatStats(a)]).sort((a,b)=>(b[1].apprAvg||0)-(a[1].apprAvg||0))};
     const tb=(lab,rows)=>`<div class="scroll"><table class="tbl sortable"><thead><tr><th>${lab}</th><th class="n">Submitted</th><th class="n">Call → client submission avg</th><th class="n">median</th><th class="n">Approval → client submission avg</th><th class="n">median</th></tr></thead><tbody>${rows.map(([k,s0])=>`<tr><td class="nw">${esc(k)}</td><td class="n">${s0.n}</td><td class="n">${dur(s0.callAvg)}</td><td class="n">${dur(s0.callMed)}</td><td class="n">${dur(s0.apprAvg)}</td><td class="n">${dur(s0.apprMed)}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">No client submissions in this period.</td></tr>'}</tbody></table></div>`;
     const slow=L.filter(o=>o.appr!=null).sort((a,b)=>b.appr-a.appr).slice(0,8);
-    h+=`<div class="panel"><div class="ph"><div><h2>Turnaround (TAT)</h2><p class="sub">${esc(perLabel())} · how long it takes to submit to the client · click a heading to sort</p></div></div>
-    <div class="kpis"><div class="kp"><span>Submitted to client</span><b>${st.n}</b><small>${esc(rngText(rg))}</small></div><div class="kp"><span>Screening call → client submission</span><b>${dur(st.callAvg)}</b><small>median ${dur(st.callMed)} · ${st.nc} with a call</small></div><div class="kp"><span>AM approval → client submission</span><b>${dur(st.apprAvg)}</b><small>median ${dur(st.apprMed)} · ${st.na} approvals</small></div></div>
+    h+=`<div class="panel"><div class="ph"><div><h2>Turnaround (TAT)</h2><p class="sub">${esc(perLabel())} · how long it takes to submit to the client${tatOpen?' · click a heading to sort':''}</p></div><button class="btn ${tatOpen?'ghost':''} sm" type="button" data-tat aria-expanded="${tatOpen}">${tatOpen?'Hide data':'Show data'}</button></div>
+    ${tatOpen?`<div class="kpis"><div class="kp"><span>Submitted to client</span><b>${st.n}</b><small>${esc(rngText(rg))}</small></div><div class="kp"><span>Screening call → client submission</span><b>${dur(st.callAvg)}</b><small>median ${dur(st.callMed)} · ${st.nc} with a call</small></div><div class="kp"><span>AM approval → client submission</span><b>${dur(st.apprAvg)}</b><small>median ${dur(st.apprMed)} · ${st.na} approvals</small></div></div>
     <div class="two"><div><h2 style="font-size:15px;margin-bottom:8px">By IMS Leader</h2>${tb('IMS Leader',grp(c=>c.leader))}</div><div><h2 style="font-size:15px;margin-bottom:8px">By account manager</h2>${tb('Account manager',grp(c=>c.accountManager))}</div></div>
     <div style="margin-top:14px"><h2 style="font-size:15px;margin-bottom:8px">By recruiter</h2>${tb('Recruiter',grp(c=>c.recruiter))}</div>
-    <h2 style="font-size:15px;margin:16px 0 8px">Slowest from approval to client submission</h2><ul class="lst">${slow.map(o=>`<li><span>${esc(o.c.candidate)} · ${esc(o.c.endClient)} · ${esc(o.c.recruiter)}</span><span>${dur(o.appr)}</span></li>`).join('')||'<li><span class="mut">None in this period.</span><span></span></li>'}</ul></div>`}
+    <h2 style="font-size:15px;margin:16px 0 8px">Slowest from approval to client submission</h2><ul class="lst">${slow.map(o=>`<li><span>${esc(o.c.candidate)} · ${esc(o.c.endClient)} · ${esc(o.c.recruiter)}</span><span>${dur(o.appr)}</span></li>`).join('')||'<li><span class="mut">None in this period.</span><span></span></li>'}</ul>`:''}</div>`}
   if(!['targets','trend','board','tat','sheet'].some(x=>canSec('progress.'+x)))h+=nothing('Nothing to show','Your role does not include any Team progress sections.');
-  el.innerHTML=h;if(canSec('progress.trend'))trend3(F,'pgTrend',true)}
+  el.innerHTML=h;if(canSec('progress.trend'))drawPgTrend()}
+/* the figures from the Overview cards, each with its own colour */
+const PGMET=[['hc','Weekly Avg. Headcount','#8e8e93'],['cpfr','Weekly Avg. CPF','#0a7f99'],['ecr','Avg. Client Submittals / Week','#0060df'],['apr','Approval Rate %','#ff9500'],['am','AM Screens','#007aff'],['ec','Client Submittals','#248a3d'],['int','Interviews','#5856d6'],['off','Offers Accepted','#af52de'],['st','Starts','#c93400'],['cpf','CPF (total)','#30b0c7']];
+const PGDEF=['am','ec','int','st'];
+function drawPgTrend(){if(!$('pgTrend'))return;const F=getF(),on=new Set((P.pgMet||PGDEF).filter(k=>PGMET.some(x=>x[0]===k))),w=Array.from({length:12},(_,i)=>M(F,serRg(i)));
+  $('pgMet').innerHTML=PGMET.map(([k,l,c])=>`<button type="button" data-pm="${k}" aria-pressed="${on.has(k)}" style="--c:${c}"><i></i>${l}</button>`).join('');
+  const ser=PGMET.filter(([k])=>on.has(k)).map(([k,l,c])=>({n:l,c,vals:w.map(x=>+fmt1(x[k]))}));
+  lineChart($('pgTrend'),Array.from({length:12},(_,i)=>shortLbl(SU(),serRg(i))),ser);
+  const big=ser.map(x=>Math.max(...x.vals)),mx=Math.max(...big,0),mn=Math.min(...big.filter(v=>v>0));
+  $('pgNote').textContent=ser.length>1&&mn&&mx/mn>15?'Some picked figures are much larger than others, so the smaller ones look flat. Show fewer at a time to compare them.':''}
 
 /* ================= SETTINGS ================= */
 const STABS=[['team','Team',()=>canSec('settings.team')],['targets','Targets',()=>canSec('settings.targets')],['users','Users',isAdmin],['roles','Roles and rights',isAdmin],['fields','Fields',isAdmin],['security','Security',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>canSec('settings.data')]];
@@ -2101,7 +2129,9 @@ async function loadAdmin(){$('setBody').innerHTML='<div class="panel"><div class
   ADM={profiles:a.data,roles:b.data,perms:c.data,log:d.data};if(!selRole||!ADM.roles.some(r=>r.id===selRole))selRole=(ADM.roles.find(r=>!r.is_admin)||ADM.roles[0]||{}).id;
   if(P.set==='users')setUsers();else if(P.set==='roles')setRoles();else if(P.set==='fields')setFields();else setLog()}
 /* Settings › Fields: which roles can see or change each field, fields the admin adds, and rejection reasons */
-let FSHEET='cand',FR=null,FRdirty=false,FC=null;
+let FSHEET='cand',FR=null,FRdirty=false,FC=null,DDK='',DDV=null;
+/* the dropdown fields of a sheet the admin may edit (team lists and rejection reasons have their own places) */
+const ddFields=k=>FIELDS0(k).filter(f=>f[2]==='sel'&&typeof f[4]==='string'&&O[f[4]]&&!DDFIXED.includes(f[4])).map(f=>[f[0],f[1],f[4]]).filter((x,i,a)=>a.findIndex(y=>y[2]===x[2])===i);
 const FTYPES=[['text','Text'],['num','Number'],['date','Date'],['sel','Dropdown'],['bool','Yes / No']];
 async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await S.sb.from('field_rights').select('*');if(error){b.innerHTML=`<div class="panel"><p class="msg err">${esc(errMsg(error))}</p></div>`;return}FR={};(data||[]).forEach(x=>FR[x.role_id+'|'+x.sheet+'|'+x.field]=x.access);FRdirty=false}
   const roles=ADM.roles.filter(r=>!r.is_admin),list=FIELDS(FSHEET).filter(f=>f[2]!=='dtl'&&!fOff(FSHEET,f[0])),acc=(r,f)=>FR[r+'|'+FSHEET+'|'+f]||'edit',cf=CF(FSHEET);
@@ -2124,17 +2154,27 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       <div class="wide" id="cfOptW" hidden style="grid-column:1/-1"><label for="cfOpts">Dropdown options</label><input id="cfOpts" placeholder="One per comma, e.g. H1B, GC, US Citizen"></div>
       <div><label for="cfGrp">Show it in</label><select id="cfGrp">${GRPNAMES(FSHEET).map(g=>`<option${g==='Additional details'?' selected':''}>${esc(g)}</option>`).join('')}</select></div><div><label for="cfReq">Required</label><label class="sw" style="margin-top:9px"><input type="checkbox" id="cfReq"><span></span></label></div></div>
     <div class="mact"><button class="btn" id="cfAdd" type="button">Add field</button><span class="msg" id="cfMsg"></span></div></div>
+  <div class="panel"><h2>Dropdown options</h2><p class="sub">Add, remove or reorder the choices people see in the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} dropdowns. Choices marked with a lock drive the workflow and stay in the list.</p>
+    <label class="sr" for="ddPick">Dropdown</label><select id="ddPick">${ddFields(FSHEET).map(([f,l,o])=>`<option value="${o}"${DDK===o?' selected':''}>${esc(l)}</option>`).join('')}</select>
+    <div class="rjl" id="ddList" style="margin-top:10px"></div>
+    <div class="addrow" style="margin-top:10px"><label class="sr" for="ddNew">New choice</label><input id="ddNew" maxlength="80" placeholder="Add a choice"><button class="btn ghost" id="ddAdd" type="button">Add</button></div>
+    <div class="mact"><button class="btn" id="ddSave" type="button" hidden>Save choices</button><span class="msg" id="ddMsg"></span></div></div>
   <div class="panel"><h2>Rejection reasons</h2><p class="sub">People pick one of these when a candidate is rejected, by the account manager or after the interview.</p>
     <div class="rjl" id="rjList">${REJ().map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('')}</div>
     <div class="addrow" style="margin-top:10px"><label class="sr" for="rjNew">New reason</label><input id="rjNew" maxlength="120" placeholder="Add a reason"><button class="btn ghost" id="rjAdd" type="button">Add</button></div>
     <div class="mact"><button class="btn" id="rjSave" type="button" hidden>Save reasons</button><span class="msg" id="rjSMsg"></span></div></div></div></div>`;
+  const dds=ddFields(FSHEET);if(!dds.some(x=>x[2]===DDK)){DDK=(dds[0]||[])[2]||'';DDV=null}if(!DDV)DDV=[...ddList(DDK)];
+  const drawDD=()=>{const lk=DDLOCK[DDK]||[];$('ddList').innerHTML=DDV.map((v,i)=>`<div class="rjrow"><span>${esc(v)}${lk.includes(v)?' <span class="lock" title="The workflow uses this choice">Locked</span>':''}</span><span class="mv"><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(v)} up"${i?'':' disabled'}>↑</button>${lk.includes(v)?'':`<button class="btn ghost sm" type="button" data-ddx="${i}" aria-label="Remove ${esc(v)}">×</button>`}</span></div>`).join('')};
+  if(DDK)drawDD();$('ddPick').onchange=()=>{DDK=$('ddPick').value;DDV=[...ddList(DDK)];$('ddSave').hidden=true;$('ddMsg').textContent='';drawDD()};
+  $('ddNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ddAdd').click()}};
   let RJ=[...REJ()];const drawRJ=()=>{$('rjList').innerHTML=RJ.map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('');$('rjSave').hidden=false};
   $('cfType').onchange=()=>$('cfOptW').hidden=$('cfType').value!=='sel';
   $('rjNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rjAdd').click()}};
   b.onchange=e=>{const t=e.target;
     if(t.dataset.fon||t.dataset.freq){const f=t.dataset.fon||t.dataset.freq,o=FC.v[f]=FC.v[f]||{};if(t.dataset.fon){o.off=!t.checked;const rq=b.querySelector(`[data-freq="${CSS.escape(f)}"]`);if(rq)rq.disabled=!t.checked;t.closest('tr').classList.toggle('off',!t.checked)}else o.req=t.checked;FC.dirty=true;$('fcState').innerHTML='<b class="dirty">Unsaved changes</b>';return}
     if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
-  b.onclick=async e=>{const t=e.target;const fs=t.closest('[data-fs]');if(fs){if((FRdirty||FC.dirty)&&!window.confirm('Leave without saving your changes?'))return;FSHEET=fs.dataset.fs;FR=null;FC=null;setFields();return}
+  b.onclick=async e=>{const t=e.target;const fs=t.closest('[data-fs]');if(fs){if((FRdirty||FC.dirty)&&!window.confirm('Leave without saving your changes?'))return;FSHEET=fs.dataset.fs;FR=null;FC=null;DDV=null;setFields();return}
+    if(fs)DDV=null;
     const fo=t.closest('[data-foff],[data-fonb]');if(fo){const f=fo.dataset.foff||fo.dataset.fonb;(FC.v[f]=FC.v[f]||{}).off=!!fo.dataset.foff;FC.dirty=true;setFields();return}
     if(t.id==='fcSave'){const all=Object.assign({},S.cfg.fcfg||{},{[FSHEET]:FC.v});t.disabled=true;const{error}=await S.sb.from('app_settings').upsert({key:'field_config',value:all});t.disabled=false;if(error){toast(errMsg(error));return}S.cfg.fcfg=all;FC.dirty=false;S.ver++;toast('Fields saved');setFields();return}
     if(t.id==='frSave'){const rows=[];roles.forEach(r=>list.forEach(([f,,,req])=>{if(!req)rows.push({role_id:r.id,sheet:FSHEET,field:f,access:acc(r.id,f)})}));t.disabled=true;
@@ -2146,6 +2186,10 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       const{error}=await S.sb.from('custom_fields').insert({sheet:FSHEET,key:k2,label,type,options:type==='sel'?opts:[],grp:$('cfGrp').value==='Additional details'?'':$('cfGrp').value,required:$('cfReq').checked,sort_order:CF(FSHEET).length});
       if(error){m.textContent=errMsg(error);return}await loadTeam();setFields();toast('Field added: '+label)}
     const del=t.closest('[data-cfdel]');if(del){const c=CF(FSHEET).find(x=>x.id===del.dataset.cfdel);if(!c)return;confirmBox(`Delete the field "${c.label}"? Values already saved stay in the database and come back if you add a field with the same name. To hide it for a while instead, switch it off.`,async()=>{const{error}=await S.sb.from('custom_fields').delete().eq('id',c.id);if(error){toast(errMsg(error));return}await S.sb.from('field_rights').delete().eq('sheet',FSHEET).eq('field','cf_'+c.key);await loadTeam();FR=null;setFields();toast('Field removed')},'Delete')}
+    if(t.id==='ddAdd'){const v=$('ddNew').value.trim();if(v&&!DDV.some(x=>x.toLowerCase()===v.toLowerCase())){DDV.push(v);$('ddNew').value='';drawDD();$('ddSave').hidden=false;$('ddNew').focus()}}
+    const du=t.closest('[data-ddu]');if(du){const i=+du.dataset.ddu;[DDV[i-1],DDV[i]]=[DDV[i],DDV[i-1]];drawDD();$('ddSave').hidden=false}
+    const dx=t.closest('[data-ddx]');if(dx){DDV.splice(+dx.dataset.ddx,1);drawDD();$('ddSave').hidden=false}
+    if(t.id==='ddSave'){const all=Object.assign({},S.cfg.dd||{},{[DDK]:DDV});const{error}=await S.sb.from('app_settings').upsert({key:'dropdowns',value:all});if(error){toast(errMsg(error));return}S.cfg.dd=all;$('ddSave').hidden=true;$('ddMsg').className='msg ok';$('ddMsg').textContent='Saved. Everyone sees the new choices.';toast('Dropdown saved')}
     if(t.id==='rjAdd'){const v=$('rjNew').value.trim();if(v&&!RJ.some(x=>x.toLowerCase()===v.toLowerCase())){RJ.push(v);$('rjNew').value='';drawRJ();$('rjNew').focus()}}
     const ru=t.closest('[data-rju]');if(ru){const i=+ru.dataset.rju;[RJ[i-1],RJ[i]]=[RJ[i],RJ[i-1]];drawRJ()}
     const rx=t.closest('[data-rjx]');if(rx){RJ.splice(+rx.dataset.rjx,1);drawRJ()}
@@ -2241,7 +2285,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.15.4';
+const APP_VERSION='2026.12.16';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
