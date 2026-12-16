@@ -760,6 +760,12 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 .sheetwrap .sheet tr.tot td:first-child{z-index:4}
 .sheetwrap .sheet tr.grp td{position:sticky;left:0;background:var(--soft);font-weight:700;text-align:left}
 .dpanel{padding-bottom:14px}
+.sheet td.ab{background:color-mix(in srgb,var(--pf) 14%,var(--panel));color:var(--pf);font-weight:800;font-size:11.5px;letter-spacing:.04em}
+.sheet tr.subt td{background:color-mix(in srgb,var(--mark) 5%,var(--panel));font-weight:700;border-top:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.sheet tr.subt td:first-child small,.sheet tr.tot td:first-child small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.sheet .abn{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:var(--pf)}
+.mtab tfoot td{position:sticky;bottom:0;background:color-mix(in srgb,var(--mark) 7%,var(--panel));font-weight:700;border-top:2px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.mtab tfoot td small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
 .pgm{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .pgm button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--fill);color:var(--mut);transition:background .15s,color .15s}
 .pgm button i{width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.35}
@@ -840,11 +846,34 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
-"version": "2026.12.16.3",
+"version": "2026.12.16.4",
 "items": [
-"Overview: the Trend card is now a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
+"Leadership: a Grand total row for IMS Leaders and IMS Managers.",
+"Leadership: new EC/RC column (client submittals per recruiter).",
+"Daily tracker: recruiters marked absent show AB in CPF, AM and Sub for that day.",
+"Daily tracker: subtotals for each group when grouped by IMS Leader, IMS Manager or POD.",
+"Settings › Fields › Dropdown options: any field can be a dropdown with your own choices, or free entry.",
+"Overview: the Trend card is a line chart like Team progress. Click the figures, or the figure cards, to show or hide them.",
+"Fixed: Leadership: removed the Sub→Int and Rejected % columns.",
+"Fixed: Rejection reasons moved into Dropdown options."
 ],
 "releases": [
+{
+"version": "2026.12.16.4",
+"date": "Dec 16, 2026",
+"new": [
+"Leadership: a Grand total row for IMS Leaders and IMS Managers.",
+"Leadership: new EC/RC column (client submittals per recruiter).",
+"Daily tracker: recruiters marked absent show AB in CPF, AM and Sub for that day.",
+"Daily tracker: subtotals for each group when grouped by IMS Leader, IMS Manager or POD.",
+"Settings › Fields › Dropdown options: any field can be a dropdown with your own choices, or free entry.",
+"Overview: the Trend card is a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
+],
+"fixed": [
+"Leadership: removed the Sub→Int and Rejected % columns.",
+"Rejection reasons moved into Dropdown options."
+]
+},
 {
 "version": "2026.12.16.3",
 "date": "Dec 16, 2026",
@@ -1025,7 +1054,16 @@ const LOCK_ON={cand:['candidate','route','amSubDate','recruiter','amFeedback','v
 const LOCK_REQ={cand:['candidate','route','amSubDate'],jobs:['client','jobTitle']};
 const fOff=(k,f)=>!(LOCK_ON[k]||[]).includes(f)&&!!(FCFG(k)[f]||{}).off;
 const FIELDS0=k=>SCH[k]?[...SCH[k].f,...(k==='cand'||k==='jobs'?CF(k).map(c=>['cf_'+c.key,c.label,c.type,c.required?1:0,c.type==='sel'?(c.options||[]):undefined]):[])]:[];
-const FIELDS=k=>FIELDS0(k).map(f=>{const o=FCFG(k)[f[0]];let req=f[3];if(o&&o.req!==undefined)req=o.req?1:0;if((LOCK_REQ[k]||[]).includes(f[0]))req=1;if(f[2]==='dtl')req=0;return[f[0],f[1],f[2],req,f[4]]});
+/* dropdowns: any text or choice field can be a dropdown (choices kept in Settings › Fields) or free entry */
+const DDTEAM=['mgr','lead','rec','pod'],DDWORK=['fb','route','assess','istat','pstat','tz','jstat'];
+const ddOK=f=>f[0]!=='candidate'&&(f[2]==='text'||(f[2]==='sel'&&!DDTEAM.includes(f[4])));
+const ddKey=(k,f)=>f[2]==='sel'&&typeof f[4]==='string'?f[4]:'f:'+k+'.'+f[0];
+const ddBase=(k,f)=>f[2]==='sel'?(Array.isArray(f[4])?f[4]:f[4]==='rejr'?REJ():(O[f[4]]||[])):[];
+const ddMode=(k,f)=>{if(f[2]==='sel'&&DDWORK.includes(f[4]))return'list';const m=((S.cfg.dd||{})._mode||{})[k+'.'+f[0]];return m||(f[2]==='sel'?'list':'free')};
+const ddChoices=(k,f)=>{const key=ddKey(k,f),own=(S.cfg.dd||{})[key];if(key==='rejr')return REJ();if(!own||!own.length||DDFIXED.includes(key))return ddBase(k,f);const lk=DDLOCK[key]||[];return[...own,...lk.filter(v=>!own.includes(v))]};
+const FIELDS=k=>FIELDS0(k).map(f=>{const o=FCFG(k)[f[0]];let req=f[3];if(o&&o.req!==undefined)req=o.req?1:0;if((LOCK_REQ[k]||[]).includes(f[0]))req=1;if(f[2]==='dtl')req=0;
+  if(ddOK(f)){const m=ddMode(k,f);if(m==='list')return[f[0],f[1],'sel',req,ddChoices(k,f)];return[f[0],f[1],'text',req,undefined]}
+  return[f[0],f[1],f[2],req,f[4]]});
 const FLD=k=>Object.fromEntries(FIELDS(k).map(f=>[f[0],f]));
 const lbl=(k,f)=>(FIELDS(k).find(x=>x[0]===f)||[])[1]||LBL[f]||f;
 /* groups of the form, with custom fields added to the group the admin chose */
@@ -1046,7 +1084,7 @@ const isCS=c=>c.route==='No screening'||(c.route==='Assessment'&&c.assessment===
 const subStamp=d=>{const now=etStr(Date.now());if(!d||d>=now.slice(0,10))return now;return d+'T'+now.slice(11)};
 const rejShown=d=>d.amFeedback==='Rejected'||d.interviewStatus==='Rejected'||(d.route==='Assessment'&&d.assessment==='Failed');
 const DEF_REJ=['Communication not strong enough','Not enough hands-on experience','Missing required skill or certification','Rate expectation too high','Notice period too long','Location or work authorization','Client wants local candidates only','Other'];
-const REJ=()=>(S.cfg.rejReasons&&S.cfg.rejReasons.length)?S.cfg.rejReasons:DEF_REJ;
+const REJ=()=>{const d=(S.cfg.dd||{}).rejr;return d&&d.length?d:(S.cfg.rejReasons&&S.cfg.rejReasons.length)?S.cfg.rejReasons:DEF_REJ};
 const isRej=c=>c.amFeedback==='Rejected'||(c.route==='Assessment'&&c.assessment==='Failed');
 function stageOf(c){const T=today(),ps=c.placementStatus,is=c.interviewStatus;
   if(ps==='Backout'||is==='Backout')return'Backout';
@@ -1612,7 +1650,7 @@ function buildEntry(){const tabs=ETABS.filter(([k])=>can(k));if(!tabs.some(t=>t[
   if(!s){buildAct();return}
   if(k==='cand'){buildCand();return}
   b.innerHTML=`<div class="etool"><div class="search">${SRCH}<input id="eSearch" type="search" placeholder="Search ${s.name.toLowerCase()}" aria-label="Search" value="${esc(eQ)}"></div>
-    <label class="sr" for="eStat">Status</label><select id="eStat">${opt(O[FLD(k)[s.stat][4]],'All statuses',eStat)}</select>
+    <label class="sr" for="eStat">Status</label><select id="eStat">${opt(optList(FLD(k)[s.stat][4]),'All statuses',eStat)}</select>
     <div class="sp">${can(k,'import')?'<button class="btn ghost sm" id="eImp" type="button">Import from Excel</button>':''}${can(k,'export')?'<button class="btn ghost sm" id="eDl" type="button">Download CSV</button>':''}</div></div>
     <div class="tcard"><div class="scroll" id="eTbl"></div><div class="tfoot" id="eCount"></div></div>`;
   $('eSearch').oninput=e=>{eQ=e.target.value;refreshEntry()};$('eStat').onchange=e=>{eStat=e.target.value;refreshEntry()};
@@ -1936,22 +1974,37 @@ const TMET=[['ecr','Client submittals / week (per recruiter)'],['cpfr','CPF / we
 const MLBL=k=>((TMET.find(x=>x[0]===k)||MET.find(x=>x[0]===k)||[])[1])||({hc:'Weekly avg. headcount',apr:'Approval rate %',ecw:'Client submittals / week',cpfw:'CPF / week'})[k]||k;
 const kpiRow=(m,mp,extra)=>`<div class="kpis">${MET.map(([k,l])=>{const d=mp?m[k]-mp[k]:null;return `<div class="kp"><span>${l}</span><b>${m[k].toLocaleString()}</b><small>${d==null?'&nbsp;':`<span class="${d>0?'up':d<0?'dn':''}">${d>0?'↑':d<0?'↓':'→'} ${Math.abs(d)}</span> vs ${prevLabel()}`}</small></div>`}).join('')}${extra||''}</div>`;
 function metricTable(rows,label,click,showN){const T=tgt(),rg=curRg(),wks=Math.max(1/7,rgDays(rg)/7);
-  return `<div class="scroll"><table class="tbl sortable"><thead><tr><th>${label}</th>${showN?'<th class="n">Recruiters</th>':''}${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→Sub</th><th class="n">Sub→Int</th><th class="n">Rejected</th>${wks?'<th style="min-width:140px">Submittals vs target</th>':''}</tr></thead><tbody>${rows.map(r=>{const m=r.m,tg=wks?T.ec*(r.nr||1)*wks:0,att=tg?m.ec/tg:0;
-    return `<tr${click?` class="click" data-pick="${esc(r.n)}" tabindex="0"`:''}><td class="nw"><b>${esc(r.n)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</td>${showN?`<td class="n">${r.nr}</td>`:''}${MET.map(([k])=>`<td class="n">${m[k]}</td>`).join('')}<td class="n">${pct(m.ec,m.am)}</td><td class="n">${pct(m.int,m.ec)}</td><td class="n">${pct(m.rej,m.am)}</td>${wks?`<td><div class="bar" title="${Math.round(att*100)}%"><i style="width:${Math.min(100,att*100)}%;--c:${att>=1?'var(--cs)':att>=.7?'var(--pf)':'var(--rj)'}"></i></div><small class="mut">${m.ec} of ${Math.round(tg)}</small></td>`:''}</tr>`}).join('')||`<tr><td colspan="12" class="mut">No one in scope.</td></tr>`}</tbody></table></div>`}
+  const tgOf=r=>wks?T.ec*(r.nr||1)*wks:0,bar=(ec,tg)=>{const att=tg?ec/tg:0;return`<td><div class="bar" title="${Math.round(att*100)}%"><i style="width:${Math.min(100,att*100)}%;--c:${att>=1?'var(--cs)':att>=.7?'var(--pf)':'var(--rj)'}"></i></div><small class="mut">${ec} of ${Math.round(tg)}</small></td>`};
+  /* EC/RC: client submittals per recruiter */
+  const ecrc=(ec,nr)=>nr?(ec/nr).toFixed(1):'—';
+  const G={nr:0,m:{},tg:0};MET.forEach(([k])=>G.m[k]=0);rows.forEach(r=>{G.nr+=r.nr||0;MET.forEach(([k])=>G.m[k]+=r.m[k]||0);G.tg+=tgOf(r)});G.m.am=G.m.am||0;
+  const cols=1+(showN?1:0)+MET.length+2+(wks?1:0);
+  return `<div class="scroll"><table class="tbl sortable mtab"><thead><tr><th>${label}</th>${showN?'<th class="n">Recruiters</th>':''}${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→Sub</th><th class="n" title="Client submittals per recruiter">EC/RC</th>${wks?'<th style="min-width:140px">Submittals vs target</th>':''}</tr></thead><tbody>${rows.map(r=>{const m=r.m;
+    return `<tr${click?` class="click" data-pick="${esc(r.n)}" tabindex="0"`:''}><td class="nw"><b>${esc(r.n)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</td>${showN?`<td class="n">${r.nr}</td>`:''}${MET.map(([k])=>`<td class="n">${m[k]}</td>`).join('')}<td class="n">${pct(m.ec,m.am)}</td><td class="n">${ecrc(m.ec,r.nr||1)}</td>${wks?bar(m.ec,tgOf(r)):''}</tr>`}).join('')||`<tr><td colspan="${cols}" class="mut">No one in scope.</td></tr>`}</tbody>
+    ${rows.length>1?`<tfoot><tr class="gt"><td><b>Grand total</b><small>${rows.length} ${esc(label.toLowerCase().replace(/^ims /,''))}s</small></td>${showN?`<td class="n">${G.nr}</td>`:''}${MET.map(([k])=>`<td class="n">${G.m[k]}</td>`).join('')}<td class="n">${pct(G.m.ec,G.m.am)}</td><td class="n">${ecrc(G.m.ec,showN?G.nr:rows.length)}</td>${wks?bar(G.m.ec,G.tg):''}</tr></tfoot>`:''}</table></div>`}
 let sheetWk=0;
 const DGRP=[['none','No grouping'],['lead','IMS Leader'],['mgr','IMS Manager'],['pod','POD']];
 function renderDaily(){const F=getF(),g=P.dailyGrp||'lead',gb={none:null,lead:leadOf,pod:podOf,mgr:r=>mgrOf(leadOf(r))||'No manager'}[g];
   $('v-daily').innerHTML=`<div class="panel dpanel">${weekSheet(recsIn(F),gb,true)}</div>`}
 $('v-daily').addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if(b){P.dailyGrp=b.dataset.dg;saveP();renderDaily()}});
 function weekSheet(recs,groupBy,full){const I=view().I,ws=addD(monday(etDate()),-7*(PER.u==='week'?Math.max(0,PER.o):sheetWk)),days=[0,1,2,3,4].map(i=>iso(addD(ws,i))),all=[0,1,2,3,4,5,6].map(i=>iso(addD(ws,i))),T=tgt();
-  const g=(o,r,d)=>num(o[r+'|'+d]),sum=(o,r)=>all.reduce((a,d)=>a+g(o,r,d),0),c=v=>`<td class="${v?'':'z'}">${v}</td>`;
-  const tot={days:days.map(()=>[0,0,0]),t:[0,0,0,0,0,0,0]};let body='',last=null;
+  const g=(o,r,d)=>num(o[r+'|'+d]),sum=(o,r)=>all.reduce((a,d)=>a+g(o,r,d),0),c=(v,cls='')=>`<td class="${cls}${v?'':' z'}">${v}</td>`;
+  const blank=()=>({days:days.map(()=>[0,0,0]),t:[0,0,0,0,0,0,0],ab:days.map(()=>0)});
+  const tot=blank();let body='',last,sub=null,subN=0,abN=0;
+  /* one row of sums (subtotal or total) */
+  const sumRow=(cls,label,x,n)=>`<tr class="${cls}"><td>${label}${n!=null?`<small>${n} recruiter${n===1?'':'s'}</small>`:''}</td>${x.days.map((a,i)=>a.map((v,j)=>`<td class="${j?'':'dsep'}">${v}${!j&&x.ab[i]?`<em class="abn" title="${x.ab[i]} absent">${x.ab[i]} AB</em>`:''}</td>`).join('')).join('')}${x.t.map((v,i)=>`<td class="${i?'':'dsep'}">${v}</td>`).join('')}</tr>`;
+  const flush=()=>{if(groupBy&&sub){body+=sumRow('subt',`Subtotal · ${esc(last||'—')}`,sub,subN)}};
   const ordered=groupBy?[...recs].sort((a,b)=>(groupBy(a)||'').localeCompare(groupBy(b)||'')||a.localeCompare(b)):recs;
-  ordered.forEach(r=>{if(groupBy&&groupBy(r)!==last){last=groupBy(r);body+=`<tr class="grp"><td colspan="23">${esc(last||'—')}</td></tr>`}
-    const t=[sum(I.jobs,r),sum(I.cpf,r),sum(I.am,r),sum(I.ec,r),sum(I.int,r),sum(I.off,r),sum(I.st,r)];t.forEach((v,i)=>tot.t[i]+=v);
-    body+=`<tr><td class="nw">${esc(r)}</td>${days.map((d,i)=>{const a=[g(I.cpf,r,d),g(I.am,r,d),g(I.ec,r,d)];a.forEach((v,j)=>tot.days[i][j]+=v);return c(a[0]).replace('<td class="','<td class="dsep ')+c(a[1])+c(a[2])}).join('')}${t.map((v,i)=>i===3?`<td class="${v<T.ec?'hi':''}">${v}</td>`:i===0?c(v).replace('<td class="','<td class="dsep '):c(v)).join('')}</tr>`});
-  body+=`<tr class="tot"><td>Total</td>${tot.days.map(a=>a.map((v,j)=>`<td${j?'':' class="dsep"'}>${v}</td>`).join('')).join('')}${tot.t.map((v,i)=>`<td${i?'':' class="dsep"'}>${v}</td>`).join('')}</tr>`;
-  return `<div class="ph"><div><h2>Week of ${fmtD(ws)} – ${fmtD(addD(ws,6))}</h2><p class="sub">${recs.length} recruiters · highlighted client submittals are below the weekly target of ${T.ec} · the headings stay on screen as you scroll</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${full?`<div class="tabs mini" role="group" aria-label="Group by">${DGRP.map(([k,l])=>`<button type="button" data-dg="${k}" aria-pressed="${(P.dailyGrp||'lead')===k}">${l}</button>`).join('')}</div>`:''}<button class="btn ghost sm" data-wk="1" type="button">‹ Previous</button><button class="btn ghost sm" data-wk="0" type="button">This week</button><button class="btn ghost sm" data-wk="-1" type="button">Next ›</button></div></div>
+  ordered.forEach(r=>{if(groupBy&&groupBy(r)!==last){flush();last=groupBy(r);sub=blank();subN=0;body+=`<tr class="grp"><td colspan="23">${esc(last||'—')}</td></tr>`}
+    const t=[sum(I.jobs,r),sum(I.cpf,r),sum(I.am,r),sum(I.ec,r),sum(I.int,r),sum(I.off,r),sum(I.st,r)];
+    [tot,sub].forEach(x=>{if(x)t.forEach((v,i)=>x.t[i]+=v)});subN++;
+    body+=`<tr><td class="nw">${esc(r)}</td>${days.map((d,i)=>{
+      /* absent that day: AB in CPF, AM and Sub */
+      if(I.ab.has(r+'|'+d)){abN++;[tot,sub].forEach(x=>{if(x)x.ab[i]++});return'<td class="dsep ab" title="Absent">AB</td><td class="ab">AB</td><td class="ab">AB</td>'}
+      const a=[g(I.cpf,r,d),g(I.am,r,d),g(I.ec,r,d)];[tot,sub].forEach(x=>{if(x)a.forEach((v,j)=>x.days[i][j]+=v)});return c(a[0],'dsep')+c(a[1])+c(a[2])}).join('')}${t.map((v,i)=>i===3?`<td class="${v<T.ec?'hi':''}">${v}</td>`:c(v,i===0?'dsep':'')).join('')}</tr>`});
+  flush();
+  body+=sumRow('tot','Total',tot,null);
+  return `<div class="ph"><div><h2>Week of ${fmtD(ws)} – ${fmtD(addD(ws,6))}</h2><p class="sub">${recs.length} recruiters${abN?` · ${abN} absent day${abN===1?'':'s'} (AB)`:''} · highlighted client submittals are below the weekly target of ${T.ec} · the headings stay on screen as you scroll</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${full?`<div class="tabs mini" role="group" aria-label="Group by">${DGRP.map(([k,l])=>`<button type="button" data-dg="${k}" aria-pressed="${(P.dailyGrp||'lead')===k}">${l}</button>`).join('')}</div>`:''}<button class="btn ghost sm" data-wk="1" type="button">‹ Previous</button><button class="btn ghost sm" data-wk="0" type="button">This week</button><button class="btn ghost sm" data-wk="-1" type="button">Next ›</button></div></div>
   <div class="scroll sheetwrap"><table class="sheet"><thead><tr><th>Recruiter</th>${days.map(d=>`<th colspan="3" class="dsep">${pd(d).toLocaleDateString('en-US',{weekday:'long'})}<small style="display:block;font-weight:500;color:var(--mut)">${fmtD(d)}</small></th>`).join('')}<th colspan="7" class="dsep">Total</th></tr><tr><th></th>${days.map(()=>'<th class="dsep">CPF</th><th title="AM screens">AM</th><th title="Client submittals">Sub</th>').join('')}<th class="dsep">Jobs</th><th>CPF</th><th title="AM screens">AM</th><th title="Client submittals">Sub</th><th title="Interviews">Int</th><th>Offers</th><th>Starts</th></tr></thead><tbody>${body}</tbody></table></div>`}
 document.addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){const v=+w.dataset.wk;if(PER.u==='week'){setPer('week',v===0?0:PER.o+v);return}sheetWk=v===0?0:Math.max(0,sheetWk+v);render(true);return}
   const gl=e.target.closest('[data-golead]');if(gl){SCOPE='lead:'+gl.dataset.golead;fillFilters();location.hash='leaders';return}
@@ -2244,7 +2297,7 @@ async function loadAdmin(){$('setBody').innerHTML='<div class="panel"><div class
 /* Settings › Fields: which roles can see or change each field, fields the admin adds, and rejection reasons */
 let FSHEET='cand',FR=null,FRdirty=false,FC=null,DDK='',DDV=null;
 /* the dropdown fields of a sheet the admin may edit (team lists and rejection reasons have their own places) */
-const ddFields=k=>FIELDS0(k).filter(f=>f[2]==='sel'&&typeof f[4]==='string'&&O[f[4]]&&!DDFIXED.includes(f[4])).map(f=>[f[0],f[1],f[4]]).filter((x,i,a)=>a.findIndex(y=>y[2]===x[2])===i);
+const ddFields=k=>FIELDS0(k).filter(f=>ddOK(f)&&!(f[2]==='sel'&&DDFIXED.includes(f[4]))&&!fOff(k,f[0])).map(f=>[f[0],f[1]]);
 const FTYPES=[['text','Text'],['num','Number'],['date','Date'],['sel','Dropdown'],['bool','Yes / No']];
 async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await S.sb.from('field_rights').select('*');if(error){b.innerHTML=`<div class="panel"><p class="msg err">${esc(errMsg(error))}</p></div>`;return}FR={};(data||[]).forEach(x=>FR[x.role_id+'|'+x.sheet+'|'+x.field]=x.access);FRdirty=false}
   const roles=ADM.roles.filter(r=>!r.is_admin),list=FIELDS(FSHEET).filter(f=>f[2]!=='dtl'&&!fOff(FSHEET,f[0])),acc=(r,f)=>FR[r+'|'+FSHEET+'|'+f]||'edit',cf=CF(FSHEET);
@@ -2267,22 +2320,24 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       <div class="wide" id="cfOptW" hidden style="grid-column:1/-1"><label for="cfOpts">Dropdown options</label><input id="cfOpts" placeholder="One per comma, e.g. H1B, GC, US Citizen"></div>
       <div><label for="cfGrp">Show it in</label><select id="cfGrp">${GRPNAMES(FSHEET).map(g=>`<option${g==='Additional details'?' selected':''}>${esc(g)}</option>`).join('')}</select></div><div><label for="cfReq">Required</label><label class="sw" style="margin-top:9px"><input type="checkbox" id="cfReq"><span></span></label></div></div>
     <div class="mact"><button class="btn" id="cfAdd" type="button">Add field</button><span class="msg" id="cfMsg"></span></div></div>
-  <div class="panel"><h2>Dropdown options</h2><p class="sub">Add, remove or reorder the choices people see in the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} dropdowns. Choices marked with a lock drive the workflow and stay in the list.</p>
-    <label class="sr" for="ddPick">Dropdown</label><select id="ddPick">${ddFields(FSHEET).map(([f,l,o])=>`<option value="${o}"${DDK===o?' selected':''}>${esc(l)}</option>`).join('')}</select>
-    <div class="rjl" id="ddList" style="margin-top:10px"></div>
-    <div class="addrow" style="margin-top:10px"><label class="sr" for="ddNew">New choice</label><input id="ddNew" maxlength="80" placeholder="Add a choice"><button class="btn ghost" id="ddAdd" type="button">Add</button></div>
-    <div class="mact"><button class="btn" id="ddSave" type="button" hidden>Save choices</button><span class="msg" id="ddMsg"></span></div></div>
-  <div class="panel"><h2>Rejection reasons</h2><p class="sub">People pick one of these when a candidate is rejected, by the account manager or after the interview.</p>
-    <div class="rjl" id="rjList">${REJ().map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('')}</div>
-    <div class="addrow" style="margin-top:10px"><label class="sr" for="rjNew">New reason</label><input id="rjNew" maxlength="120" placeholder="Add a reason"><button class="btn ghost" id="rjAdd" type="button">Add</button></div>
-    <div class="mact"><button class="btn" id="rjSave" type="button" hidden>Save reasons</button><span class="msg" id="rjSMsg"></span></div></div></div></div>`;
-  const dds=ddFields(FSHEET);if(!dds.some(x=>x[2]===DDK)){DDK=(dds[0]||[])[2]||'';DDV=null}if(!DDV)DDV=[...ddList(DDK)];
-  const drawDD=()=>{const lk=DDLOCK[DDK]||[];$('ddList').innerHTML=DDV.map((v,i)=>`<div class="rjrow"><span>${esc(v)}${lk.includes(v)?' <span class="lock" title="The workflow uses this choice">Locked</span>':''}</span><span class="mv"><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(v)} up"${i?'':' disabled'}>↑</button>${lk.includes(v)?'':`<button class="btn ghost sm" type="button" data-ddx="${i}" aria-label="Remove ${esc(v)}">×</button>`}</span></div>`).join('')};
-  if(DDK)drawDD();$('ddPick').onchange=()=>{DDK=$('ddPick').value;DDV=[...ddList(DDK)];$('ddSave').hidden=true;$('ddMsg').textContent='';drawDD()};
+  <div class="panel"><h2>Dropdown options</h2><p class="sub">Pick any ${FSHEET==='cand'?'Candidate tracker':'Jobs'} field. Make it a <b>dropdown</b> and keep its list of choices here, or make it <b>free entry</b> so people type anything. Rejection reasons are here too. Choices marked Locked drive the workflow and stay in the list.</p>
+    <label class="sr" for="ddPick">Field</label><select id="ddPick">${ddFields(FSHEET).map(([f,l])=>`<option value="${f}"${DDK===f?' selected':''}>${esc(l)}</option>`).join('')}</select>
+    <div class="tabs seg" id="ddMode" role="group" aria-label="Entry type" style="margin-top:10px"></div>
+    <div id="ddBody"><div class="rjl" id="ddList" style="margin-top:10px"></div>
+    <div class="addrow" style="margin-top:10px"><label class="sr" for="ddNew">New choice</label><input id="ddNew" maxlength="80" placeholder="Add a choice"><button class="btn ghost" id="ddAdd" type="button">Add</button></div></div>
+    <p class="mut" id="ddFree" hidden style="margin:12px 0 0">People type anything in this field.</p>
+    <div class="mact"><button class="btn" id="ddSave" type="button" hidden>Save</button><span class="msg" id="ddMsg"></span></div></div>
+</div></div>`;
+  const dds=ddFields(FSHEET),fOf=()=>FIELDS0(FSHEET).find(x=>x[0]===DDK);if(!dds.some(x=>x[0]===DDK)){DDK=(dds.find(x=>x[0]==='rejectReason')||dds[0]||[])[0]||'';DDV=null}
+  $('ddPick').value=DDK;
+  if(!DDV&&DDK){const f=fOf();DDV={list:[...ddChoices(FSHEET,f)],mode:ddMode(FSHEET,f)}}
+  const drawDD=()=>{const f=fOf(),key=ddKey(FSHEET,f),lk=DDLOCK[key]||[],work=f[2]==='sel'&&DDWORK.includes(f[4]);
+    $('ddMode').innerHTML=`<button type="button" data-ddm="list" aria-pressed="${DDV.mode==='list'}">Dropdown</button><button type="button" data-ddm="free" aria-pressed="${DDV.mode==='free'}"${work?' disabled title="The workflow needs this dropdown"':''}>Free entry</button>`;
+    $('ddBody').hidden=DDV.mode!=='list';$('ddFree').hidden=DDV.mode==='list';
+    $('ddList').innerHTML=DDV.list.length?DDV.list.map((v,i)=>`<div class="rjrow"><span>${esc(v)}${lk.includes(v)?' <span class="lock" title="The workflow uses this choice">Locked</span>':''}</span><span class="mv"><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(v)} up"${i?'':' disabled'}>↑</button>${lk.includes(v)?'':`<button class="btn ghost sm" type="button" data-ddx="${i}" aria-label="Remove ${esc(v)}">×</button>`}</span></div>`).join(''):'<p class="mut" style="margin:4px 0">No choices yet. Add the first one below.</p>'};
+  if(DDK)drawDD();$('ddPick').onchange=()=>{DDK=$('ddPick').value;DDV=null;const f=fOf();DDV={list:[...ddChoices(FSHEET,f)],mode:ddMode(FSHEET,f)};$('ddSave').hidden=true;$('ddMsg').textContent='';drawDD()};
   $('ddNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ddAdd').click()}};
-  let RJ=[...REJ()];const drawRJ=()=>{$('rjList').innerHTML=RJ.map((r,i)=>`<div class="rjrow"><span>${esc(r)}</span><span class="mv"><button class="btn ghost sm" type="button" data-rju="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-rjx="${i}" aria-label="Remove ${esc(r)}">×</button></span></div>`).join('');$('rjSave').hidden=false};
   $('cfType').onchange=()=>$('cfOptW').hidden=$('cfType').value!=='sel';
-  $('rjNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rjAdd').click()}};
   b.onchange=e=>{const t=e.target;
     if(t.dataset.fon||t.dataset.freq){const f=t.dataset.fon||t.dataset.freq,o=FC.v[f]=FC.v[f]||{};if(t.dataset.fon){o.off=!t.checked;const rq=b.querySelector(`[data-freq="${CSS.escape(f)}"]`);if(rq)rq.disabled=!t.checked;t.closest('tr').classList.toggle('off',!t.checked)}else o.req=t.checked;FC.dirty=true;$('fcState').innerHTML='<b class="dirty">Unsaved changes</b>';return}
     if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
@@ -2299,14 +2354,12 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       const{error}=await S.sb.from('custom_fields').insert({sheet:FSHEET,key:k2,label,type,options:type==='sel'?opts:[],grp:$('cfGrp').value==='Additional details'?'':$('cfGrp').value,required:$('cfReq').checked,sort_order:CF(FSHEET).length});
       if(error){m.textContent=errMsg(error);return}await loadTeam();setFields();toast('Field added: '+label)}
     const del=t.closest('[data-cfdel]');if(del){const c=CF(FSHEET).find(x=>x.id===del.dataset.cfdel);if(!c)return;confirmBox(`Delete the field "${c.label}"? Values already saved stay in the database and come back if you add a field with the same name. To hide it for a while instead, switch it off.`,async()=>{const{error}=await S.sb.from('custom_fields').delete().eq('id',c.id);if(error){toast(errMsg(error));return}await S.sb.from('field_rights').delete().eq('sheet',FSHEET).eq('field','cf_'+c.key);await loadTeam();FR=null;setFields();toast('Field removed')},'Delete')}
-    if(t.id==='ddAdd'){const v=$('ddNew').value.trim();if(v&&!DDV.some(x=>x.toLowerCase()===v.toLowerCase())){DDV.push(v);$('ddNew').value='';drawDD();$('ddSave').hidden=false;$('ddNew').focus()}}
-    const du=t.closest('[data-ddu]');if(du){const i=+du.dataset.ddu;[DDV[i-1],DDV[i]]=[DDV[i],DDV[i-1]];drawDD();$('ddSave').hidden=false}
-    const dx=t.closest('[data-ddx]');if(dx){DDV.splice(+dx.dataset.ddx,1);drawDD();$('ddSave').hidden=false}
-    if(t.id==='ddSave'){const all=Object.assign({},S.cfg.dd||{},{[DDK]:DDV});const{error}=await S.sb.from('app_settings').upsert({key:'dropdowns',value:all});if(error){toast(errMsg(error));return}S.cfg.dd=all;$('ddSave').hidden=true;$('ddMsg').className='msg ok';$('ddMsg').textContent='Saved. Everyone sees the new choices.';toast('Dropdown saved')}
-    if(t.id==='rjAdd'){const v=$('rjNew').value.trim();if(v&&!RJ.some(x=>x.toLowerCase()===v.toLowerCase())){RJ.push(v);$('rjNew').value='';drawRJ();$('rjNew').focus()}}
-    const ru=t.closest('[data-rju]');if(ru){const i=+ru.dataset.rju;[RJ[i-1],RJ[i]]=[RJ[i],RJ[i-1]];drawRJ()}
-    const rx=t.closest('[data-rjx]');if(rx){RJ.splice(+rx.dataset.rjx,1);drawRJ()}
-    if(t.id==='rjSave'){if(!RJ.length){$('rjSMsg').className='msg err';$('rjSMsg').textContent='Keep at least one reason.';return}const{error}=await S.sb.from('app_settings').upsert({key:'reject_reasons',value:{list:RJ}});if(error){toast(errMsg(error));return}S.cfg.rejReasons=[...RJ];$('rjSave').hidden=true;$('rjSMsg').className='msg ok';$('rjSMsg').textContent='Saved.';toast('Rejection reasons saved')}}}
+    const dm=t.closest('[data-ddm]');if(dm&&!dm.disabled){DDV.mode=dm.dataset.ddm;drawDD();$('ddSave').hidden=false}
+    if(t.id==='ddAdd'){const v=$('ddNew').value.trim();if(v&&!DDV.list.some(x=>x.toLowerCase()===v.toLowerCase())){DDV.list.push(v);$('ddNew').value='';drawDD();$('ddSave').hidden=false;$('ddNew').focus()}}
+    const du=t.closest('[data-ddu]');if(du){const i=+du.dataset.ddu,L=DDV.list;[L[i-1],L[i]]=[L[i],L[i-1]];drawDD();$('ddSave').hidden=false}
+    const dx=t.closest('[data-ddx]');if(dx){DDV.list.splice(+dx.dataset.ddx,1);drawDD();$('ddSave').hidden=false}
+    if(t.id==='ddSave'){const f=fOf(),key=ddKey(FSHEET,f);if(DDV.mode==='list'&&!DDV.list.length){$('ddMsg').className='msg err';$('ddMsg').textContent='Add at least one choice, or make it free entry.';return}
+      const mode=Object.assign({},(S.cfg.dd||{})._mode||{},{[FSHEET+'.'+DDK]:DDV.mode});const all=Object.assign({},S.cfg.dd||{},{[key]:DDV.list,_mode:mode});const{error}=await S.sb.from('app_settings').upsert({key:'dropdowns',value:all});if(error){toast(errMsg(error));return}S.cfg.dd=all;if(key==='rejr')S.cfg.rejReasons=[...DDV.list];$('ddSave').hidden=true;$('ddMsg').className='msg ok';$('ddMsg').textContent=DDV.mode==='list'?'Saved. Everyone sees the new choices.':'Saved. People now type this field freely.';toast('Saved')}}}
 const roleName=id=>(ADM.roles.find(r=>r.id===id)||{}).name||'No role (waiting)';
 function setUsers(){const R=ADM.roles,pend=ADM.profiles.filter(p=>!p.role_id&&p.active);
   $('setBody').innerHTML=`<div class="sgrid">${pend.length?`<div class="notice" style="margin:0"><i></i><span><b>${pend.length} ${pend.length===1?'person is':'people are'} waiting for access.</b> Give them a role below.</span></div>`:''}
@@ -2398,7 +2451,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.16.3';
+const APP_VERSION='2026.12.16.4';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
