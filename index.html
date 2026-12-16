@@ -840,11 +840,19 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
-"version": "2026.12.16.2",
+"version": "2026.12.16.3",
 "items": [
-"Fixed: Client Submittals – Approval Rate is now client submittals divided by AM screens."
+"Overview: the Trend card is now a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
 ],
 "releases": [
+{
+"version": "2026.12.16.3",
+"date": "Dec 16, 2026",
+"new": [
+"Overview: the Trend card is now a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
+],
+"fixed": []
+},
 {
 "version": "2026.12.16.2",
 "date": "Dec 16, 2026",
@@ -1233,6 +1241,7 @@ async function refreshMe(){const before=JSON.stringify([S.role&&S.role.id,S.role
 
 /* ================= per-person preferences ================= */
 const LAY0=()=>({order:[],size:{},hidden:['k_spread','i_cpfp','i_ecp','i_stp','i_vms','i_target','i_stale','i_feedback','i_intupd','i_starts','i_backout','i_weak','i_pod','i_client','i_idle']});
+const ovMet=()=>{const a=(P.ovMet||['ec','am']).filter(k=>PGMET.some(x=>x[0]===k));return a.length?a:['ec']};
 const PDEF={nav:{pinned:true,col:false},lay:LAY0(),chartMetric:'ec',reports:[],cal:{view:'week',types:{scr:1,int:1,start:1,offer:1}},entry:'cand',set:'team',rank:{top:'ec',bot:'ec'},pv:{src:'subs',rows:['_lead'],cols:['finalStatus'],val:null,agg:'count',filters:{},top:true,heat:true,sort:false}};
 let mergeP=o=>{const p=JSON.parse(JSON.stringify(PDEF));Object.keys(o||{}).forEach(k=>{if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&p[k]&&typeof p[k]==='object')p[k]=Object.assign(p[k],o[k]);else if(o[k]!==undefined)p[k]=o[k]});return p};
 const mergeP0=mergeP;mergeP=o=>{const p=mergeP0(o);if((p.lay.v||0)<2){p.lay.hidden=[...new Set([...(p.lay.hidden||[]),'i_cpfp','i_ecp','i_stp','i_vms','i_target','i_stale','i_feedback','i_intupd','i_starts','i_backout','i_weak','i_pod','i_client','i_idle'])];p.lay.v=2}return p};
@@ -1444,10 +1453,11 @@ const CARDS={
     let h=`<div class="big">${js.length}</div><div class="cnote">${op} openings across ${new Set(js.map(j=>j.client)).size} clients</div>`;
     if(sz!=='S'){const by={};js.forEach(j=>by[j.client]=(by[j.client]||0)+num(j.openings));const L=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,LIM[sz]);h+=`<div style="margin-top:14px">${bars(L,Math.max(1,...L.map(x=>x[1])))}</div>`}return h}},
   k_spread:{t:'Active spread',def:'S',r:(c)=>`<div class="big">${money(activeSpread(c.F))}<small>/hr</small></div><div class="cnote">About ${money(activeSpread(c.F)*40)} margin a week · FTE fees: ${money(c.m.fte)}</div>`},
-  c_trend:{t:'Trend',def:'M',r:(c)=>{const k=P.chartMetric||'ec',ser=c.ser(),vals=ser.map(x=>+fmt1(x.m[k])),mx=Math.max(1,...vals),avg=vals.reduce((a,b)=>a+b,0)/vals.length,ml=MLBL(k);
-    return `<div class="trh"><div class="tabs mini">${(TMET.some(x=>x[0]===k)?TMET:[...TMET,[k,ml]]).map(([mk,l])=>`<button type="button" data-tm="${mk}" aria-pressed="${mk===k}">${l}</button>`).join('')}</div></div>
-    <div class="bars">${ser.map((x,i)=>`<button type="button" class="bc${x.o===PER.o?' on':''}" data-po="${x.o}" title="${esc(perLabelOf(SU(),x.o))}: ${vals[i]} ${esc(ml)}" aria-label="${esc(perLabelOf(SU(),x.o))}: ${vals[i]} ${esc(ml)}"><span class="bv">${vals[i]}</span><span class="bw"><span class="bb" style="height:${vals[i]/mx*100}%"></span></span><span class="bl">${esc(shortLbl(SU(),x.r))}</span></button>`).join('')}<i class="avg" style="bottom:${20+avg/mx*140}px" title="Average"></i></div>
-    <div class="cnote">${esc(ml)} per ${SU()}. Click a bar to jump to it. Dashed line: 12-${SU()} average, ${avg.toFixed(1)}.</div>`}},
+  /* line chart like Team progress: click the figures to show or hide them */
+  c_trend:{t:'Trend',def:'M',r:(c)=>{const on=ovMet();return `<div class="pgm" role="group" aria-label="Figures in the chart">${PGMET.map(([k,l,col])=>`<button type="button" data-om="${k}" aria-pressed="${on.includes(k)}" style="--c:${col}"><i></i>${l}</button>`).join('')}</div>
+    <div class="fig" style="min-height:240px"><svg id="ovTrend"></svg></div><div class="cnote" id="ovTrNote">Last 12 ${SU()}s up to ${esc(perLabel().toLowerCase())} · hover for values · click a figure card above to add it here</div>`},
+    after:(c)=>{const on=ovMet(),ser=c.ser();lineChart($('ovTrend'),ser.map(x=>shortLbl(SU(),x.r)),PGMET.filter(([k])=>on.includes(k)).map(([k,l,col])=>({n:l,c:col,vals:ser.map(x=>+fmt1(x.m[k]))})));
+      const big=PGMET.filter(([k])=>on.includes(k)).map(([k])=>Math.max(...ser.map(x=>x.m[k]||0))),mx=Math.max(0,...big),mn=Math.min(...big.filter(v=>v>0));if(on.length>1&&mn&&mx/mn>15)$('ovTrNote').textContent='Some picked figures are much larger than others, so the smaller ones look flat. Show fewer at a time to compare them.'}},
   c_tat:{t:'Turnaround (TAT)',def:'S',r:(c)=>{const L=c.V.cand.filter(x=>x.vmsSubmitted&&x.vmsSubmittedAt&&okF(sc('cand',x),c.F)&&inR(x.vmsSubmittedAt.slice(0,10),c.rg)).map(tatOf),st=tatStats(L);
     return`<div class="big">${dur(st.apprAvg)}</div><div class="cnote" style="margin-top:2px">AM approval → client submission, average</div><div class="cnote">Screening call → client submission <b>${dur(st.callAvg)}</b> · ${st.n} submitted</div>${canRoute('progress')&&canSec('progress.tat')?'<button class="link" data-go="progress" type="button" style="margin-top:6px;text-align:left;font-size:13px">Open the TAT report →</button>':''}`}},
   c_funnel:{t:'Conversion funnel',def:'M',r:(c)=>{const m=c.m;return STAGES.map(([l,a,b,bm])=>{const r=ratio(m[b],m[a]);return `<div class="st"><span>${l} <span class="mut">· aim ${Math.round(bm*100)}%</span></span><b>${m[a]?Math.round(r*100)+'%':'—'}</b><em>${m[b]}/${m[a]}</em><div class="bar"><i style="width:${Math.min(100,r*100)}%;--c:${!m[a]?'var(--oh)':r>=bm?'var(--cs)':r>=bm*.7?'var(--pf)':'var(--rj)'}"></i></div></div>`}).join('')}},
@@ -1504,7 +1514,7 @@ function renderOverview(){
   const afters=[],vis=cardOrder().filter(k=>!hid.includes(k)&&canSec(CSEC(k))),cm=P.chartMetric||'ec';
   $('cards').innerHTML=(vis.length?'':'<div class="panel" style="grid-column:1/-1"><div class="empty"><b>No cards to show</b>Your role has no Overview sections, or every card is hidden. Use Customize to add cards back.</div></div>')+vis.map(k=>{const d=CARDS[k],sz=P.lay.size[k]||d.def;let body,tone='';
     try{if(d.ins){const o=d.ins(c,sz);body=o.h;tone=o.tone}else body=d.r(c,sz);if(d.after)afters.push([k,d])}catch(e){console.error(e);body='<p class="mut">Could not compute this card.</p>'}
-    return `<article class="card sz-${sz}${d.ins?' ins':''}${d.feat?' feat':''}${d.metric&&d.metric===cm&&!editCards?' sel':''}" data-card="${k}"${d.metric&&!editCards?` data-metric="${d.metric}" tabindex="0" title="Show ${esc(d.t)} on the trend chart"`:''}${tone?` style="--tone:${tone}"`:''}${editCards?' draggable="true"':''}><div class="ch"><span class="t">${d.ins?'<i class="dot"></i>':''}${esc(d.t)}</span><span class="ctl">${['S','M','L'].map(s=>`<button type="button" data-sz="${s}" aria-pressed="${s===sz}" title="${{S:'Small',M:'Medium',L:'Large'}[s]}">${s}</button>`).join('')}<button type="button" data-hide title="Hide card" aria-label="Hide card">×</button></span></div>${body}</article>`}).join('');
+    return `<article class="card sz-${sz}${d.ins?' ins':''}${d.feat?' feat':''}${d.metric&&ovMet().includes(d.metric)&&!editCards?' sel':''}" data-card="${k}"${d.metric&&!editCards?` data-metric="${d.metric}" tabindex="0" title="Show or hide ${esc(d.t)} on the trend chart"`:''}${tone?` style="--tone:${tone}"`:''}${editCards?' draggable="true"':''}><div class="ch"><span class="t">${d.ins?'<i class="dot"></i>':''}${esc(d.t)}</span><span class="ctl">${['S','M','L'].map(s=>`<button type="button" data-sz="${s}" aria-pressed="${s===sz}" title="${{S:'Small',M:'Medium',L:'Large'}[s]}">${s}</button>`).join('')}<button type="button" data-hide title="Hide card" aria-label="Hide card">×</button></span></div>${body}</article>`}).join('');
   afters.forEach(([k,d])=>{const el=$('cards').querySelector(`[data-card="${k}"]`);if(el)d.after(c,el)});
 }
 function attDetail(k){const c=ovCtx(),r=ATT(c).find(x=>x.k===k);if(!r)return;
@@ -1517,14 +1527,16 @@ $('cards').addEventListener('click',e=>{const card=e.target.closest('[data-card]
   if(e.target.closest('[data-hide]')){P.lay.hidden=[...(P.lay.hidden||[]),k];saveP();renderOverview();return}
   if(editCards)return;
   const rk=e.target.closest('[data-rk]');if(rk){const[w,b]=rk.dataset.rk.split('|');P.rank=Object.assign({},P.rank,{[w]:b});saveP();renderOverview();return}
+  const om=e.target.closest('[data-om]');if(om){const k=om.dataset.om,a=new Set(ovMet());a.has(k)?a.delete(k):a.add(k);if(!a.size)a.add(k);P.ovMet=[...a];saveP();renderOverview();return}
   const tm=e.target.closest('[data-tm]');if(tm){P.chartMetric=tm.dataset.tm;saveP();renderOverview();return}
   const po=e.target.closest('[data-po]');if(po){setPer(SU(),+po.dataset.po);return}
   const at=e.target.closest('[data-att]');if(at){attDetail(at.dataset.att);return}
   const ld=e.target.closest('[data-lead]');if(ld){if(canRoute('leaders')&&canSec('leaders.detail')){SCOPE='lead:'+ld.dataset.lead;fillFilters();P.ldTab='leaders';if(route()==='leadership')render(true);else location.hash='leadership'}else setScope('lead',ld.dataset.lead);return}
   const rc=e.target.closest('[data-rec]');if(rc){setScope('rec',rc.dataset.rec);return}
   const go=e.target.closest('[data-go]');if(go){goRoute(go.dataset.go);return}
-  if(card.dataset.metric){P.chartMetric=card.dataset.metric;saveP();renderOverview()}});
-$('cards').addEventListener('keydown',e=>{const card=e.target.closest('[data-metric]');if(card&&e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();P.chartMetric=card.dataset.metric;saveP();renderOverview()}});
+  if(card.dataset.metric)ovPick(card.dataset.metric)});
+function ovPick(k){const a=ovMet();P.ovMet=a.includes(k)?(a.length>1?a.filter(x=>x!==k):a):[...a,k];saveP();renderOverview()}
+$('cards').addEventListener('keydown',e=>{const card=e.target.closest('[data-metric]');if(card&&e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ovPick(card.dataset.metric)}});
 let dragCard=null;
 $('cards').addEventListener('dragstart',e=>{const c=e.target.closest('[data-card]');if(!editCards||!c)return;dragCard=c.dataset.card;c.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','card')});
 $('cards').addEventListener('dragover',e=>{if(!dragCard)return;e.preventDefault();const c=e.target.closest('[data-card]');document.querySelectorAll('.card.over').forEach(x=>x!==c&&x.classList.remove('over'));if(c&&c.dataset.card!==dragCard)c.classList.add('over')});
@@ -2386,7 +2398,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.16.2';
+const APP_VERSION='2026.12.16.3';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
