@@ -63,7 +63,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--n
 .cletter{display:inline-flex;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-weight:800;align-items:center;justify-content:center}
 .cefx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:18px!important;font-weight:600;width:100%;box-sizing:border-box;padding:12px 14px!important}
 .ckeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ckeys .btn{min-width:40px;font-weight:700}.ctok{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.cerr{color:var(--rj);font-weight:600}.cok{color:var(--cs);font-weight:700}
+.cerr{color:var(--rj);font-weight:600}.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}.cok{color:var(--cs);font-weight:700}
 .ctag{display:flex;flex-direction:column;max-height:360px;overflow:auto}.ctag label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-weight:600}.ctag label span{flex:1}.ctag input{width:18px;height:18px}
 </style>
 <script>
@@ -870,147 +870,160 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
-"version": "2026.12.19.1",
-"items": [
-"Dashboard cards (Settings, admins only): map any card to data entry fields and give it its own formula. Built-in cards can be changed and reset; you can also add your own cards.",
-"Card editor: values A, B, C\u2026 count, add up or average a field, with a filter and the date that puts them in the period. The formula is checked as you type, and a live preview shows the result on real data.",
-"Settings \u203a Fields: a new Dashboard cards column shows which cards use each field. Use Tag to add a field to cards or take it off.",
-"Overview: edited and custom cards show a small \u0192 button that explains how the number is worked out. Custom cards also appear in the trend charts. A card whose field was removed shows Needs fixing instead of a wrong number."
-],
-"releases": [
-{
-"version": "2026.12.19.1",
-"date": "Dec 19, 2026",
-"new": [
-"Dashboard cards (Settings, admins only): map any card to data entry fields and give it its own formula. Built-in cards can be changed and reset; you can also add your own cards.",
-"Card editor: values A, B, C\u2026 count, add up or average a field, with a filter and the date that puts them in the period. The formula is checked as you type, and a live preview shows the result on real data.",
-"Settings \u203a Fields: a new Dashboard cards column shows which cards use each field. Use Tag to add a field to cards or take it off.",
-"Overview: edited and custom cards show a small \u0192 button that explains how the number is worked out. Custom cards also appear in the trend charts. A card whose field was removed shows Needs fixing instead of a wrong number."
-],
-"fixed": []
-},
-{
-"version": "2026.12.16.5",
-"date": "Dec 16, 2026",
-"new": [
-"Dropdown options: rename any choice with Edit. Locked choices can be renamed too; renaming offers to update records that use the old name."
-],
-"fixed": []
-},
-{
-"version": "2026.12.16.4",
-"date": "Dec 16, 2026",
-"new": [
-"Leadership: a Grand total row for IMS Leaders and IMS Managers.",
-"Leadership: new EC/RC column (client submittals per recruiter).",
-"Daily tracker: recruiters marked absent show AB in CPF, AM and Sub for that day.",
-"Daily tracker: subtotals for each group when grouped by IMS Leader, IMS Manager or POD.",
-"Settings › Fields › Dropdown options: any field can be a dropdown with your own choices, or free entry.",
-"Overview: the Trend card is a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
-],
-"fixed": [
-"Leadership: removed the Sub→Int and Rejected % columns.",
-"Rejection reasons moved into Dropdown options."
-]
-},
-{
-"version": "2026.12.16.3",
-"date": "Dec 16, 2026",
-"new": [
-"Overview: the Trend card is now a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
-],
-"fixed": []
-},
-{
-"version": "2026.12.16.2",
-"date": "Dec 16, 2026",
-"new": [],
-"fixed": [
-"Client Submittals – Approval Rate is now client submittals divided by AM screens."
-]
-},
-{
-"version": "2026.12.16.1",
-"date": "Dec 16, 2026",
-"new": [
-"A What's new button in the top bar lists every update, with what's new and what's fixed."
-],
-"fixed": []
-},
-{
-"version": "2026.12.16",
-"date": "Dec 16, 2026",
-"new": [
-"Account manager feedback is now called Candidate Status.",
-"Admins can add, remove and reorder dropdown choices in Settings › Fields.",
-"Daily tracker: a bold line separates each day, and each day shows its date.",
-"Team progress: Turnaround (TAT) stays closed until you click Show data.",
-"Team progress trend: click any figure from the Overview cards to add it to the chart."
-],
-"fixed": [
-"Weekly Avg. CPF and Avg. Client Submittals / Week showed the team total instead of the average per recruiter."
-]
-},
-{
-"version": "2026.12.15.4",
-"date": "Dec 15, 2026",
-"new": [
-"New Daily tracker under Reports, with headings that stay on screen as you scroll.",
-"Group the Daily tracker by IMS Leader, IMS Manager or POD."
-],
-"fixed": []
-},
-{
-"version": "2026.12.15.3",
-"date": "Dec 15, 2026",
-"new": [
-"IMS Leader and IMS Manager reports are now one page, Leadership, with a switch at the top."
-],
-"fixed": [
-"Leftover “EC” column names now say Sub (client submittals)."
-]
-},
-{
-"version": "2026.12.15.2",
-"date": "Dec 15, 2026",
-"new": [
-"IMS Managers list in Settings › Team, with a dropdown for each leader's manager.",
-"Admins can link a login to each manager, leader and recruiter from Settings › Team.",
-"Admins can delete a user's login (needs the delete password)."
-],
-"fixed": []
-},
-{
-"version": "2026.12.15",
-"date": "Dec 15, 2026",
-"new": [
-"The dashboard is now called SubmitIQ.",
-"Redesigned form with section tabs at the top.",
-"Full backup of everything to Excel for admins.",
-"Downloading and printing are rights the admin gives per role.",
-"Update notices like this one."
-],
-"fixed": [
-"Submitted to client now uses the client submittal date entered in the form, not the day it was ticked."
-]
-},
-{
-"version": "2026.12.14",
-"date": "Dec 14, 2026",
-"new": [
-"iOS-style look across the dashboard.",
-"Pipeline cards in the Candidate tracker, including Pending Feedback and Rejected.",
-"Rejection reasons picked from a list the admin keeps.",
-"Fields: per-role edit, view-only or hidden; add your own fields; remove fields or make them required.",
-"Period filter frozen at the top and used by every page, with an All time option.",
-"Calendar days show what their count is made of."
-],
-"fixed": [
-"Pending Feedback showed 0 for candidates screened before this week.",
-"Offers, Client Submittals, Rejected and AM Screens cards now follow each candidate's current stage."
-]
-}
-]
+ "version": "2026.12.19.2",
+ "items": [
+  "Dashboard cards: a new Data entry pipeline cards tab. Choose which candidates each card above the Candidate tracker counts (any field and value, plus which date puts them in the period), add your own pipeline cards, or hide ones you don't use.",
+  "Fields are fully customizable: every field can be removed from the form or made optional, any dropdown can be free entry, and workflow choices can be removed. You're asked to confirm when the app's workflow uses the field or choice.",
+  "Submission route and Time zone now appear in Dropdown options, so their choices can be edited.",
+  "New rule for cards: Field is one of (several values separated by commas). Settings › Fields shows pipeline cards in the Dashboard cards column, and Tag can add fields to them."
+ ],
+ "releases": [
+  {
+   "version": "2026.12.19.2",
+   "date": "Dec 19, 2026",
+   "new": [
+    "Dashboard cards: a new Data entry pipeline cards tab. Choose which candidates each card above the Candidate tracker counts (any field and value, plus which date puts them in the period), add your own pipeline cards, or hide ones you don't use.",
+    "Fields are fully customizable: every field can be removed from the form or made optional, any dropdown can be free entry, and workflow choices can be removed. You're asked to confirm when the app's workflow uses the field or choice.",
+    "Submission route and Time zone now appear in Dropdown options, so their choices can be edited.",
+    "New rule for cards: Field is one of (several values separated by commas). Settings › Fields shows pipeline cards in the Dashboard cards column, and Tag can add fields to them."
+   ],
+   "fixed": [
+    "Saving a candidate no longer fails when Submission route has been removed from the form; it defaults to Screening."
+   ]
+  },
+  {
+   "version": "2026.12.19.1",
+   "date": "Dec 19, 2026",
+   "new": [
+    "Dashboard cards (Settings, admins only): map any card to data entry fields and give it its own formula. Built-in cards can be changed and reset; you can also add your own cards.",
+    "Card editor: values A, B, C… count, add up or average a field, with a filter and the date that puts them in the period. The formula is checked as you type, and a live preview shows the result on real data.",
+    "Settings › Fields: a new Dashboard cards column shows which cards use each field. Use Tag to add a field to cards or take it off.",
+    "Overview: edited and custom cards show a small ƒ button that explains how the number is worked out. Custom cards also appear in the trend charts. A card whose field was removed shows Needs fixing instead of a wrong number."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.16.5",
+   "date": "Dec 16, 2026",
+   "new": [
+    "Dropdown options: rename any choice with Edit. Locked choices can be renamed too; renaming offers to update records that use the old name."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.16.4",
+   "date": "Dec 16, 2026",
+   "new": [
+    "Leadership: a Grand total row for IMS Leaders and IMS Managers.",
+    "Leadership: new EC/RC column (client submittals per recruiter).",
+    "Daily tracker: recruiters marked absent show AB in CPF, AM and Sub for that day.",
+    "Daily tracker: subtotals for each group when grouped by IMS Leader, IMS Manager or POD.",
+    "Settings › Fields › Dropdown options: any field can be a dropdown with your own choices, or free entry.",
+    "Overview: the Trend card is a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
+   ],
+   "fixed": [
+    "Leadership: removed the Sub→Int and Rejected % columns.",
+    "Rejection reasons moved into Dropdown options."
+   ]
+  },
+  {
+   "version": "2026.12.16.3",
+   "date": "Dec 16, 2026",
+   "new": [
+    "Overview: the Trend card is now a line chart like Team progress. Click the figures, or the figure cards, to show or hide them."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.16.2",
+   "date": "Dec 16, 2026",
+   "new": [],
+   "fixed": [
+    "Client Submittals – Approval Rate is now client submittals divided by AM screens."
+   ]
+  },
+  {
+   "version": "2026.12.16.1",
+   "date": "Dec 16, 2026",
+   "new": [
+    "A What's new button in the top bar lists every update, with what's new and what's fixed."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.16",
+   "date": "Dec 16, 2026",
+   "new": [
+    "Account manager feedback is now called Candidate Status.",
+    "Admins can add, remove and reorder dropdown choices in Settings › Fields.",
+    "Daily tracker: a bold line separates each day, and each day shows its date.",
+    "Team progress: Turnaround (TAT) stays closed until you click Show data.",
+    "Team progress trend: click any figure from the Overview cards to add it to the chart."
+   ],
+   "fixed": [
+    "Weekly Avg. CPF and Avg. Client Submittals / Week showed the team total instead of the average per recruiter."
+   ]
+  },
+  {
+   "version": "2026.12.15.4",
+   "date": "Dec 15, 2026",
+   "new": [
+    "New Daily tracker under Reports, with headings that stay on screen as you scroll.",
+    "Group the Daily tracker by IMS Leader, IMS Manager or POD."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.15.3",
+   "date": "Dec 15, 2026",
+   "new": [
+    "IMS Leader and IMS Manager reports are now one page, Leadership, with a switch at the top."
+   ],
+   "fixed": [
+    "Leftover “EC” column names now say Sub (client submittals)."
+   ]
+  },
+  {
+   "version": "2026.12.15.2",
+   "date": "Dec 15, 2026",
+   "new": [
+    "IMS Managers list in Settings › Team, with a dropdown for each leader's manager.",
+    "Admins can link a login to each manager, leader and recruiter from Settings › Team.",
+    "Admins can delete a user's login (needs the delete password)."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.15",
+   "date": "Dec 15, 2026",
+   "new": [
+    "The dashboard is now called SubmitIQ.",
+    "Redesigned form with section tabs at the top.",
+    "Full backup of everything to Excel for admins.",
+    "Downloading and printing are rights the admin gives per role.",
+    "Update notices like this one."
+   ],
+   "fixed": [
+    "Submitted to client now uses the client submittal date entered in the form, not the day it was ticked."
+   ]
+  },
+  {
+   "version": "2026.12.14",
+   "date": "Dec 14, 2026",
+   "new": [
+    "iOS-style look across the dashboard.",
+    "Pipeline cards in the Candidate tracker, including Pending Feedback and Rejected.",
+    "Rejection reasons picked from a list the admin keeps.",
+    "Fields: per-role edit, view-only or hidden; add your own fields; remove fields or make them required.",
+    "Period filter frozen at the top and used by every page, with an All time option.",
+    "Calendar days show what their count is made of."
+   ],
+   "fixed": [
+    "Pending Feedback showed 0 for candidates screened before this week.",
+    "Offers, Client Submittals, Rejected and AM Screens cards now follow each candidate's current stage."
+   ]
+  }
+ ]
 }</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -1089,8 +1102,10 @@ const CF=k=>(S.cfg.cfields||[]).filter(c=>c.sheet===k).sort((a,b)=>(a.sort_order
 /* admin field set-up, saved for everyone: {cand:{field:{off:true,req:true}},jobs:{…}} */
 const FCFG=k=>((S.cfg.fcfg||{})[k]||{});
 /* the workflow needs these fields: they cannot be removed, and the first group is always required */
-const LOCK_ON={cand:['candidate','route','amSubDate','recruiter','amFeedback','vmsSubmitted'],jobs:['client','jobTitle','date','status']};
-const LOCK_REQ={cand:['candidate','route','amSubDate'],jobs:['client','jobTitle']};
+/* nothing is locked any more: admins can remove any field or make it optional. WFWARN explains what the app uses a field for. */
+const LOCK_ON={cand:[],jobs:[]};
+const LOCK_REQ={cand:[],jobs:[]};
+const WFWARN={cand:{candidate:'The candidate name is shown in every list, the calendar and the action center.',route:'The submission route decides whether a candidate goes through screening, an assessment or straight to the client.',amSubDate:'The AM sub date counts AM Screens and puts candidates in a period.',recruiter:'The recruiter links candidates to recruiters, leaders and teams in every report.',amFeedback:'The status "Approved (Client Submittal)" is what turns a screen into a client submittal.',vmsSubmitted:'Submitted to client marks candidates as sent to the client.'},jobs:{client:'The end client names the job everywhere.',jobTitle:'The job title names the job everywhere.',date:'The date puts jobs in a period.',status:'Open jobs are counted from the status.'}};
 const fOff=(k,f)=>!(LOCK_ON[k]||[]).includes(f)&&!!(FCFG(k)[f]||{}).off;
 const FIELDS0=k=>SCH[k]?[...SCH[k].f,...(k==='cand'||k==='jobs'?CF(k).map(c=>['cf_'+c.key,c.label,c.type,c.required?1:0,c.type==='sel'?(c.options||[]):undefined]):[])]:[];
 /* dropdowns: any text or choice field can be a dropdown (choices kept in Settings › Fields) or free entry */
@@ -1098,11 +1113,11 @@ const DDTEAM=['mgr','lead','rec','pod'],DDWORK=['fb','route','assess','istat','p
 const ddOK=f=>f[0]!=='candidate'&&(f[2]==='text'||(f[2]==='sel'&&!DDTEAM.includes(f[4])));
 const ddKey=(k,f)=>f[2]==='sel'&&typeof f[4]==='string'?f[4]:'f:'+k+'.'+f[0];
 const ddBase=(k,f)=>f[2]==='sel'?(Array.isArray(f[4])?f[4]:f[4]==='rejr'?REJ():(O[f[4]]||[])):[];
-const ddMode=(k,f)=>{if(f[2]==='sel'&&DDWORK.includes(f[4]))return'list';const m=((S.cfg.dd||{})._mode||{})[k+'.'+f[0]];return m||(f[2]==='sel'?'list':'free')};
+const ddMode=(k,f)=>{const m=((S.cfg.dd||{})._mode||{})[k+'.'+f[0]];return m||(f[2]==='sel'?'list':'free')};
 const ddLab=key=>(((S.cfg.dd||{})._label||{})[key])||{};
 /* a choice as people see it: a renamed locked choice shows its new name */
 const ddShow=(k,f,v)=>{const F0=FIELDS0(k).find(x=>x[0]===f);return F0&&v?(ddLab(ddKey(k,F0))[v]||v):v};
-const ddChoices0=(k,f)=>{const key=ddKey(k,f),own=(S.cfg.dd||{})[key];if(key==='rejr')return REJ();if(!own||!own.length||DDFIXED.includes(key))return ddBase(k,f);const lk=DDLOCK[key]||[];return[...own,...lk.filter(v=>!own.includes(v))]};
+const ddChoices0=(k,f)=>{const key=ddKey(k,f),own=(S.cfg.dd||{})[key];if(key==='rejr')return REJ();if(!own||!own.length||DDFIXED.includes(key))return ddBase(k,f);return[...own]};
 const ddChoices=(k,f)=>{const a=[...ddChoices0(k,f)];a.lab=ddLab(ddKey(k,f));return a};
 const FIELDS=k=>FIELDS0(k).map(f=>{const o=FCFG(k)[f[0]];let req=f[3];if(o&&o.req!==undefined)req=o.req?1:0;if((LOCK_REQ[k]||[]).includes(f[0]))req=1;if(f[2]==='dtl')req=0;
   if(ddOK(f)){const m=ddMode(k,f);if(m==='list')return[f[0],f[1],'sel',req,ddChoices(k,f)];return[f[0],f[1],'text',req,undefined]}
@@ -1188,8 +1203,8 @@ const CLIENTS=()=>{const a=S.cfg.clients||[];if(a.length)return a;const V=view()
 const canAddClient=()=>can('jobs','edit')||can('cand','edit')||can('settings.team','edit');
 /* dropdown lists the admin edits in Settings › Fields; values the workflow depends on stay in every list */
 const DDLOCK={fb:['Approved (Client Submittal)','Rejected'],assess:['Pending','Passed','Failed'],istat:['Scheduled','Offered','Rejected','Backout'],pstat:['Offer Accepted','Started','Backout'],jstat:['Open','Closed','Filled'],route:O.route,tz:O.tz};
-const DDFIXED=['route','tz'];
-const ddList=k=>{const own=(S.cfg.dd||{})[k];if(!own||!own.length||DDFIXED.includes(k))return O[k]||[];const lk=DDLOCK[k]||[];return[...own,...lk.filter(v=>!own.includes(v))]};
+const DDFIXED=[];
+const ddList=k=>{const own=(S.cfg.dd||{})[k];if(!own||!own.length||DDFIXED.includes(k))return O[k]||[];return[...own]};
 const optList=k=>Array.isArray(k)?k:k==='rejr'?REJ():k==='mgr'?MGRS():k==='lead'?LEADS():k==='rec'?RECS():k==='pod'?PODS():ddList(k);
 
 /* ================= sample data (preview only, until real data exists) ================= */
@@ -1231,7 +1246,7 @@ const S={sb:null,conn:null,uid:null,email:'',profile:null,role:null,perms:{},pro
 let SAMPLE=null;
 const snake=k=>k.replace(/[A-Z]/g,m=>'_'+m.toLowerCase());
 function fromRow(kind,r){const o={_x:r.extra||{},id:r.id,sample:!!r.is_sample,updatedAt:r.updated_at?Date.parse(r.updated_at):0,by:r.updated_by||r.created_by||'',cby:r.created_by||'',vmsBy:r.vms_submitted_by||''};SCH[kind].f.forEach(([k,,t])=>{let v=r[snake(k)];if(t==='bool'){o[k]=!!v;return}if(v==null)v='';else if(t==='time')v=String(v).slice(0,5);else if(t==='num')v=Number(v);else if(t==='dtl')v=etStr(Date.parse(v));o[k]=v});return o}
-function toRow(kind,o){const r={is_sample:!!o.sample};SCH[kind].f.forEach(([k,,t])=>{let v=o[k];if(t==='bool'){r[snake(k)]=!!v;return}if(v===''||v==null)v=null;else if(t==='num')v=num(v);else if(t==='time')v=String(v).slice(0,5);else if(t==='date')v=String(v).slice(0,10);else if(t==='dtl'){const ms=etMs(v);v=ms==null||isNaN(ms)?null:new Date(ms).toISOString()}else v=String(v);r[snake(k)]=v});
+function toRow(kind,o){const r={is_sample:!!o.sample};SCH[kind].f.forEach(([k,,t])=>{let v=o[k];if(t==='bool'){r[snake(k)]=!!v;return}if(v===''||v==null)v=null;else if(t==='num')v=num(v);else if(t==='time')v=String(v).slice(0,5);else if(t==='date')v=String(v).slice(0,10);else if(t==='dtl'){const ms=etMs(v);v=ms==null||isNaN(ms)?null:new Date(ms).toISOString()}else v=String(v);if(k==='route'&&v==null)v='Screening';r[snake(k)]=v});
   if(kind==='cand'||kind==='jobs'){const x=Object.assign({},o._x||{});CF(kind).forEach(c=>{const k2='cf_'+c.key;if(o[k2]===undefined)return;let v=o[k2];if(c.type==='bool')v=!!v;else if(v===''||v==null)v=null;else if(c.type==='num')v=num(v);else v=String(v);x[c.key]=v});r.extra=x}
   return r}
 function actDocs(rows){const A={};rows.forEach(r=>{const d=r.activity_date;const doc=A[d]=A[d]||{date:d,rows:{},sample:false};doc.rows[r.recruiter]={jobs:r.jobs_worked==null?'':Number(r.jobs_worked),cpf:r.cpf==null?'':Number(r.cpf),ab:!!r.absent};if(r.is_sample)doc.sample=true});return A}
@@ -1591,7 +1606,7 @@ function goEntry(k,stat){if(!can(k))return;P.entry=k;saveP();eQ='';eStat=stat||'
    over = built-in cards whose calculation an admin changed; cards = the admin's own cards. */
 const CSRC=[['cand','Candidates'],['jobs','Jobs'],['act','CPF tracker']];
 const CAGG=[['count','Count'],['distinct','Count different'],['sum','Sum'],['avg','Average'],['min','Lowest'],['max','Highest']];
-const COPS=[['all','Everything'],['filled','Field is filled in'],['empty','Field is empty'],['eq','Field is'],['ne','Field is not'],['gt','More than'],['lt','Less than']];
+const COPS=[['all','Everything'],['filled','Field is filled in'],['empty','Field is empty'],['eq','Field is'],['ne','Field is not'],['in','Field is one of'],['gt','More than'],['lt','Less than']];
 const CBUILT=[['HEADCOUNT','average people present a day'],['WEEKS','working weeks in the period'],['WORKDAYS','working days in the period'],['RECRUITERS','recruiters in the selected team'],['ABSENT','absent days (AB) in the period']];
 const CFMTS=[['num','Number'],['dec','Decimal (1 place)'],['pct','Percent'],['money','Money ($)']];
 const CBIG=[['team','Whole team result'],['rec','Average per recruiter'],['week','Average per week'],['recweek','Per recruiter, per week']];
@@ -1657,7 +1672,7 @@ function cErr(sp){if(!sp)return'Card not found.';const vars=sp.vars||[];
   for(let i=0;i<vars.length;i++){const v=vars[i],L=LET(i);if(!CSRC.some(s=>s[0]===v.src))return`Value ${L}: pick where it comes from.`;
     if(!cFields(v.src).some(f=>f[0]===v.field))return`Value ${L}: the field "${v.label||v.field}" no longer exists.`;
     if(v.by&&!cDateF(v.src).some(f=>f[0]===v.by))return`Value ${L}: the date field it uses for the period no longer exists.`;
-    if(['eq','ne','gt','lt'].includes(v.op)&&String(v.val??'').trim()==='')return`Value ${L}: type what the field should be compared with.`}
+    if(['eq','ne','gt','lt','in'].includes(v.op)&&String(v.val??'').trim()==='')return`Value ${L}: type what the field should be compared with.`}
   const c=cCompile(sp.f);if(c.err)return'Formula: '+c.err;
   const ok=new Set([...vars.map((v,i)=>LET(i)),...CBUILT.map(b=>b[0])]);
   for(const id of c.ids){if(id==='REMOVED')return'The formula still uses a value whose field was untagged. Edit the formula.';if(!ok.has(id))return/^[A-Z]$/.test(id)?`The formula uses ${id}, but there is no value ${id}. Add it under Data from fields.`:`"${id}" is not a value or built-in name.`}
@@ -1665,7 +1680,7 @@ function cErr(sp){if(!sp)return'Card not found.';const vars=sp.vars||[];
 const cBlank=x=>x==null||x===''||x===false;
 function cTest(v,x){const op=v.op||'all';if(op==='all')return true;if(op==='filled')return!cBlank(x);if(op==='empty')return cBlank(x);
   const want=String(v.val??'').trim().toLowerCase(),have=typeof x==='boolean'?(x?'yes':'no'):String(x??'').trim().toLowerCase();
-  if(op==='eq')return have===want;if(op==='ne')return have!==want;
+  if(op==='eq')return have===want;if(op==='ne')return have!==want;if(op==='in')return want.split(',').map(x=>x.trim()).filter(Boolean).includes(have);
   const a=parseFloat(String(x).replace(/[$,]/g,'')),b=parseFloat(want.replace(/[$,]/g,''));if(!isFinite(a)||!isFinite(b))return false;return op==='gt'?a>b:a<b}
 function cVar(v,F,rg){const V=view(),rows=v.src==='act'?V.actRows:v.src==='jobs'?V.jobs:V.cand;let n=0,s=0,k=0,mn=Infinity,mx=-Infinity;const set=new Set();
   for(const r of rows){if(v.by&&!inR(String(r[v.by]||'').slice(0,10),rg))continue;if(!okF(sc(v.src,r),F))continue;const x=r[v.field];if(!cTest(v,x))continue;
@@ -1708,7 +1723,7 @@ const cardsUsing=(src,f)=>cAllKeys().filter(k=>cUses(cSpec(k),src,f));
 function cDropVar(sp,idx){const map={};(sp.vars||[]).forEach((v,i)=>map[LET(i)]=i===idx?'REMOVED':i>idx?LET(i-1):LET(i));
   sp.vars.splice(idx,1);sp.f=String(sp.f||'').replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>/^[A-Za-z]$/.test(w)&&map[w.toUpperCase()]?map[w.toUpperCase()]:w)}
 async function saveDC(D){const{error}=await S.sb.from('app_settings').upsert({key:'dash_cards',value:D});if(error){toast(errMsg(error));return false}S.cfg.dcards=D;syncCards();S.ver++;bump();return true}
-const cDescVar=(v,i)=>`${LET(i)} = ${(CAGG.find(a=>a[0]===v.agg)||[])[1]||'Count'} of ${CSRC.find(s=>s[0]===v.src)?.[1]||''} · ${cFLab(v.src,v.field)}${v.op&&v.op!=='all'?` (${(COPS.find(o=>o[0]===v.op)||[])[1]}${['eq','ne','gt','lt'].includes(v.op)?' '+v.val:''})`:''}${v.by?` · period by ${cFLab(v.src,v.by)}`:' · any date'}`;
+const cDescVar=(v,i)=>`${LET(i)} = ${(CAGG.find(a=>a[0]===v.agg)||[])[1]||'Count'} of ${CSRC.find(s=>s[0]===v.src)?.[1]||''} · ${cFLab(v.src,v.field)}${v.op&&v.op!=='all'?` (${(COPS.find(o=>o[0]===v.op)||[])[1]}${['eq','ne','gt','lt','in'].includes(v.op)?' '+v.val:''})`:''}${v.by?` · period by ${cFLab(v.src,v.by)}`:' · any date'}`;
 /* the ƒ button on a card: how its number is worked out */
 function fxInfo(k){const sp=cSpec(k);if(!sp)return;const c=ovCtx(),mk=k.startsWith('x_')?k:CDEF[k].m,vals=c.m[mk+'_v']||[],bad=CBADS.has(k);
   modal(sp.name||cName(k),`<p class="mut" style="margin:0 0 10px">${esc(perLabel())} · ${esc(scopeText(c.F))}</p>
@@ -1719,7 +1734,7 @@ function fxInfo(k){const sp=cSpec(k);if(!sp)return;const c=ovCtx(),mk=k.startsWi
   isAdmin()?[['Close','ghost',null],['Edit card','',()=>{CE=ceStart(k);P.set='cards';saveP();if(location.hash==='#settings')renderSettings(true);else goRoute('settings')}]]:null)}
 /* ---- Settings › Dashboard cards ---- */
 let CE=null,ceT=0;
-const DCc=()=>JSON.parse(JSON.stringify(DC()));
+const DCc=()=>{const d=JSON.parse(JSON.stringify(S.cfg.dcards||{}));d.over=d.over||{};d.cards=Array.isArray(d.cards)?d.cards:[];return d};
 const CSTAGES=['AM sub','Screening scheduled','Pending feedback','Assessment','Ready to submit','Submitted to client','Rejected','Interview','Client rejected','Offer','Placed','Backout'];
 function cChoices(src,f){if(!f)return[];if(f[0]==='stage')return CSTAGES;if(f[2]==='bool')return['Yes','No'];if(src==='act'&&f[0]==='recruiter')return RECS();if(f[2]!=='sel')return[];try{return[...ddChoices(src,f)]}catch(e){try{return[...optList(f[4])]}catch(_){return[]}}}
 const opt2=(L,cur)=>L.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
@@ -1727,6 +1742,7 @@ function ceStart(k){const sp=k?cSpec(k):null;const w=sp?JSON.parse(JSON.stringif
   w.vars=w.vars||[];w.big=w.big||'team';w.sub=w.sub||'vals';if((!k||k.startsWith('x_'))&&!w.show)w.show={ov:true,pg:true};const dflt=!!w.dflt;delete w.dflt;return{k:k||null,w,dirty:false,dflt}}
 function setCards(){const b=$('setBody');if(!isAdmin()){b.innerHTML='<div class="panel"><p class="mut">Only admins can change dashboard cards.</p></div>';return}
   if(CE){ceRender();return}
+  if(CTAB==='pipe'){PEDIT?peRender():pipeList();return}
   const D=DC(),keys=cAllKeys();
   const row=k=>{const sp=cSpec(k),x=k.startsWith('x_'),bad=CBADS.has(k),type=x?'<span class="pill" style="--c:var(--cs)">Custom</span>':D.over[k]?'<span class="pill" style="--c:var(--pf)">Edited</span>':'<span class="pill">Built-in</span>';
     const on=x?[sp.show?.ov!==false&&'Overview',sp.show?.pg!==false&&'Trend charts'].filter(Boolean).join(', ')||'Not shown':'Overview, Trend charts';
@@ -1734,18 +1750,18 @@ function setCards(){const b=$('setBody');if(!isAdmin()){b.innerHTML='<div class=
     <td><div class="cpills">${(sp.vars||[]).map((v,i)=>`<span class="pill" style="--c:var(--mark)">${LET(i)} · ${esc(cFLab(v.src,v.field))}${v.src!=='cand'?' ('+esc(CSRC.find(s=>s[0]===v.src)[1])+')':''}</span>`).join('')||'<span class="mut">Built-in values only</span>'}</div></td>
     <td><code class="fxc">${esc(sp.f||'')}${sp.fmt==='pct'?' → %':''}</code></td><td>${type}</td>
     <td class="n nw"><button class="btn ghost sm" type="button" data-ce="${k}">Edit</button>${x?` <button class="btn danger sm" type="button" data-cdel="${k}">Delete</button>`:D.over[k]?` <button class="btn ghost sm" type="button" data-crst="${k}">Reset</button>`:''}</td></tr>`};
-  b.innerHTML=`<div class="panel"><div class="ph"><div><h2>Dashboard cards</h2><p class="sub">Choose which data entry fields feed each card and how its number is worked out. Each value (A, B, C…) counts or adds up one field, and the formula combines them. Changes show on the Overview and in the trend charts for everyone as soon as you save. Only admins see this page.</p></div>
+  b.innerHTML=`${ctabs()}<div class="panel"><div class="ph"><div><h2>Overview cards</h2><p class="sub">Choose which data entry fields feed each card and how its number is worked out. Each value (A, B, C…) counts or adds up one field, and the formula combines them. Changes show on the Overview and in the trend charts for everyone as soon as you save. Only admins see this page.</p></div>
     <div class="mact" style="margin:0"><button class="btn" type="button" id="cNew">+ New card</button></div></div>
     <div class="scroll"><table class="tbl"><thead><tr><th>Card</th><th>Shows on</th><th>Data from (fields)</th><th>Calculation</th><th>Type</th><th class="n"></th></tr></thead><tbody>${keys.map(row).join('')}</tbody></table></div>
     <p class="cnote" style="margin-top:10px">Built-in cards use the app's own calculation until you edit them; <b>Reset</b> puts it back. An edited built-in figure is used everywhere it appears (Overview, Team progress, Leadership). To reorder or hide cards, use Customize on the Overview. You can also tag fields to cards in Settings › Fields.</p></div>`;
   b.oninput=b.onchange=null;
-  b.onclick=async e=>{if(P.set!=='cards'||CE)return;const t=e.target;
+  b.onclick=async e=>{if(P.set!=='cards'||CE)return;const t=e.target;const ct=t.closest('[data-ct]');if(ct){CTAB=ct.dataset.ct;PEDIT=null;setCards();return}
     if(t.id==='cNew'){CE=ceStart(null);ceRender();return}
     const ce=t.closest('[data-ce]');if(ce){CE=ceStart(ce.dataset.ce);ceRender();return}
     const rs=t.closest('[data-crst]');if(rs){const k=rs.dataset.crst;confirmBox(`Put "${cName(k)}" back to the app's own calculation?`,async()=>{const D=DCc();delete D.over[k];if(!await saveDC(D))return false;toast('Card reset');setCards()},'Reset');return}
     const dl=t.closest('[data-cdel]');if(dl){const k=dl.dataset.cdel;confirmBox(`Delete the card "${cName(k)}"? This can't be undone.`,async()=>{const D=DCc();D.cards=D.cards.filter(c=>'x_'+c.id!==k);if(!await saveDC(D))return false;toast('Card deleted');setCards()},'Delete');return}}}
 function ceRender(){const b=$('setBody'),C=CE,w=C.w,x=!C.k||C.k.startsWith('x_');
-  const vrow=(v,i)=>{const fl=cFields(v.src),cmp=['eq','ne','gt','lt'].includes(v.op),f=fl.find(z=>z[0]===v.field),ch=cChoices(v.src,f);
+  const vrow=(v,i)=>{const fl=cFields(v.src),cmp=['eq','ne','gt','lt','in'].includes(v.op),f=fl.find(z=>z[0]===v.field),ch=cChoices(v.src,f);
     const lb=(t,h)=>`<label class="cvf"><span>${t}</span>${h}</label>`;
     return`<div class="cvrow" data-vi="${i}"><span class="cletter" style="--c:${CPAL[i]}">${LET(i)}</span><div class="cvfs">
     ${lb('Name',`<input data-vk="label" value="${esc(v.label||'')}" placeholder="${esc(cFLab(v.src,v.field))}" maxlength="40">`)}
@@ -1815,12 +1831,16 @@ function cePreview(){const el=$('cePrev');if(!el||!CE)return;const w=CE.w,err=cE
 function tagField(src,f){const lab=cFLab(src,f),keys=cAllKeys(),using=new Set(cardsUsing(src,f));
   modal(`Tag "${lab}" to cards`,`<p class="sub" style="margin-top:0">Ticked cards use this field. Ticking a card adds the field as its next value (for example C); then open the card in Settings › Dashboard cards to use it in the formula. Unticking removes that value from the card.</p>
   <div class="ctag">${keys.map(k=>{const sp=cSpec(k),ls=(sp.vars||[]).map((v,i)=>v.src===src&&(v.field===f||v.by===f)?LET(i):'').filter(Boolean);return`<label><input type="checkbox" data-tk="${k}"${using.has(k)?' checked':''}><span>${esc(cName(k))}</span>${ls.length?`<small class="mut">as ${ls.join(', ')}</small>`:''}</label>`}).join('')}</div>
-  <p class="cnote">Tagging a built-in card switches it from the app's own calculation to its field mapping.</p>`,
+  ${src==='cand'?`<h3 class="ceh" style="margin-top:14px">Data entry pipeline cards</h3><div class="ctag">${pKeys().map(k=>{const on=pipeUsing(f).includes(k);return`<label><input type="checkbox" data-tp="${k}"${on?' checked':''}><span>${esc(pName(k))}</span>${on?'<small class="mut">uses it</small>':''}</label>`}).join('')}</div><p class="cnote">Ticking a pipeline card adds the rule “${esc(lab)} is filled in”; unticking removes its rules on this field.</p>`:''}
+  <p class="cnote">Tagging a built-in card switches it from the app's own calculation or rules to its field mapping.</p>`,
   [['Cancel','ghost',null],['Save tags','',async()=>{const D=DCc();let ch=0,full='';
     $('modB').querySelectorAll('[data-tk]').forEach(cb=>{const k=cb.dataset.tk;if(cb.checked===using.has(k))return;
       let sp=k.startsWith('x_')?D.cards.find(c=>'x_'+c.id===k):D.over[k];if(!sp){const d=cSpec(k);sp=D.over[k]={name:d.name,fmt:d.fmt,vars:d.vars,f:d.f,big:'team',sub:'vals'}}
       if(cb.checked){if(sp.vars.length>=CMAXV){full=cName(k);return}const ft=(cFields(src).find(z=>z[0]===f)||[])[2],isD=ft==='date'||ft==='dtl';sp.vars.push(cV(src,ft==='num'?'sum':'count',f,isD?'filled':'all',isD?f:cDefBy(src),''));ch++}
       else{for(let i=sp.vars.length-1;i>=0;i--){const v=sp.vars[i];if(v.src===src&&(v.field===f||v.by===f))cDropVar(sp,i)}ch++}});
+    if(src==='cand'){const pu=new Set(pipeUsing(f)),pp=D.pipe=JSON.parse(JSON.stringify(PD()));$('modB').querySelectorAll('[data-tp]').forEach(cb=>{const k=cb.dataset.tp;if(cb.checked===pu.has(k))return;ch++;
+      let sp=k.startsWith('p_')?pp.cards.find(c=>'p_'+c.id===k):pp.over[k];if(!sp){const d=pSpec(k);sp=pp.over[k]={name:d.name,color:d.color,conds:d.conds,by:d.by}}
+      if(cb.checked)sp.conds.push(pC(f,'filled',''));else{sp.conds=sp.conds.filter(c=>c.field!==f);if(sp.by===f)sp.by='__stage'}})}
     if(full)toast(`${full} already has ${CMAXV} values.`);if(!ch)return;if(!await saveDC(D))return false;toast('Tags saved');setFields()}]])}
 
 const CSEC=k=>k.startsWith('x_')?'overview.kpi':k==='c_tat'?'overview.tat':k.startsWith('k_')?'overview.kpi':k.startsWith('i_')?'overview.insights':['c_funnel','c_trend'].includes(k)?'overview.charts':['c_leaders','c_top','c_bottom'].includes(k)?'overview.people':'overview.today';
@@ -1982,6 +2002,84 @@ const activeIn=(c,r)=>!r||[c.amSubDate,c.screeningDate,String(c.amFeedbackAt||''
 const EPER=[['all','All time'],['month','This month'],['week','This week']];
 const ePerRg=()=>{const u=P.ePer2||'all';return u==='all'?null:perRange(u,0)};
 const STG2CARD={'Pending feedback':'pend','Interview':'int','Offer':'off','Placed':'st','Rejected':'rej','Client rejected':'rej','Screening scheduled':'scr','Ready to submit':'cs','Submitted to client':'cs','Backout':'rej'};
+/* ---- pipeline cards (Data entry › Candidate tracker): admins choose which candidates each card counts ---- */
+const PCOL=[['var(--mark)','Blue'],['var(--ss)','Sky blue'],['var(--pf)','Orange'],['var(--cs)','Green'],['var(--iv)','Purple'],['var(--tl)','Teal'],['var(--rj)','Red'],['var(--oh)','Grey']];
+const PBY=[['__stage','Date it reached its current stage']];
+const pC=(field,op,val)=>({field,op,val:val||''});
+const PIPEDEF={am:{conds:[],by:'amSubDate'},scr:{conds:[pC('stage','eq','Screening scheduled')],by:'__stage'},pend:{conds:[pC('stage','eq','Pending feedback')],by:''},
+  cs:{conds:[pC('stage','in','Ready to submit, Submitted to client')],by:'__stage'},int:{conds:[pC('stage','eq','Interview')],by:'__stage'},off:{conds:[pC('stage','eq','Offer')],by:'__stage'},
+  st:{conds:[pC('stage','eq','Placed')],by:'__stage'},rej:{conds:[pC('stage','in','Rejected, Client rejected, Backout')],by:'__stage'}};
+const PD=()=>{const d=(S.cfg.dcards||{}).pipe||{};return{over:d.over||{},cards:Array.isArray(d.cards)?d.cards:[],hidden:Array.isArray(d.hidden)?d.hidden:[]}};
+const pSpec=k=>{const D=PD();if(k.startsWith('p_'))return D.cards.find(c=>'p_'+c.id===k)||null;if(D.over[k])return D.over[k];const b=PCARD.find(x=>x[0]===k),d=PIPEDEF[k];return b&&d?Object.assign(JSON.parse(JSON.stringify(d)),{name:b[1],color:b[2],dflt:true}):null};
+const pKeys=()=>[...PCARD.map(x=>x[0]),...PD().cards.map(c=>'p_'+c.id)];
+const pName=k=>(pSpec(k)||{}).name||k;
+const pipeUsing=f=>pKeys().filter(k=>{const sp=pSpec(k);return sp&&((sp.conds||[]).some(c=>c.field===f)||sp.by===f)});
+function pErr(sp){if(!sp)return'Card not found.';const fl=cFields('cand');for(const c of sp.conds||[]){if(!fl.some(f=>f[0]===c.field))return`The field "${c.field}" no longer exists.`;if(['eq','ne','gt','lt','in'].includes(c.op)&&!String(c.val??'').trim())return`Type what "${cFLab('cand',c.field)}" should be compared with.`}
+  if(sp.by&&sp.by!=='__stage'&&!cDateF('cand').some(f=>f[0]===sp.by))return'The date field it uses for the period no longer exists.';return''}
+const pFn=sp=>(c,r)=>(sp.conds||[]).every(x=>cTest(x,c[x.field]))&&(!sp.by||(sp.by==='__stage'?inR(stageDate(c)||c.amSubDate,r):inR(String(c[sp.by]||'').slice(0,10),r)));
+const pDesc=sp=>[(sp.conds||[]).map(c=>`${cFLab('cand',c.field)} ${((COPS.find(o=>o[0]===c.op)||[])[1]||'').replace(/^Field /,'').replace('Everything','any')}${['eq','ne','gt','lt','in'].includes(c.op)?' '+c.val:''}`).join(' and ')||'Every candidate',
+  sp.by==='__stage'?'period by the date they reached their stage':sp.by?'period by '+cFLab('cand',sp.by):'whatever the period'].join(' · ');
+/* the cards the Candidate tracker shows: built-in ones (as edited) plus the admin's own, minus hidden ones */
+function PCARDS(){const D=PD();return pKeys().filter(k=>!D.hidden.includes(k)).map(k=>{const b=PCARD.find(x=>x[0]===k);
+  if(b&&!D.over[k])return b;const sp=pSpec(k);if(!sp||pErr(sp))return[k,(sp&&sp.name||k)+' (needs fixing)','var(--oh)',()=>false,'Needs fixing in Settings › Dashboard cards'];
+  return[k,sp.name||'Card',sp.color||'var(--mark)',pFn(sp),pDesc(sp)]})}
+let CTAB='ov',PEDIT=null;
+const ctabs=()=>`<div class="tabs seg" style="margin-bottom:14px" role="group" aria-label="Which cards"><button type="button" data-ct="ov" aria-pressed="${CTAB==='ov'}">Overview cards</button><button type="button" data-ct="pipe" aria-pressed="${CTAB==='pipe'}">Data entry pipeline cards</button></div>`;
+async function savePD(pipe){const D=Object.assign({},JSON.parse(JSON.stringify(S.cfg.dcards||{})),{pipe});return saveDC(D)}
+function pipeList(){const b=$('setBody'),D=PD();
+  const row=k=>{const sp=pSpec(k),x=k.startsWith('p_'),hid=D.hidden.includes(k),bad=!!pErr(sp),type=x?'<span class="pill" style="--c:var(--cs)">Custom</span>':D.over[k]?'<span class="pill" style="--c:var(--pf)">Edited</span>':'<span class="pill">Built-in</span>';
+    return`<tr class="${hid?'off':''}"><td><span class="pdot" style="--c:${sp.color||'var(--mark)'}"></span><b>${esc(sp.name||k)}</b>${bad?' <span class="pill" style="--c:var(--rj)">Needs fixing</span>':''}</td><td>${esc(pDesc(sp))}</td><td>${type}</td>
+    <td class="n nw"><button class="btn ghost sm" type="button" data-phide="${k}">${hid?'Show':'Hide'}</button> <button class="btn ghost sm" type="button" data-pe="${k}">Edit</button>${x?` <button class="btn danger sm" type="button" data-pdel="${k}">Delete</button>`:D.over[k]?` <button class="btn ghost sm" type="button" data-prst="${k}">Reset</button>`:''}</td></tr>`};
+  b.innerHTML=`${ctabs()}<div class="panel"><div class="ph"><div><h2>Data entry pipeline cards</h2><p class="sub">The cards above the Candidate tracker table. Each card counts the candidates that match its rules in the period picked at the top; clicking a card lists them. Choose the fields and values each card looks at, add your own cards, or hide ones you don't use.</p></div>
+    <div class="mact" style="margin:0"><button class="btn" type="button" id="pNew">+ New pipeline card</button></div></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Card</th><th>Counts</th><th>Type</th><th class="n"></th></tr></thead><tbody>${pKeys().map(row).join('')}</tbody></table></div>
+    <p class="cnote" style="margin-top:10px">Built-in cards keep the app's own rules until you edit them (Screening Scheduled and Pending Feedback also watch for overdue status updates); <b>Reset</b> puts them back.</p></div>`;
+  b.oninput=b.onchange=null;
+  b.onclick=async e=>{if(P.set!=='cards')return;const t=e.target;const ct=t.closest('[data-ct]');if(ct){CTAB=ct.dataset.ct;CE=null;PEDIT=null;setCards();return}
+    if(t.id==='pNew'){PEDIT={k:null,w:{name:'',color:'var(--mark)',conds:[pC('stage','eq','')],by:'__stage'},dirty:false};peRender();return}
+    const pe=t.closest('[data-pe]');if(pe){const sp=pSpec(pe.dataset.pe),w=JSON.parse(JSON.stringify(sp)),dflt=!!w.dflt;delete w.dflt;PEDIT={k:pe.dataset.pe,w,dirty:false,dflt};peRender();return}
+    const ph=t.closest('[data-phide]');if(ph){const k=ph.dataset.phide,p=JSON.parse(JSON.stringify(PD()));p.hidden=p.hidden.includes(k)?p.hidden.filter(x=>x!==k):[...p.hidden,k];if(await savePD(p)){toast(p.hidden.includes(k)?'Card hidden':'Card shown');pipeList()}return}
+    const rs=t.closest('[data-prst]');if(rs){const k=rs.dataset.prst;confirmBox(`Put "${pName(k)}" back to the app's own rules?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));delete p.over[k];if(!await savePD(p))return false;toast('Card reset');pipeList()},'Reset');return}
+    const dl=t.closest('[data-pdel]');if(dl){const k=dl.dataset.pdel;confirmBox(`Delete the pipeline card "${pName(k)}"?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));p.cards=p.cards.filter(c=>'p_'+c.id!==k);p.hidden=p.hidden.filter(x=>x!==k);if(!await savePD(p))return false;toast('Card deleted');pipeList()},'Delete');return}}}
+function peRender(){const b=$('setBody'),w=PEDIT.w,fl=cFields('cand'),x=!PEDIT.k||PEDIT.k.startsWith('p_');
+  const crow=(c,i)=>{const f=fl.find(z=>z[0]===c.field),cmp=['eq','ne','gt','lt','in'].includes(c.op),ch=cChoices('cand',f);
+    return`<div class="cvrow" data-ci="${i}"><div class="cvfs">
+    <label class="cvf"><span>Field</span><select data-pk="field">${f?'':`<option selected value="${esc(c.field)}">Missing: ${esc(c.field)}</option>`}${opt2(fl.map(z=>[z[0],z[1]]),c.field)}</select></label>
+    <label class="cvf"><span>Rule</span><select data-pk="op">${opt2(COPS.filter(o=>o[0]!=='all'),c.op)}</select></label>
+    ${cmp?`<label class="cvf"><span>${c.op==='in'?'Values (separate with commas)':'Value'}</span><input data-pk="val" value="${esc(c.val??'')}" list="pdl${i}" placeholder="Type or pick"><datalist id="pdl${i}">${ch.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist></label>`:''}
+    </div><button class="btn ghost sm" type="button" data-cdx="${i}" aria-label="Remove this rule">×</button></div>`};
+  b.innerHTML=`<div class="panel cedit"><div class="ph"><div><button class="btn ghost sm" type="button" id="peBack">‹ All pipeline cards</button><h2 style="margin-top:10px">${PEDIT.k?'Edit pipeline card':'New pipeline card'}</h2>${PEDIT.dflt?'<p class="sub">This card uses the app\'s own rules. Below are the same rules as fields and values; saving switches the card to them.</p>':''}</div>
+    <div class="mact" style="margin:0"><button class="btn ghost" type="button" id="peCancel">Cancel</button><button class="btn" type="button" id="peSave">Save card</button></div></div>
+  <div class="cegrid"><div class="cemain">
+    <div class="fgrid"><div><label for="peName">Card name</label><input id="peName" value="${esc(w.name||'')}" maxlength="40" placeholder="For example On hold"></div>
+      <div><label for="peCol">Colour</label><select id="peCol">${opt2(PCOL,w.color||'var(--mark)')}</select></div></div>
+    <h3 class="ceh">Which candidates it counts</h3><p class="sub">A candidate counts when every rule matches. No rules means every candidate.</p>
+    <div class="cvlist">${(w.conds||[]).map(crow).join('')||'<p class="mut">No rules: every candidate counts.</p>'}</div>
+    <button class="btn ghost sm" type="button" id="peAdd" style="margin-top:8px">+ Add rule</button>
+    <h3 class="ceh">Period</h3><label for="peBy">Which date puts a candidate in the period picked at the top</label>
+    <select id="peBy">${opt2([...PBY,...cDateF('cand').map(z=>[z[0],z[1]]),['','Ignore the period (everyone right now)']],w.by||'')}</select>
+    ${PEDIT.k&&!x&&!PEDIT.dflt?'<p style="margin-top:14px"><button class="btn ghost sm" type="button" id="peReset">Reset to the app\'s own rules</button></p>':''}
+  </div><aside class="ceprev" id="pePrev" aria-live="polite"></aside></div></div>`;
+  b.oninput=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;if(t.id==='peName')w.name=t.value;else if(t.dataset.pk==='val')w.conds[+t.closest('[data-ci]').dataset.ci].val=t.value;else return;PEDIT.dirty=true;clearTimeout(ceT);ceT=setTimeout(pePreview,200)};
+  b.onchange=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;PEDIT.dirty=true;if(t.id==='peCol')w.color=t.value;else if(t.id==='peBy')w.by=t.value;
+    else if(t.tagName==='SELECT'&&t.dataset.pk){const c=w.conds[+t.closest('[data-ci]').dataset.ci];c[t.dataset.pk]=t.value;if(t.dataset.pk==='field')c.val='';peRender();return}else return;pePreview()};
+  b.onclick=async e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;
+    if(t.id==='peBack'||t.id==='peCancel'){if(PEDIT.dirty&&!window.confirm('Leave without saving this card?'))return;PEDIT=null;pipeList();return}
+    if(t.id==='peAdd'){w.conds.push(pC('stage','eq',''));PEDIT.dirty=true;peRender();return}
+    const dx=t.closest('[data-cdx]');if(dx){w.conds.splice(+dx.dataset.cdx,1);PEDIT.dirty=true;peRender();return}
+    if(t.id==='peReset'){const k=PEDIT.k;confirmBox(`Put "${pName(k)}" back to the app's own rules?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));delete p.over[k];if(!await savePD(p))return false;PEDIT=null;toast('Card reset');pipeList()},'Reset');return}
+    if(t.id==='peSave'){w.name=String(w.name||'').trim();if(!w.name){toast('Give the card a name.');return}const er=pErr(w);if(er){toast(er);return}
+      const p=JSON.parse(JSON.stringify(PD())),o={name:w.name,color:w.color||'var(--mark)',conds:(w.conds||[]).map(c=>({field:c.field,op:c.op,val:String(c.val??'').trim()})),by:w.by||''};
+      if(x){if(PEDIT.k){o.id=PEDIT.k.slice(2);const i=p.cards.findIndex(c=>'p_'+c.id===PEDIT.k);if(i>=0)p.cards[i]=o;else p.cards.push(o)}else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.cards.push(o)}}else p.over[PEDIT.k]=o;
+      t.disabled=true;const ok=await savePD(p);t.disabled=false;if(!ok)return;PEDIT=null;toast('Pipeline card saved');pipeList()}};
+  pePreview()}
+function pePreview(){const el=$('pePrev');if(!el||!PEDIT)return;const w=PEDIT.w,er=pErr(w),F=getF(),rg=tRg(),V=view(),inS=V.cand.filter(c=>okF(sc('cand',c),F));
+  let h=`<div class="clbl">Live preview · ${esc(perLabel())} · ${esc(scopeText(F))}</div>`;
+  if(er)h+=`<div class="card"><b>${esc(w.name||'New card')}</b><div class="big" style="color:var(--mut)">—</div><p class="cerr">${esc(er)}</p></div>`;
+  else{const fn=pFn(w),L=inS.filter(c=>fn(c,rg));h+=`<div class="card"><div class="ch"><span class="t"><span class="pdot" style="--c:${w.color}"></span>${esc(w.name||'New card')}</span></div><div class="big">${L.length}</div><div class="cnote">${esc(pDesc(w))}</div></div>
+    ${L.length?`<div class="card"><b style="font-size:14px">First matches</b><ul class="lst">${L.slice(0,6).map(c=>`<li><span>${esc(c.candidate||'—')}</span><small class="mut">${esc(c.stage)}</small></li>`).join('')}</ul></div>`:''}
+    ${PEDIT.k&&!PEDIT.k.startsWith('p_')?`<div class="card"><div class="cnote">Shown on the card now</div><div class="big" style="font-size:24px">${inS.filter(c=>(PCARDS().find(x=>x[0]===PEDIT.k)||[,,,()=>false])[3](c,rg)).length}</div></div>`:''}`}
+  el.innerHTML=h+'<p class="cnote">Nothing changes for anyone until you press Save card.</p>'}
 /* table columns: admins choose which and in what order (Columns button); saved for everyone */
 const vcellOf=(c,ed)=>c.vmsSubmitted?`<span class="vok" title="Submitted to client">✓</span><small>${esc(subShow(c))}</small>`:isCS(c)&&!isRej(c)&&ed?`<button class="btn sm" data-vms="${esc(c.id)}" type="button">Mark submitted</button>`:'<span class="mut">—</span>';
 /* the date shown is the client submittal date; the time is when it was marked */
@@ -2021,9 +2119,9 @@ function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCa
   if(eStat&&STG2CARD[eStat]){eWk=STG2CARD[eStat];eStat=''}
   const inScope=V.cand.filter(c=>okF(sc('cand',c),F));
   $('wkLbl').textContent=perLabel();$('wkRng').textContent=rg?rngText(rg):'Everything recorded';
-  $('wkCards').innerHTML=PCARD.map(([k,l,col,fn])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"${k==='pend'?' title="Everyone still waiting for feedback, whatever the period"':''}><span><i></i>${l}</span><b>${n}</b>${k==='pend'?'<small>waiting now</small>':''}</button>`}).join('');
+  const PC=PCARDS();if(eWk&&!PC.some(x=>x[0]===eWk))eWk='';$('wkCards').innerHTML=PC.map(([k,l,col,fn,ds])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"${ds?` title="${esc(ds)}"`:k==='pend'?' title="Everyone still waiting for feedback, whatever the period"':''}><span><i></i>${l}</span><b>${n}</b>${k==='pend'&&!ds?'<small>waiting now</small>':''}</button>`}).join('');
   $('stgChip').innerHTML=eStat?`<button type="button" class="fchip" data-stg="">Stage: ${esc(eStat)} <span aria-hidden="true">×</span></button>`:'';
-  const wf=PCARD.find(x=>x[0]===eWk);
+  const wf=PC.find(x=>x[0]===eWk);
   const base=inScope.filter(c=>(wf?wf[3](c,rg):activeIn(c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
   const rows=base.sort((a,b)=>(DUE.has(b.id)?1:0)-(DUE.has(a.id)?1:0)||String(b.amSubDate||'').localeCompare(String(a.amSubDate||''))||(b.updatedAt||0)-(a.updatedAt||0));
   const cols=candCols(),C=CCOLS();
@@ -2381,7 +2479,7 @@ let TD=null,TDdirty=false,ADM=null,selRole=null,tSearch='';
 function renderSettings(full){const tabs=STABS.filter(t=>t[2]());if(!tabs.some(t=>t[0]===P.set))P.set=tabs[0]?tabs[0][0]:'team';
   $('stabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-st="${k}" aria-selected="${k===P.set}">${l}</button>`).join('');
   const k=P.set;if(k==='team')setTeam();else if(k==='targets')setTargets();else if(k==='data')setData();else if(k==='security')setSecurity();else if(k==='cards')setCards();else if(full||!ADM)loadAdmin()}
-$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='cards'&&CE&&CE.dirty&&t.dataset.st!=='cards'&&!window.confirm('Leave without saving this card?'))return;if(t.dataset.st!=='cards')CE=null;if(P.set==='fields'&&(FRdirty||(FC&&FC.dirty))&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving your changes?'))return;FR=null;FRdirty=false;FC=null;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
+$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='cards'&&((CE&&CE.dirty)||(PEDIT&&PEDIT.dirty))&&t.dataset.st!=='cards'&&!window.confirm('Leave without saving this card?'))return;if(t.dataset.st!=='cards'){CE=null;PEDIT=null}if(P.set==='fields'&&(FRdirty||(FC&&FC.dirty))&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving your changes?'))return;FR=null;FRdirty=false;FC=null;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
 /* team editor */
 async function linkLogin(t){const n=t.dataset.link,uid=t.value,users=Object.values(S.profiles||{}),prev=users.find(u=>n&&u.person_name===n);
     if(TDdirty&&!roster().recs[n]&&!(n in roster().leaders)&&!(S.cfg.managers||[]).includes(n)){toast('Save the team first, then link the login.');setTeam();return}
@@ -2589,11 +2687,11 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
   const allF=FIELDS0(FSHEET).filter(f=>f[2]!=='dtl'),isOn=f=>(LOCK_ON[FSHEET]||[]).includes(f)||!(FC.v[f]||{}).off,isReq=f=>{if((LOCK_REQ[FSHEET]||[]).includes(f))return true;const o=FC.v[f];return o&&o.req!==undefined?!!o.req:!!(allF.find(x=>x[0]===f)||[])[3]};
   b.innerHTML=`<div class="sgrid">
   <div class="tabs seg" id="fSheet" style="justify-self:start"><button type="button" data-fs="cand" aria-pressed="${FSHEET==='cand'}">Candidate tracker</button><button type="button" data-fs="jobs" aria-pressed="${FSHEET==='jobs'}">Jobs</button></div>
-  <div class="panel"><div class="ph"><div><h2>Data entry fields</h2><p class="sub">Use <b>Remove</b> to take a field out of the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form, table and exports for everyone, and <b>Add back</b> to return it; values already saved are kept. Switch on <b>Required</b> to make people fill a field in before saving. Click Save fields when done. A few fields the workflow depends on cannot be removed. The <b>Dashboard cards</b> column shows which cards use each field; use <b>Tag</b> to change that.</p></div></div>
+  <div class="panel"><div class="ph"><div><h2>Data entry fields</h2><p class="sub">Use <b>Remove</b> to take a field out of the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form, table and exports for everyone, and <b>Add back</b> to return it; values already saved are kept. Switch on <b>Required</b> to make people fill a field in before saving. Click Save fields when done. Fields the app's workflow relies on can be removed too; you'll be asked to confirm first. The <b>Dashboard cards</b> column shows which cards use each field; use <b>Tag</b> to change that.</p></div></div>
     <div class="scroll frwrap"><table class="tbl frt"><thead><tr><th>Field</th><th>Section</th><th class="c">Required</th><th>Dashboard cards</th><th class="n">In the form</th></tr></thead><tbody>${allF.map(([f,l])=>{const lockOn=(LOCK_ON[FSHEET]||[]).includes(f),lockReq=(LOCK_REQ[FSHEET]||[]).includes(f),on=isOn(f),c=cfOf(f);
       return`<tr class="${on?'':'off'}"><td><b>${esc(l)}</b>${c?' <span class="pill" style="--c:var(--mark)">Custom</span>':''}</td><td class="mut">${esc(grpOf(f)||'—')}</td>
       <td class="c">${lockReq?'<span class="mut">Always</span>':`<label class="sw"><input type="checkbox" data-freq="${f}"${isReq(f)?' checked':''}${on?'':' disabled'} aria-label="${esc(l)} required"><span></span></label>`}</td>
-      <td><div class="cpills">${cardsUsing(FSHEET,f).map(k=>`<span class="pill" style="--c:var(--mark)">${esc(cName(k))}</span>`).join('')||'<span class="mut">—</span>'}<button class="btn ghost sm" type="button" data-ftag="${f}" aria-label="Tag ${esc(l)} to dashboard cards">Tag</button></div></td>
+      <td><div class="cpills">${[...cardsUsing(FSHEET,f).map(k=>`<span class="pill" style="--c:var(--mark)">${esc(cName(k))}</span>`),...(FSHEET==='cand'?pipeUsing(f).map(k=>`<span class="pill" style="--c:var(--iv)" title="Data entry pipeline card">Pipeline · ${esc(pName(k))}</span>`):[])].join('')||'<span class="mut">—</span>'}<button class="btn ghost sm" type="button" data-ftag="${f}" aria-label="Tag ${esc(l)} to dashboard cards">Tag</button></div></td>
       <td class="n nw">${lockOn?'<span class="mut" title="The workflow needs this field">Always in the form</span>':on?`<button class="btn danger sm" type="button" data-foff="${f}" aria-label="Remove ${esc(l)} from the form">Remove</button>`:`<span class="mut" style="margin-right:6px">Removed</span><button class="btn ghost sm" type="button" data-fonb="${f}" aria-label="Add ${esc(l)} back">Add back</button>`}${c?` <button class="btn ghost sm" type="button" data-cfdel="${c.id}" title="Delete this custom field for good">Delete</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
     <div class="savebar"><span id="fcState">${FC.dirty?'<b class="dirty">Unsaved changes</b>':'Changes apply to everyone as soon as you save.'}</span><button class="btn" id="fcSave" type="button">Save fields</button></div></div>
   <div class="panel"><div class="ph"><div><h2>Who can see and change each field</h2><p class="sub">Choose, for every role, whether a field can be edited, only viewed, or is hidden. Admins can always edit everything. Required fields stay editable.</p></div></div>
@@ -2604,7 +2702,7 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       <div class="wide" id="cfOptW" hidden style="grid-column:1/-1"><label for="cfOpts">Dropdown options</label><input id="cfOpts" placeholder="One per comma, e.g. H1B, GC, US Citizen"></div>
       <div><label for="cfGrp">Show it in</label><select id="cfGrp">${GRPNAMES(FSHEET).map(g=>`<option${g==='Additional details'?' selected':''}>${esc(g)}</option>`).join('')}</select></div><div><label for="cfReq">Required</label><label class="sw" style="margin-top:9px"><input type="checkbox" id="cfReq"><span></span></label></div></div>
     <div class="mact"><button class="btn" id="cfAdd" type="button">Add field</button><span class="msg" id="cfMsg"></span></div></div>
-  <div class="panel"><h2>Dropdown options</h2><p class="sub">Pick any ${FSHEET==='cand'?'Candidate tracker':'Jobs'} field. Make it a <b>dropdown</b> and keep its list of choices here, or make it <b>free entry</b> so people type anything. Rejection reasons are here too. Choices marked Locked drive the workflow and stay in the list.</p>
+  <div class="panel"><h2>Dropdown options</h2><p class="sub">Pick any ${FSHEET==='cand'?'Candidate tracker':'Jobs'} field. Make it a <b>dropdown</b> and keep its list of choices here, or make it <b>free entry</b> so people type anything. Rejection reasons are here too. Choices marked Workflow are used by the app (for example to count stages); you can still rename or remove them.</p>
     <label class="sr" for="ddPick">Field</label><select id="ddPick">${ddFields(FSHEET).map(([f,l])=>`<option value="${f}"${DDK===f?' selected':''}>${esc(l)}</option>`).join('')}</select>
     <div class="tabs seg" id="ddMode" role="group" aria-label="Entry type" style="margin-top:10px"></div>
     <div id="ddBody"><div class="rjl" id="ddList" style="margin-top:10px"></div>
@@ -2617,11 +2715,11 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
   if(!DDV&&DDK){const f=fOf();DDV={list:[...ddChoices0(FSHEET,f)],mode:ddMode(FSHEET,f),lab:Object.assign({},ddLab(ddKey(FSHEET,f))),ren:{}}}
   let DDE=-1;
   const drawDD=()=>{const f=fOf(),key=ddKey(FSHEET,f),lk=DDLOCK[key]||[],work=f[2]==='sel'&&DDWORK.includes(f[4]);
-    $('ddMode').innerHTML=`<button type="button" data-ddm="list" aria-pressed="${DDV.mode==='list'}">Dropdown</button><button type="button" data-ddm="free" aria-pressed="${DDV.mode==='free'}"${work?' disabled title="The workflow needs this dropdown"':''}>Free entry</button>`;
+    $('ddMode').innerHTML=`<button type="button" data-ddm="list" aria-pressed="${DDV.mode==='list'}">Dropdown</button><button type="button" data-ddm="free" aria-pressed="${DDV.mode==='free'}"${work?' data-ddwork="1"':''}>Free entry</button>`;
     $('ddBody').hidden=DDV.mode!=='list';$('ddFree').hidden=DDV.mode==='list';
     $('ddList').innerHTML=DDV.list.length?DDV.list.map((v,i)=>{const L=lk.includes(v),shown=DDV.lab[v]||v;
       if(i===DDE)return`<div class="rjrow edit"><label class="sr" for="ddEd">New name for ${esc(shown)}</label><input id="ddEd" maxlength="80" value="${esc(shown)}"><span class="mv"><button class="btn sm" type="button" data-ddok="${i}">Save</button><button class="btn ghost sm" type="button" data-ddno>Cancel</button></span></div>`;
-      return`<div class="rjrow"><span>${esc(shown)}${L?` <span class="lock" title="The workflow uses this choice, so it can be renamed but not removed">Locked</span>`:''}${L&&DDV.lab[v]?` <small class="mut">stored as “${esc(v)}”</small>`:''}</span><span class="mv"><button class="btn ghost sm" type="button" data-dde="${i}" aria-label="Rename ${esc(shown)}">Edit</button><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(shown)} up"${i?'':' disabled'}>↑</button>${L?`<button class="btn ghost sm" type="button" disabled title="Locked: the workflow uses it" aria-label="${esc(shown)} cannot be removed">×</button>`:`<button class="btn ghost sm" type="button" data-ddx="${i}" aria-label="Remove ${esc(shown)}">×</button>`}</span></div>`}).join(''):'<p class="mut" style="margin:4px 0">No choices yet. Add the first one below.</p>'};
+      return`<div class="rjrow"><span>${esc(shown)}${L?` <span class="lock" title="The app's workflow uses this choice. Renaming changes only the name people see.">Workflow</span>`:''}${L&&DDV.lab[v]?` <small class="mut">stored as “${esc(v)}”</small>`:''}</span><span class="mv"><button class="btn ghost sm" type="button" data-dde="${i}" aria-label="Rename ${esc(shown)}">Edit</button><button class="btn ghost sm" type="button" data-ddu="${i}" aria-label="Move ${esc(shown)} up"${i?'':' disabled'}>↑</button><button class="btn ghost sm" type="button" data-ddx="${i}"${L?' data-ddwf="1"':''} aria-label="Remove ${esc(shown)}">×</button></span></div>`}).join(''):'<p class="mut" style="margin:4px 0">No choices yet. Add the first one below.</p>'};
   if(DDK)drawDD();$('ddPick').onchange=()=>{DDK=$('ddPick').value;DDV=null;DDE=-1;const f=fOf();DDV={list:[...ddChoices0(FSHEET,f)],mode:ddMode(FSHEET,f),lab:Object.assign({},ddLab(ddKey(FSHEET,f))),ren:{}};$('ddSave').hidden=true;$('ddMsg').textContent='';drawDD()};
   $('ddNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ddAdd').click()}};
   $('cfType').onchange=()=>$('cfOptW').hidden=$('cfType').value!=='sel';
@@ -2630,7 +2728,7 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
     if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
   b.onclick=async e=>{const t=e.target;const ftg=t.closest('[data-ftag]');if(ftg){tagField(FSHEET,ftg.dataset.ftag);return}const fs=t.closest('[data-fs]');if(fs){if((FRdirty||FC.dirty)&&!window.confirm('Leave without saving your changes?'))return;FSHEET=fs.dataset.fs;FR=null;FC=null;DDV=null;setFields();return}
     if(fs)DDV=null;
-    const fo=t.closest('[data-foff],[data-fonb]');if(fo){const f=fo.dataset.foff||fo.dataset.fonb;(FC.v[f]=FC.v[f]||{}).off=!!fo.dataset.foff;FC.dirty=true;setFields();return}
+    const fo=t.closest('[data-foff],[data-fonb]');if(fo){const f=fo.dataset.foff||fo.dataset.fonb,wn=(WFWARN[FSHEET]||{})[f];if(fo.dataset.foff&&wn&&!window.confirm(wn+' Saved values are kept. Remove it from the form anyway?'))return;(FC.v[f]=FC.v[f]||{}).off=!!fo.dataset.foff;FC.dirty=true;setFields();return}
     if(t.id==='fcSave'){const all=Object.assign({},S.cfg.fcfg||{},{[FSHEET]:FC.v});t.disabled=true;const{error}=await S.sb.from('app_settings').upsert({key:'field_config',value:all});t.disabled=false;if(error){toast(errMsg(error));return}S.cfg.fcfg=all;FC.dirty=false;S.ver++;toast('Fields saved');setFields();return}
     if(t.id==='frSave'){const rows=[];roles.forEach(r=>list.forEach(([f,,,req])=>{if(!req)rows.push({role_id:r.id,sheet:FSHEET,field:f,access:acc(r.id,f)})}));t.disabled=true;
       const{error}=await S.sb.from('field_rights').upsert(rows,{onConflict:'role_id,sheet,field'});t.disabled=false;if(error){toast(errMsg(error));return}FRdirty=false;$('frState').textContent='Saved. People with these roles get the change right away.';toast('Field rights saved')}
@@ -2647,10 +2745,10 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
       if(!nv){$('ddEd').focus();return}if(DDV.list.some((x,j)=>j!==i&&(DDV.lab[x]||x).toLowerCase()===nv.toLowerCase())){$('ddMsg').className='msg err';$('ddMsg').textContent='That choice is already in the list.';return}
       if(lk.includes(v)){if(nv===v)delete DDV.lab[v];else DDV.lab[v]=nv}else{DDV.list[i]=nv;if(v!==nv)DDV.ren[v]=nv}
       DDE=-1;$('ddMsg').textContent='';drawDD();$('ddSave').hidden=false;return}
-    const dm=t.closest('[data-ddm]');if(dm&&!dm.disabled){DDV.mode=dm.dataset.ddm;drawDD();$('ddSave').hidden=false}
+    const dm=t.closest('[data-ddm]');if(dm&&!dm.disabled){if(dm.dataset.ddwork&&DDV.mode!=='free'&&!window.confirm('The app uses the choices in this dropdown to move candidates or jobs through the workflow. With free entry, typed values that don\'t match those choices won\'t count in the pipeline. Make it free entry anyway?'))return;DDV.mode=dm.dataset.ddm;drawDD();$('ddSave').hidden=false}
     if(t.id==='ddAdd'){const v=$('ddNew').value.trim();if(v&&!DDV.list.some(x=>x.toLowerCase()===v.toLowerCase())){DDV.list.push(v);$('ddNew').value='';drawDD();$('ddSave').hidden=false;$('ddNew').focus()}}
     const du=t.closest('[data-ddu]');if(du){const i=+du.dataset.ddu,L=DDV.list;[L[i-1],L[i]]=[L[i],L[i-1]];drawDD();$('ddSave').hidden=false}
-    const dx=t.closest('[data-ddx]');if(dx){DDV.list.splice(+dx.dataset.ddx,1);drawDD();$('ddSave').hidden=false}
+    const dx=t.closest('[data-ddx]');if(dx){if(dx.dataset.ddwf&&!window.confirm(`The app's workflow uses “${DDV.list[+dx.dataset.ddx]}” (for example to count stages or client submittals). Records that already have it keep it. Remove it from the list anyway?`))return;DDV.list.splice(+dx.dataset.ddx,1);drawDD();$('ddSave').hidden=false}
     if(t.id==='ddSave'){const f=fOf(),key=ddKey(FSHEET,f);if(DDV.mode==='list'&&!DDV.list.length){$('ddMsg').className='msg err';$('ddMsg').textContent='Add at least one choice, or make it free entry.';return}
       const mode=Object.assign({},(S.cfg.dd||{})._mode||{},{[FSHEET+'.'+DDK]:DDV.mode}),labs=Object.assign({},(S.cfg.dd||{})._label||{},{[key]:DDV.lab});const all=Object.assign({},S.cfg.dd||{},{[key]:DDV.list,_mode:mode,_label:labs});const{error}=await S.sb.from('app_settings').upsert({key:'dropdowns',value:all});if(error){toast(errMsg(error));return}S.cfg.dd=all;if(key==='rejr')S.cfg.rejReasons=[...DDV.list];
       /* renamed choices: offer to update records that use the old name */
@@ -2747,7 +2845,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.19.1';
+const APP_VERSION='2026.12.19.2';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
