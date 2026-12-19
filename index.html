@@ -63,7 +63,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--n
 .cletter{display:inline-flex;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-weight:800;align-items:center;justify-content:center}
 .cefx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:18px!important;font-weight:600;width:100%;box-sizing:border-box;padding:12px 14px!important}
 .ckeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ckeys .btn{min-width:40px;font-weight:700}.ctok{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.cerr{color:var(--rj);font-weight:600}.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}.cok{color:var(--cs);font-weight:700}
+.cerr{color:var(--rj);font-weight:600}.wksub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 14px}.wksub>span{font-size:13px;font-weight:600;margin-right:2px}.wksub button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.wksub button b{color:var(--mut);font-weight:700}.wksub button[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:#fff}.wksub button[aria-pressed="true"] b{color:#fff}.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}.cok{color:var(--cs);font-weight:700}
 .ctag{display:flex;flex-direction:column;max-height:360px;overflow:auto}.ctag label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-weight:600}.ctag label span{flex:1}.ctag input{width:18px;height:18px}
 </style>
 <script>
@@ -870,14 +870,21 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.19.2",
+ "version": "2026.12.19.3",
  "items": [
-  "Dashboard cards: a new Data entry pipeline cards tab. Choose which candidates each card above the Candidate tracker counts (any field and value, plus which date puts them in the period), add your own pipeline cards, or hide ones you don't use.",
-  "Fields are fully customizable: every field can be removed from the form or made optional, any dropdown can be free entry, and workflow choices can be removed. You're asked to confirm when the app's workflow uses the field or choice.",
-  "Submission route and Time zone now appear in Dropdown options, so their choices can be edited.",
-  "New rule for cards: Field is one of (several values separated by commas). Settings › Fields shows pipeline cards in the Dashboard cards column, and Tag can add fields to them."
+  "Data entry: when you pick a pipeline card, a row of sub-category buttons can appear under the cards, one per value with its count (for example each rejection reason under Rejected). Click one to filter the table; All clears it.",
+  "Settings › Dashboard cards › Data entry pipeline cards: choose the field for each card's sub-category buttons, or Don't show. Rejected starts with Rejection reason and Client Submittals with Current stage; the rest start off."
  ],
  "releases": [
+  {
+   "version": "2026.12.19.3",
+   "date": "Dec 19, 2026",
+   "new": [
+    "Data entry: when you pick a pipeline card, a row of sub-category buttons can appear under the cards, one per value with its count (for example each rejection reason under Rejected). Click one to filter the table; All clears it.",
+    "Settings › Dashboard cards › Data entry pipeline cards: choose the field for each card's sub-category buttons, or Don't show. Rejected starts with Rejection reason and Client Submittals with Current stage; the rest start off."
+   ],
+   "fixed": []
+  },
   {
    "version": "2026.12.19.2",
    "date": "Dec 19, 2026",
@@ -1944,7 +1951,7 @@ function downloadFile(fn,data){if(noDL())return;const u=URL.createObjectURL(new 
 
 /* ================= DATA ENTRY ================= */
 const ETABS=[['cand','Candidate tracker'],['jobs','Jobs'],['act','CPF tracker']];
-let entryBuilt=null,editing=null,eQ='',eStat='',eRoute='',eWk='',actDate=today();
+let entryBuilt=null,editing=null,eQ='',eStat='',eRoute='',eWk='',eSub=null,actDate=today();
 const SRCH='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3 3"/></svg>';
 function buildEntry(){const tabs=ETABS.filter(([k])=>can(k));if(!tabs.some(t=>t[0]===P.entry))P.entry=tabs[0]?tabs[0][0]:'cand';entryBuilt=P.entry;
   $('etabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-et="${k}" aria-selected="${k===P.entry}">${l}</button>`).join('');
@@ -1962,7 +1969,7 @@ function buildEntry(){const tabs=ETABS.filter(([k])=>can(k));if(!tabs.some(t=>t[
 $('eNewCand').onclick=()=>openDrawer('cand',null);$('eNewJob').onclick=()=>openDrawer('jobs',null);$('eAll').onclick=exportAll;
 function refreshEntry(){if(P.entry==='cand')refreshCand();else refreshGeneric()}
 function buildCand(){const k='cand',b=$('entryBody');
-  b.innerHTML=`<div class="pipeh"><b id="wkLbl"></b><span class="mut" id="wkRng"></span></div><div class="wk" id="wkCards" role="group" aria-label="Pipeline"></div><div id="stgChip"></div>
+  b.innerHTML=`<div class="pipeh"><b id="wkLbl"></b><span class="mut" id="wkRng"></span></div><div class="wk" id="wkCards" role="group" aria-label="Pipeline"></div><div class="wksub" id="wkSub" role="group" aria-label="Filter the picked card" hidden></div><div id="stgChip"></div>
   <div class="etool"><div class="search">${SRCH}<input id="eSearch" type="search" placeholder="Search candidate, client, job, recruiter" aria-label="Search" value="${esc(eQ)}"></div><label class="sr" for="eRoute">Route</label><select id="eRoute">${opt(O.route,'All routes',eRoute)}</select>
   <div class="sp">${isAdmin()?'<button class="btn ghost sm" id="eCols" type="button" title="Choose and arrange the table columns for everyone">Columns</button>':''}${can(k,'import')?'<button class="btn ghost sm" id="eImp" type="button">Import from Excel</button>':''}${can(k,'export')?'<button class="btn ghost sm" id="eDl" type="button">Download CSV</button>':''}</div></div>
   <div class="tcard"><div class="scroll" id="eTbl"></div><div class="tfoot" id="eCount"></div></div>`;
@@ -2009,7 +2016,13 @@ const pC=(field,op,val)=>({field,op,val:val||''});
 const PIPEDEF={am:{conds:[],by:'amSubDate'},scr:{conds:[pC('stage','eq','Screening scheduled')],by:'__stage'},pend:{conds:[pC('stage','eq','Pending feedback')],by:''},
   cs:{conds:[pC('stage','in','Ready to submit, Submitted to client')],by:'__stage'},int:{conds:[pC('stage','eq','Interview')],by:'__stage'},off:{conds:[pC('stage','eq','Offer')],by:'__stage'},
   st:{conds:[pC('stage','eq','Placed')],by:'__stage'},rej:{conds:[pC('stage','in','Rejected, Client rejected, Backout')],by:'__stage'}};
-const PD=()=>{const d=(S.cfg.dcards||{}).pipe||{};return{over:d.over||{},cards:Array.isArray(d.cards)?d.cards:[],hidden:Array.isArray(d.hidden)?d.hidden:[]}};
+const PD=()=>{const d=(S.cfg.dcards||{}).pipe||{};return{over:d.over||{},cards:Array.isArray(d.cards)?d.cards:[],hidden:Array.isArray(d.hidden)?d.hidden:[],sub:d.sub&&typeof d.sub==='object'?d.sub:{}}};
+/* sub-category buttons: when a card is picked, a row of buttons splits its candidates by one field ('' = don't show) */
+const PSUBDEF={rej:'rejectReason',cs:'stage'};
+const pSub=k=>{const m=PD().sub;return Object.prototype.hasOwnProperty.call(m,k)?m[k]:(PSUBDEF[k]||'')};
+const pSubFields=()=>cFields('cand').filter(f=>['sel','text','bool','client'].includes(f[2])&&!['candidate','comments','remarks'].includes(f[0]));
+const pSubOpts=()=>[['',"Don't show"],...pSubFields().map(f=>[f[0],f[1]])];
+const pSubVal=(c,f)=>{const v=f==='stage'?c.stage:getv(c,f);return typeof v==='boolean'?(v?'Yes':'No'):String(v??'').trim()};
 const pSpec=k=>{const D=PD();if(k.startsWith('p_'))return D.cards.find(c=>'p_'+c.id===k)||null;if(D.over[k])return D.over[k];const b=PCARD.find(x=>x[0]===k),d=PIPEDEF[k];return b&&d?Object.assign(JSON.parse(JSON.stringify(d)),{name:b[1],color:b[2],dflt:true}):null};
 const pKeys=()=>[...PCARD.map(x=>x[0]),...PD().cards.map(c=>'p_'+c.id)];
 const pName=k=>(pSpec(k)||{}).name||k;
@@ -2028,16 +2041,16 @@ const ctabs=()=>`<div class="tabs seg" style="margin-bottom:14px" role="group" a
 async function savePD(pipe){const D=Object.assign({},JSON.parse(JSON.stringify(S.cfg.dcards||{})),{pipe});return saveDC(D)}
 function pipeList(){const b=$('setBody'),D=PD();
   const row=k=>{const sp=pSpec(k),x=k.startsWith('p_'),hid=D.hidden.includes(k),bad=!!pErr(sp),type=x?'<span class="pill" style="--c:var(--cs)">Custom</span>':D.over[k]?'<span class="pill" style="--c:var(--pf)">Edited</span>':'<span class="pill">Built-in</span>';
-    return`<tr class="${hid?'off':''}"><td><span class="pdot" style="--c:${sp.color||'var(--mark)'}"></span><b>${esc(sp.name||k)}</b>${bad?' <span class="pill" style="--c:var(--rj)">Needs fixing</span>':''}</td><td>${esc(pDesc(sp))}</td><td>${type}</td>
+    return`<tr class="${hid?'off':''}"><td><span class="pdot" style="--c:${sp.color||'var(--mark)'}"></span><b>${esc(sp.name||k)}</b>${bad?' <span class="pill" style="--c:var(--rj)">Needs fixing</span>':''}</td><td>${esc(pDesc(sp))}</td><td><select data-psub="${k}" aria-label="Sub-category buttons for ${esc(sp.name||k)}">${opt2(pSubOpts(),pSub(k))}</select></td><td>${type}</td>
     <td class="n nw"><button class="btn ghost sm" type="button" data-phide="${k}">${hid?'Show':'Hide'}</button> <button class="btn ghost sm" type="button" data-pe="${k}">Edit</button>${x?` <button class="btn danger sm" type="button" data-pdel="${k}">Delete</button>`:D.over[k]?` <button class="btn ghost sm" type="button" data-prst="${k}">Reset</button>`:''}</td></tr>`};
-  b.innerHTML=`${ctabs()}<div class="panel"><div class="ph"><div><h2>Data entry pipeline cards</h2><p class="sub">The cards above the Candidate tracker table. Each card counts the candidates that match its rules in the period picked at the top; clicking a card lists them. Choose the fields and values each card looks at, add your own cards, or hide ones you don't use.</p></div>
+  b.innerHTML=`${ctabs()}<div class="panel"><div class="ph"><div><h2>Data entry pipeline cards</h2><p class="sub">The cards above the Candidate tracker table. Each card counts the candidates that match its rules in the period picked at the top; clicking a card lists them. <b>Sub-category buttons</b> add a row of filter buttons under a picked card, one per value of the field you choose (for example Rejection reason), or none. Choose the fields and values each card looks at, add your own cards, or hide ones you don't use.</p></div>
     <div class="mact" style="margin:0"><button class="btn" type="button" id="pNew">+ New pipeline card</button></div></div>
-    <div class="scroll"><table class="tbl"><thead><tr><th>Card</th><th>Counts</th><th>Type</th><th class="n"></th></tr></thead><tbody>${pKeys().map(row).join('')}</tbody></table></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Card</th><th>Counts</th><th>Sub-category buttons</th><th>Type</th><th class="n"></th></tr></thead><tbody>${pKeys().map(row).join('')}</tbody></table></div>
     <p class="cnote" style="margin-top:10px">Built-in cards keep the app's own rules until you edit them (Screening Scheduled and Pending Feedback also watch for overdue status updates); <b>Reset</b> puts them back.</p></div>`;
-  b.oninput=b.onchange=null;
+  b.oninput=null;b.onchange=async e=>{const t=e.target;if(P.set!=='cards'||PEDIT||!t.dataset.psub)return;const p=JSON.parse(JSON.stringify(PD()));p.sub[t.dataset.psub]=t.value;if(await savePD(p))toast(t.value?'Sub-category buttons on':'Sub-category buttons off')};
   b.onclick=async e=>{if(P.set!=='cards')return;const t=e.target;const ct=t.closest('[data-ct]');if(ct){CTAB=ct.dataset.ct;CE=null;PEDIT=null;setCards();return}
-    if(t.id==='pNew'){PEDIT={k:null,w:{name:'',color:'var(--mark)',conds:[pC('stage','eq','')],by:'__stage'},dirty:false};peRender();return}
-    const pe=t.closest('[data-pe]');if(pe){const sp=pSpec(pe.dataset.pe),w=JSON.parse(JSON.stringify(sp)),dflt=!!w.dflt;delete w.dflt;PEDIT={k:pe.dataset.pe,w,dirty:false,dflt};peRender();return}
+    if(t.id==='pNew'){PEDIT={k:null,w:{name:'',color:'var(--mark)',conds:[pC('stage','eq','')],by:'__stage'},dirty:false,sub:''};peRender();return}
+    const pe=t.closest('[data-pe]');if(pe){const sp=pSpec(pe.dataset.pe),w=JSON.parse(JSON.stringify(sp)),dflt=!!w.dflt;delete w.dflt;PEDIT={k:pe.dataset.pe,w,dirty:false,dflt,sub:pSub(pe.dataset.pe)};peRender();return}
     const ph=t.closest('[data-phide]');if(ph){const k=ph.dataset.phide,p=JSON.parse(JSON.stringify(PD()));p.hidden=p.hidden.includes(k)?p.hidden.filter(x=>x!==k):[...p.hidden,k];if(await savePD(p)){toast(p.hidden.includes(k)?'Card hidden':'Card shown');pipeList()}return}
     const rs=t.closest('[data-prst]');if(rs){const k=rs.dataset.prst;confirmBox(`Put "${pName(k)}" back to the app's own rules?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));delete p.over[k];if(!await savePD(p))return false;toast('Card reset');pipeList()},'Reset');return}
     const dl=t.closest('[data-pdel]');if(dl){const k=dl.dataset.pdel;confirmBox(`Delete the pipeline card "${pName(k)}"?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));p.cards=p.cards.filter(c=>'p_'+c.id!==k);p.hidden=p.hidden.filter(x=>x!==k);if(!await savePD(p))return false;toast('Card deleted');pipeList()},'Delete');return}}}
@@ -2058,19 +2071,21 @@ function peRender(){const b=$('setBody'),w=PEDIT.w,fl=cFields('cand'),x=!PEDIT.k
     <button class="btn ghost sm" type="button" id="peAdd" style="margin-top:8px">+ Add rule</button>
     <h3 class="ceh">Period</h3><label for="peBy">Which date puts a candidate in the period picked at the top</label>
     <select id="peBy">${opt2([...PBY,...cDateF('cand').map(z=>[z[0],z[1]]),['','Ignore the period (everyone right now)']],w.by||'')}</select>
+    <h3 class="ceh">Sub-category buttons</h3><label for="peSub">When someone picks this card, show filter buttons for</label>
+    <select id="peSub">${opt2(pSubOpts(),PEDIT.sub)}</select><p class="cnote">One button per value, with its count, plus All. Choose Don't show for no buttons.</p>
     ${PEDIT.k&&!x&&!PEDIT.dflt?'<p style="margin-top:14px"><button class="btn ghost sm" type="button" id="peReset">Reset to the app\'s own rules</button></p>':''}
   </div><aside class="ceprev" id="pePrev" aria-live="polite"></aside></div></div>`;
-  b.oninput=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;if(t.id==='peName')w.name=t.value;else if(t.dataset.pk==='val')w.conds[+t.closest('[data-ci]').dataset.ci].val=t.value;else return;PEDIT.dirty=true;clearTimeout(ceT);ceT=setTimeout(pePreview,200)};
-  b.onchange=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;PEDIT.dirty=true;if(t.id==='peCol')w.color=t.value;else if(t.id==='peBy')w.by=t.value;
+  b.oninput=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;if(t.id==='peName')w.name=t.value;else if(t.dataset.pk==='val')w.conds[+t.closest('[data-ci]').dataset.ci].val=t.value;else return;PEDIT.rd=true;PEDIT.dirty=true;clearTimeout(ceT);ceT=setTimeout(pePreview,200)};
+  b.onchange=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;PEDIT.dirty=true;if(t.id!=='peSub')PEDIT.rd=true;if(t.id==='peSub'){PEDIT.sub=t.value;return}if(t.id==='peCol')w.color=t.value;else if(t.id==='peBy')w.by=t.value;
     else if(t.tagName==='SELECT'&&t.dataset.pk){const c=w.conds[+t.closest('[data-ci]').dataset.ci];c[t.dataset.pk]=t.value;if(t.dataset.pk==='field')c.val='';peRender();return}else return;pePreview()};
   b.onclick=async e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;
     if(t.id==='peBack'||t.id==='peCancel'){if(PEDIT.dirty&&!window.confirm('Leave without saving this card?'))return;PEDIT=null;pipeList();return}
-    if(t.id==='peAdd'){w.conds.push(pC('stage','eq',''));PEDIT.dirty=true;peRender();return}
-    const dx=t.closest('[data-cdx]');if(dx){w.conds.splice(+dx.dataset.cdx,1);PEDIT.dirty=true;peRender();return}
+    if(t.id==='peAdd'){w.conds.push(pC('stage','eq',''));PEDIT.dirty=PEDIT.rd=true;peRender();return}
+    const dx=t.closest('[data-cdx]');if(dx){w.conds.splice(+dx.dataset.cdx,1);PEDIT.dirty=PEDIT.rd=true;peRender();return}
     if(t.id==='peReset'){const k=PEDIT.k;confirmBox(`Put "${pName(k)}" back to the app's own rules?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));delete p.over[k];if(!await savePD(p))return false;PEDIT=null;toast('Card reset');pipeList()},'Reset');return}
     if(t.id==='peSave'){w.name=String(w.name||'').trim();if(!w.name){toast('Give the card a name.');return}const er=pErr(w);if(er){toast(er);return}
       const p=JSON.parse(JSON.stringify(PD())),o={name:w.name,color:w.color||'var(--mark)',conds:(w.conds||[]).map(c=>({field:c.field,op:c.op,val:String(c.val??'').trim()})),by:w.by||''};
-      if(x){if(PEDIT.k){o.id=PEDIT.k.slice(2);const i=p.cards.findIndex(c=>'p_'+c.id===PEDIT.k);if(i>=0)p.cards[i]=o;else p.cards.push(o)}else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.cards.push(o)}}else p.over[PEDIT.k]=o;
+      if(!x&&PEDIT.dflt&&!PEDIT.rd){}else if(x){if(PEDIT.k){o.id=PEDIT.k.slice(2);const i=p.cards.findIndex(c=>'p_'+c.id===PEDIT.k);if(i>=0)p.cards[i]=o;else p.cards.push(o)}else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.cards.push(o)}}else p.over[PEDIT.k]=o;p.sub[x?'p_'+o.id:PEDIT.k]=PEDIT.sub||'';
       t.disabled=true;const ok=await savePD(p);t.disabled=false;if(!ok)return;PEDIT=null;toast('Pipeline card saved');pipeList()}};
   pePreview()}
 function pePreview(){const el=$('pePrev');if(!el||!PEDIT)return;const w=PEDIT.w,er=pErr(w),F=getF(),rg=tRg(),V=view(),inS=V.cand.filter(c=>okF(sc('cand',c),F));
@@ -2122,10 +2137,16 @@ function refreshCand(){if(!$('eTbl'))return;const V=view(),q=eQ.trim().toLowerCa
   const PC=PCARDS();if(eWk&&!PC.some(x=>x[0]===eWk))eWk='';$('wkCards').innerHTML=PC.map(([k,l,col,fn,ds])=>{const n=inScope.filter(c=>fn(c,rg)).length;return`<button type="button" data-wkc="${k}" aria-pressed="${eWk===k}" style="--c:${col}"${ds?` title="${esc(ds)}"`:k==='pend'?' title="Everyone still waiting for feedback, whatever the period"':''}><span><i></i>${l}</span><b>${n}</b>${k==='pend'&&!ds?'<small>waiting now</small>':''}</button>`}).join('');
   $('stgChip').innerHTML=eStat?`<button type="button" class="fchip" data-stg="">Stage: ${esc(eStat)} <span aria-hidden="true">×</span></button>`:'';
   const wf=PC.find(x=>x[0]===eWk);
-  const base=inScope.filter(c=>(wf?wf[3](c,rg):activeIn(c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
+  const base0=inScope.filter(c=>(wf?wf[3](c,rg):activeIn(c,rg))&&(!eStat||c.stage===eStat)&&(!eRoute||c.route===eRoute)&&(!q||['candidate','endClient','jobTitle','recruiter','leader','accountManager','comments','rejectReason'].some(f=>String(c[f]??'').toLowerCase().includes(q))));
+  const subF=wf?pSub(wf[0]):'',subEl=$('wkSub');let base=base0;
+  if(subEl){if(subF&&pSubFields().some(f=>f[0]===subF)){const g={};base0.forEach(c=>{const v=pSubVal(c,subF);g[v]=(g[v]||0)+1});const vals=Object.keys(g).sort((a,b)=>g[b]-g[a]||a.localeCompare(b));
+      if(eSub!=null&&!(eSub in g))eSub=null;if(eSub!=null)base=base0.filter(c=>pSubVal(c,subF)===eSub);
+      const lab=v=>v===''?'Not set':esc(subF==='stage'?v:ddShow('cand',subF,v));
+      subEl.innerHTML=`<span class="mut">${esc(cFLab('cand',subF))}:</span><button type="button" data-wks="\u0000all" aria-pressed="${eSub==null}">All <b>${base0.length}</b></button>${vals.map(v=>`<button type="button" data-wks="${esc(v)}" aria-pressed="${eSub===v}">${lab(v)} <b>${g[v]}</b></button>`).join('')}`;subEl.hidden=false}
+    else{eSub=null;subEl.hidden=true;subEl.innerHTML=''}}
   const rows=base.sort((a,b)=>(DUE.has(b.id)?1:0)-(DUE.has(a.id)?1:0)||String(b.amSubDate||'').localeCompare(String(a.amSubDate||''))||(b.updatedAt||0)-(a.updatedAt||0));
   const cols=candCols(),C=CCOLS();
-  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+' · '+perLabel().toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
+  $('eCount').textContent=`${rows.length} of ${inScope.length} candidates${wf?' · '+wf[1]+(eSub!=null?' · '+(eSub||'Not set'):'')+' · '+perLabel().toLowerCase():''}${DUE.size?' · '+DUE.size+' need a status update':''}${V.sample?' · sample data is read-only':ed?' · click a row to update it':' · click a row for details'}`;
   $('eTbl').innerHTML=rows.length?`<table class="tbl sortable"><thead><tr>${cols.map(k=>`<th>${esc(C[k][0])}</th>`).join('')}</tr></thead><tbody>${rows.slice(0,600).map(c=>`<tr class="click${DUE.has(c.id)?' due':''}" data-row="${esc(c.id)}" tabindex="0">${cols.map(k=>`<td class="${k==='next'||k==='comments'||k==='remarks'?'wrap':''}">${C[k][1](c,ed)}</td>`).join('')}</tr>`).join('')}</tbody></table>${rows.length>600?'<p class="sub" style="padding:10px 14px">Showing the newest 600. Search to narrow down.</p>':''}`
     :`<div class="empty"><b>${inScope.length?'Nothing here':'No candidates yet'}</b>${inScope.length?'Pick another card or period, or clear the search.':can('cand','edit')?'Use “+ New candidate” when an account manager approves a profile, or import from Excel.':''}</div>`}
 function vmsDialog(id){const c=view().cand.find(x=>x.id===id),raw=S.D.cand[id];if(!c||!raw)return;
@@ -2147,7 +2168,8 @@ function refreshGeneric(){const k=P.entry,s=SCH[k];if(!s||!$('eTbl'))return;cons
   $('eTbl').innerHTML=rows.length?`<table class="tbl"><thead><tr>${cols0.map(c=>`<th class="${nm.includes(c)?'n':''}">${esc(LBL[c])}</th>`).join('')}<th>Last change</th></tr></thead><tbody>${rows.slice(0,500).map(r=>`<tr class="click" data-row="${esc(r.id)}" tabindex="0">${cols0.map(c=>`<td class="${nm.includes(c)?'n':''}">${cell(r,c)}</td>`).join('')}<td class="nw mut">${r.updatedAt?fmtET(r.updatedAt,{month:'short',day:'numeric'}):'—'}<small>${esc((S.profiles[r.by]||{}).display_name||'')}</small></td></tr>`).join('')}</tbody></table>${rows.length>500?'<p class="sub" style="padding:10px 14px">Showing the newest 500. Search to narrow down.</p>':''}`
     :`<div class="empty"><b>${V[k].length?'Nothing matches':'No '+s.name.toLowerCase()+' yet'}</b>${V[k].length?'Try a different search or status.':can(k,'edit')?'Use “+ New '+s.one+'” or import from Excel.':''}</div>`}
 $('entryBody').addEventListener('click',e=>{const sg=e.target.closest('[data-stg]');if(sg){eStat=sg.dataset.stg;refreshEntry();return}
-  const wk=e.target.closest('[data-wkc]');if(wk){eWk=eWk===wk.dataset.wkc?'':wk.dataset.wkc;eStat='';refreshEntry();return}
+  const wk=e.target.closest('[data-wkc]');if(wk){eWk=eWk===wk.dataset.wkc?'':wk.dataset.wkc;eStat='';eSub=null;refreshEntry();return}
+  const ws=e.target.closest('[data-wks]');if(ws){eSub=ws.dataset.wks==='\u0000all'?null:ws.dataset.wks;refreshEntry();return}
   const pe=e.target.closest('[data-eper]');if(pe){P.ePer2=pe.dataset.eper;saveP();refreshEntry();return}
   const vb=e.target.closest('[data-vms]');if(vb){e.stopPropagation();vmsDialog(vb.dataset.vms);return}
   const tr=e.target.closest('[data-row]');if(tr)rowOpen(tr.dataset.row)});
@@ -2845,7 +2867,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.19.2';
+const APP_VERSION='2026.12.19.3';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
