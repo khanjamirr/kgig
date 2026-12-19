@@ -42,6 +42,29 @@ input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--n
 .scroll{overflow-x:auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* dashboard card mapping */
+.fxb{font-family:inherit;font-style:italic;font-weight:800;font-size:12px;line-height:1;color:var(--mark);background:color-mix(in srgb,var(--mark) 12%,transparent);border:0;border-radius:7px;padding:4px 7px;cursor:pointer;min-width:24px;min-height:22px}
+.fxb:hover{background:color-mix(in srgb,var(--mark) 22%,transparent)}
+.fxbox{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.fxc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--soft);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.cpills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cegrid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.cemain{flex:999 1 620px;min-width:0}
+.ceprev{flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:12px;position:sticky;top:120px}
+.ceprev .card{padding:14px 16px}
+.ceh{font-size:16px;font-weight:800;margin:22px 0 4px}
+.clbl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:6px;text-transform:none}
+.ceprev .clbl{text-transform:uppercase;letter-spacing:.05em}
+.cshow{display:flex;flex-wrap:wrap;gap:18px}.cshow label{display:flex;align-items:center;gap:8px;font-weight:600;min-height:32px}
+.cvlist{display:flex;flex-direction:column;gap:10px;margin-top:10px}.cvrow{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.cvrow .cletter{margin-top:22px;flex:none}.cvrow>[data-vdel]{margin-top:20px;flex:none}.cvfs{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cvf{display:flex;flex-direction:column;gap:4px;margin:0}.cvf>span{font-size:12px;font-weight:700;color:var(--mut)}.cvf input,.cvf select{width:100%;min-width:0;box-sizing:border-box}
+.cletter{display:inline-flex;width:30px;height:30px;border-radius:9px;background:var(--c);color:#fff;font-weight:800;align-items:center;justify-content:center}
+.cefx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:18px!important;font-weight:600;width:100%;box-sizing:border-box;padding:12px 14px!important}
+.ckeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ckeys .btn{min-width:40px;font-weight:700}.ctok{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.cerr{color:var(--rj);font-weight:600}.cok{color:var(--cs);font-weight:700}
+.ctag{display:flex;flex-direction:column;max-height:360px;overflow:auto}.ctag label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-weight:600}.ctag label span{flex:1}.ctag input{width:18px;height:18px}
 </style>
 <script>
 /* ===== Connect to your Supabase project =====
@@ -847,11 +870,25 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
-"version": "2026.12.16.5",
+"version": "2026.12.19.1",
 "items": [
-"Dropdown options: rename any choice with Edit. Locked choices can be renamed too; renaming offers to update records that use the old name."
+"Dashboard cards (Settings, admins only): map any card to data entry fields and give it its own formula. Built-in cards can be changed and reset; you can also add your own cards.",
+"Card editor: values A, B, C\u2026 count, add up or average a field, with a filter and the date that puts them in the period. The formula is checked as you type, and a live preview shows the result on real data.",
+"Settings \u203a Fields: a new Dashboard cards column shows which cards use each field. Use Tag to add a field to cards or take it off.",
+"Overview: edited and custom cards show a small \u0192 button that explains how the number is worked out. Custom cards also appear in the trend charts. A card whose field was removed shows Needs fixing instead of a wrong number."
 ],
 "releases": [
+{
+"version": "2026.12.19.1",
+"date": "Dec 19, 2026",
+"new": [
+"Dashboard cards (Settings, admins only): map any card to data entry fields and give it its own formula. Built-in cards can be changed and reset; you can also add your own cards.",
+"Card editor: values A, B, C\u2026 count, add up or average a field, with a filter and the date that puts them in the period. The formula is checked as you type, and a live preview shows the result on real data.",
+"Settings \u203a Fields: a new Dashboard cards column shows which cards use each field. Use Tag to add a field to cards or take it off.",
+"Overview: edited and custom cards show a small \u0192 button that explains how the number is worked out. Custom cards also appear in the trend charts. A card whose field was removed shows Needs fixing instead of a wrong number."
+],
+"fixed": []
+},
 {
 "version": "2026.12.16.5",
 "date": "Dec 16, 2026",
@@ -1204,7 +1241,7 @@ async function loadTeam(){const[l,r,p,s,cl,cf,mg]=await Promise.all([fetchAll('l
   S.cfg.managers=mg.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.clients=cl.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.name).localeCompare(String(b.name))).map(x=>x.name);
   S.cfg.roster=(l.length||r.length||p.length)?{leaders:Object.fromEntries(l.map(x=>[x.name,x.manager||''])),recs:Object.fromEntries(r.map(x=>[x.name,{lead:x.leader||'',pod:x.pod||''}])),pods:p.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).map(x=>x.name)}:{leaders:{},recs:{},pods:[]};
-  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const dd=s.find(x=>x.key==='dropdowns');S.cfg.dd=dd&&dd.value||{};const fc=s.find(x=>x.key==='field_config');S.cfg.fcfg=fc&&fc.value||{};const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;MEc=null;fillFilters()}
+  const t=s.find(x=>x.key==='targets');S.cfg.targets=t?t.value:null;const dd=s.find(x=>x.key==='dropdowns');S.cfg.dd=dd&&dd.value||{};const fc=s.find(x=>x.key==='field_config');S.cfg.fcfg=fc&&fc.value||{};const rr=s.find(x=>x.key==='reject_reasons');S.cfg.rejReasons=rr&&rr.value&&Array.isArray(rr.value.list)?rr.value.list:null;const cc=s.find(x=>x.key==='cand_columns');S.cfg.candCols=cc&&cc.value&&Array.isArray(cc.value.order)?cc.value.order:null;const dc=s.find(x=>x.key==='dash_cards');S.cfg.dcards=dc&&dc.value||null;try{syncCards()}catch(e){console.error(e)}MEc=null;fillFilters()}
 async function loadProfiles(){try{const ps=await fetchAll('profiles','id,display_name,email,person_name,active');S.profiles=Object.fromEntries(ps.map(p=>[p.id,p]))}catch(e){}}
 async function loadAll(){setSync('','Loading');await Promise.all([...KINDS.map(loadKind),loadTeam(),loadProfiles(),S.sb.rpc('has_any_data').then(r=>{S.anyData=!!(r&&r.data)},()=>{})]);S.ready=true;setSync('ok','Live');bump()}
 const hasData=()=>KINDS.some(k=>Object.keys(S.D[k]).length);
@@ -1321,6 +1358,7 @@ function M(F,rg){const V=view(),T=today(),m={cpf:0,jw:0,am:0,ec:0,int:0,off:0,st
   const pr=presDays(F,rg,'<=');m.wd=pr.wd;m.pres=pr.pres;m.ab=pr.ab;m.hc=pr.wd?pr.pres/pr.wd:0;m.wk=Math.max(1,pr.wd/5);
   m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.cpfr=m.hc?m.cpfw/m.hc:0;m.ecr=m.hc?m.ecw/m.hc:0;/* approval rate: client submittals out of AM screens in the period */
   m.apr=m.am?Math.round(m.ec/m.am*100):0;
+  applyCards(m,F,rg);
   return m}
 const activeSpread=F=>view().plc.filter(r=>okF(sc('plc',r),F)&&(r.status==='Started'||r.status==='Active')&&r.type!=='FTE').reduce((a,r)=>a+num(r.spread),0);
 const weekRg=w=>{const a=addD(monday(etDate()),-7*w);return[iso(a),iso(addD(a,6))]};
@@ -1461,8 +1499,8 @@ function ovCtx(){const F=getF(),rg=curRg(),rgp=prevRg(),V=view(),T=today();
   return c}
 const LIM={S:3,M:5,L:10};
 const dchip=c=>(k)=>'';
-const fmtK=(k,v)=>k==='apr'?(v||0)+'%':['hc','cpfw','ecw','cpfr','ecr'].includes(k)?fmt1(v):(v||0).toLocaleString();
-function chipOf(c,k){if(PER.u==='all')return'';const d=c.m[k]-c.mp[k],e=Math.abs(d)<.05;return `<span class="dchip ${e?'':d>0?'up':'dn'}" title="${fmtK(k,c.mp[k])} in the ${prevLabel()}">${e?'→':d>0?'↑':'↓'} ${k==='apr'?Math.abs(d)+' pts':fmt1(Math.abs(d))} vs ${prevLabel()}</span>`}
+const fmtK=(k,v)=>CFMT[k]?fmtC(CFMT[k],v||0):k==='apr'?(v||0)+'%':['hc','cpfw','ecw','cpfr','ecr'].includes(k)?fmt1(v):(v||0).toLocaleString();
+function chipOf(c,k){if(PER.u==='all')return'';const d=c.m[k]-c.mp[k],e=Math.abs(d)<.05;return `<span class="dchip ${e?'':d>0?'up':'dn'}" title="${fmtK(k,c.mp[k])} in the ${prevLabel()}">${e?'→':d>0?'↑':'↓'} ${k==='apr'||CFMT[k]==='pct'?fmt1(Math.abs(d))+' pts':CFMT[k]==='money'?money(Math.abs(d)):fmt1(Math.abs(d))} vs ${prevLabel()}</span>`}
 function sparkMini(vals){const mx=Math.max(1,...vals),n=vals.length,pts=vals.map((v,i)=>`${(i/(n-1||1)*100).toFixed(1)},${(30-v/mx*26).toFixed(1)}`).join(' ');return `<svg class="smini" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,32 ${pts} 100,32" fill="color-mix(in srgb,var(--mark) 10%,transparent)"/><polyline points="${pts}" fill="none" stroke="var(--mark)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function kpiCard(k,lab,feat,note){return{t:lab,def:'S',feat,metric:k,r:(c,sz)=>{const vals=c.weeks().map(w=>w[k]);let h=`<div class="kt"><div><div class="big">${fmtK(k,c.m[k])}</div>${chipOf(c,k)}</div>${sz==='S'?sparkMini(vals):''}</div>${note?`<div class="cnote">${note(c)}</div>`:''}`;
   if(sz!=='S')h+=spark(vals)+`<div class="cnote">Last 8 ${SU()}s</div>`;
@@ -1547,8 +1585,246 @@ const GO={i_cpfp:()=>goEntry('act'),i_ecp:()=>goRoute('progress'),i_stp:()=>goRo
 const GOLBL={i_cpfp:'Open the CPF tracker',i_ecp:'Open team progress',i_stp:'Open team progress',i_vms:'Open the tracker',i_stale:'Open jobs',i_feedback:'Open the action center',i_intupd:'Open the tracker',i_starts:'Open the tracker',i_backout:'Open the tracker',i_idle:'Open the CPF tracker',i_target:'Open team progress',i_pod:'Open manager reports',i_client:'Open custom reports',i_weak:'Open team progress'};
 const goRoute=r=>{if(canRoute(r))location.hash=r};
 function goEntry(k,stat){if(!can(k))return;P.entry=k;saveP();eQ='';eStat=stat||'';if(route()==='entry')buildEntry();else location.hash='entry'}
-const CSEC=k=>k==='c_tat'?'overview.tat':k.startsWith('k_')?'overview.kpi':k.startsWith('i_')?'overview.insights':['c_funnel','c_trend'].includes(k)?'overview.charts':['c_leaders','c_top','c_bottom'].includes(k)?'overview.people':'overview.today';
-function cardOrder(){const o=(P.lay.order||[]).filter(k=>CARDS[k]);DEF_ORDER.forEach((k,i)=>{if(o.includes(k))return;let at=-1;for(let j=i-1;j>=0&&at<0;j--)at=o.indexOf(DEF_ORDER[j]);o.splice(at+1,0,k)});return o}
+/* ================= dashboard card mapping (admin only) =================
+   Each card can be mapped to data entry fields (values A, B, C…) and a formula.
+   Stored in app_settings key 'dash_cards': {over:{k_apr:{…}}, cards:[{id,…}]}.
+   over = built-in cards whose calculation an admin changed; cards = the admin's own cards. */
+const CSRC=[['cand','Candidates'],['jobs','Jobs'],['act','CPF tracker']];
+const CAGG=[['count','Count'],['distinct','Count different'],['sum','Sum'],['avg','Average'],['min','Lowest'],['max','Highest']];
+const COPS=[['all','Everything'],['filled','Field is filled in'],['empty','Field is empty'],['eq','Field is'],['ne','Field is not'],['gt','More than'],['lt','Less than']];
+const CBUILT=[['HEADCOUNT','average people present a day'],['WEEKS','working weeks in the period'],['WORKDAYS','working days in the period'],['RECRUITERS','recruiters in the selected team'],['ABSENT','absent days (AB) in the period']];
+const CFMTS=[['num','Number'],['dec','Decimal (1 place)'],['pct','Percent'],['money','Money ($)']];
+const CBIG=[['team','Whole team result'],['rec','Average per recruiter'],['week','Average per week'],['recweek','Per recruiter, per week']];
+const CSUB=[['vals','Each value (A, B…)'],['ab','A of B'],['none','Nothing']];
+const CPAL=['#ff2d55','#34c759','#ffcc00','#5ac8fa','#a2845e','#ff6482','#64d2ff','#bf5af2'];
+const CMAXV=8,LET=i=>String.fromCharCode(65+i);
+const cFields=src=>src==='act'?[['date','Date','date'],['recruiter','Recruiter name','sel'],['jobs','Jobs worked','num'],['cpf','CPF','num'],['ab','Absent (AB)','bool']]
+  :[...FIELDS0(src).filter(f=>f[2]!=='time'),...(src==='cand'?[['stage','Current stage','sel']]:[])];
+const cDateF=src=>cFields(src).filter(f=>f[2]==='date'||f[2]==='dtl');
+const cDefBy=src=>src==='act'?'date':src==='jobs'?'date':'amSubDate';
+const cFLab=(src,f)=>(cFields(src).find(x=>x[0]===f)||[])[1]||f;
+const cV=(src,agg,field,op,by,label)=>({src,agg,field,op:op||'all',val:'',by:by===undefined?field:by,label:label||''});
+/* built-in cards: their metric key and the closest mapping, used to start editing them */
+const CDEF={
+  k_hc:{m:'hc',fmt:'dec',vars:[],f:'HEADCOUNT'},
+  k_csw:{m:'ecr',fmt:'dec',vars:[cV('cand','count','clientSubDate','filled','clientSubDate','Client submittals')],f:'A / HEADCOUNT / WEEKS'},
+  k_apr:{m:'apr',fmt:'pct',vars:[cV('cand','count','clientSubDate','filled','clientSubDate','Client submittals'),cV('cand','count','amSubDate','filled','amSubDate','AM screens')],f:'A / B * 100'},
+  k_cpf:{m:'cpfr',fmt:'dec',vars:[cV('act','sum','cpf','all','date','CPF')],f:'A / HEADCOUNT / WEEKS'},
+  k_am:{m:'am',fmt:'num',vars:[cV('cand','count','amSubDate','filled','amSubDate','AM screens')],f:'A'},
+  k_ec:{m:'ec',fmt:'num',vars:[cV('cand','count','clientSubDate','filled','clientSubDate','Client submittals')],f:'A'},
+  k_int:{m:'int',fmt:'num',vars:[cV('cand','count','intReceived','filled','intReceived','Interviews')],f:'A'},
+  k_off:{m:'off',fmt:'num',vars:[cV('cand','count','offerDate','filled','offerDate','Offers')],f:'A'},
+  k_st:{m:'st',fmt:'num',vars:[cV('cand','count','startDate','filled','startDate','Starts')],f:'A'}};
+const CL1=['hc','am','ec','int','off','st'];
+const DC=()=>{const d=S.cfg.dcards||{};return{over:d.over||{},cards:Array.isArray(d.cards)?d.cards:[]}};
+const cName=k=>{const D=DC();if(k.startsWith('x_')){const c=D.cards.find(x=>'x_'+x.id===k);return c?c.name:k}return(D.over[k]&&D.over[k].name)||(CARDS0[k]||CARDS[k]||{}).t||k};
+/* the spec a card runs on now: the admin's mapping, or the built-in default (dflt true) */
+function cSpec(k){const D=DC();if(k.startsWith('x_'))return D.cards.find(x=>'x_'+x.id===k)||null;
+  if(D.over[k])return D.over[k];const d=CDEF[k];return d?Object.assign(JSON.parse(JSON.stringify(d)),{name:(CARDS0[k]||CARDS[k]).t,big:'team',sub:'vals',dflt:true}):null}
+
+/* ---- formula: a small parser, never eval. + - * / ( ), comparisons, ROUND MIN MAX AVG ABS IF ---- */
+const CFX={};
+function cCompile(src){const key=String(src||'');if(CFX[key])return CFX[key];
+  const out=CFX[key]={fn:null,ids:[],err:''};
+  try{const s=key.replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-'),t=[];let i=0;
+    if(!s.trim())throw new Error('Type a formula, for example A / B * 100.');
+    while(i<s.length){const ch=s[i],rest=s.slice(i);if(/\s/.test(ch)){i++;continue}
+      let m=/^(\d+(?:\.\d+)?|\.\d+)/.exec(rest);if(m){t.push(['n',+m[1]]);i+=m[1].length;continue}
+      m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(rest);if(m){t.push(['i',m[0].toUpperCase()]);i+=m[0].length;continue}
+      m=/^(>=|<=|!=|<>|==|[-+*\/(),<>=])/.exec(rest);if(m){t.push(['o',m[1]]);i+=m[1].length;continue}
+      throw new Error(`"${ch}" can't be used in a formula.`)}
+    let p=0;const ids=new Set(),pk=()=>t[p],eat=o=>{const x=t[p];if(x&&x[0]==='o'&&x[1]===o){p++;return true}return false},need=o=>{if(!eat(o))throw new Error(`A "${o}" is missing.`)};
+    const FN={ROUND:(a,d=0)=>{const f=Math.pow(10,d);return Math.round(a*f)/f},MIN:(...a)=>Math.min(...a),MAX:(...a)=>Math.max(...a),AVG:(...a)=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,ABS:a=>Math.abs(a)};
+    const CMP=['>','<','>=','<=','=','==','!=','<>'];
+    const expr=()=>{const a=add(),o=pk();if(o&&o[0]==='o'&&CMP.includes(o[1])){p++;const b=add(),op=o[1];return e=>{const x=a(e),y=b(e);return(op==='>'?x>y:op==='<'?x<y:op==='>='?x>=y:op==='<='?x<=y:op==='!='||op==='<>'?x!==y:x===y)?1:0}}return a};
+    const add=()=>{let a=mul();for(;;){if(eat('+')){const l=a,r=mul();a=e=>l(e)+r(e)}else if(eat('-')){const l=a,r=mul();a=e=>l(e)-r(e)}else return a}};
+    const mul=()=>{let a=un();for(;;){if(eat('*')){const l=a,r=un();a=e=>l(e)*r(e)}else if(eat('/')){const l=a,r=un();a=e=>{const d=r(e);return d?l(e)/d:NaN}}else return a}};
+    const un=()=>{if(eat('-')){const a=un();return e=>-a(e)}if(eat('+'))return un();return prim()};
+    const prim=()=>{const x=t[p++];if(!x)throw new Error('The formula ends too early.');
+      if(x[0]==='n'){const v=x[1];return()=>v}
+      if(x[0]==='o'&&x[1]==='('){const a=expr();need(')');return a}
+      if(x[0]==='i'){const nm=x[1];
+        if(eat('(')){if(nm!=='IF'&&!FN[nm])throw new Error(`There is no function called ${nm}.`);const args=[];if(!eat(')')){do args.push(expr());while(eat(','));need(')')}
+          if(nm==='IF'){if(args.length<2)throw new Error('IF needs a test and a value: IF(A > 0, B / A, 0).');const[c,a,b]=args;return e=>c(e)?a(e):b?b(e):0}
+          if(!args.length)throw new Error(`${nm} needs at least one value.`);const f=FN[nm];return e=>f(...args.map(g=>g(e)))}
+        ids.add(nm);return e=>e[nm]}
+      throw new Error(`"${x[1]}" is in the wrong place.`)};
+    const fn=expr();if(p<t.length)throw new Error(`"${t[p][1]}" is in the wrong place.`);
+    out.fn=fn;out.ids=[...ids]}catch(e){out.err=e.message}
+  return out}
+/* what is wrong with a spec, or '' */
+function cErr(sp){if(!sp)return'Card not found.';const vars=sp.vars||[];
+  for(let i=0;i<vars.length;i++){const v=vars[i],L=LET(i);if(!CSRC.some(s=>s[0]===v.src))return`Value ${L}: pick where it comes from.`;
+    if(!cFields(v.src).some(f=>f[0]===v.field))return`Value ${L}: the field "${v.label||v.field}" no longer exists.`;
+    if(v.by&&!cDateF(v.src).some(f=>f[0]===v.by))return`Value ${L}: the date field it uses for the period no longer exists.`;
+    if(['eq','ne','gt','lt'].includes(v.op)&&String(v.val??'').trim()==='')return`Value ${L}: type what the field should be compared with.`}
+  const c=cCompile(sp.f);if(c.err)return'Formula: '+c.err;
+  const ok=new Set([...vars.map((v,i)=>LET(i)),...CBUILT.map(b=>b[0])]);
+  for(const id of c.ids){if(id==='REMOVED')return'The formula still uses a value whose field was untagged. Edit the formula.';if(!ok.has(id))return/^[A-Z]$/.test(id)?`The formula uses ${id}, but there is no value ${id}. Add it under Data from fields.`:`"${id}" is not a value or built-in name.`}
+  return''}
+const cBlank=x=>x==null||x===''||x===false;
+function cTest(v,x){const op=v.op||'all';if(op==='all')return true;if(op==='filled')return!cBlank(x);if(op==='empty')return cBlank(x);
+  const want=String(v.val??'').trim().toLowerCase(),have=typeof x==='boolean'?(x?'yes':'no'):String(x??'').trim().toLowerCase();
+  if(op==='eq')return have===want;if(op==='ne')return have!==want;
+  const a=parseFloat(String(x).replace(/[$,]/g,'')),b=parseFloat(want.replace(/[$,]/g,''));if(!isFinite(a)||!isFinite(b))return false;return op==='gt'?a>b:a<b}
+function cVar(v,F,rg){const V=view(),rows=v.src==='act'?V.actRows:v.src==='jobs'?V.jobs:V.cand;let n=0,s=0,k=0,mn=Infinity,mx=-Infinity;const set=new Set();
+  for(const r of rows){if(v.by&&!inR(String(r[v.by]||'').slice(0,10),rg))continue;if(!okF(sc(v.src,r),F))continue;const x=r[v.field];if(!cTest(v,x))continue;
+    if(v.agg==='count'){n++;continue}if(v.agg==='distinct'){if(!cBlank(x))set.add(String(x).trim().toLowerCase());continue}
+    const y=typeof x==='boolean'?(x?1:0):parseFloat(String(x??'').replace(/[$,]/g,''));if(!isFinite(y))continue;k++;s+=y;if(y<mn)mn=y;if(y>mx)mx=y}
+  return v.agg==='count'?n:v.agg==='distinct'?set.size:v.agg==='sum'?s:v.agg==='avg'?(k?s/k:0):v.agg==='min'?(k?mn:0):(k?mx:0)}
+function cEval(sp,F,rg,m){const e={HEADCOUNT:m.hc||0,WEEKS:m.wk||1,WORKDAYS:m.wd||0,ABSENT:m.ab||0,RECRUITERS:recsIn(F).length},vals=(sp.vars||[]).map((v,i)=>e[LET(i)]=cVar(v,F,rg));
+  let r=NaN;const c=cCompile(sp.f);if(c.fn)try{r=c.fn(e)}catch(_){r=NaN}
+  if(isFinite(r)&&(sp.big==='rec'||sp.big==='recweek'))r=m.hc?r/m.hc:NaN;if(isFinite(r)&&(sp.big==='week'||sp.big==='recweek'))r=r/(m.wk||1);
+  return{v:isFinite(r)?r:NaN,vals}}
+let CBADS=new Set(),CFMT={};const CARDS0={},PGMET0=[];
+const cPut=(m,k,o)=>{m[k]=isFinite(o.v)?o.v:0;m[k+'_z']=!isFinite(o.v);m[k+'_v']=o.vals};
+/* called at the end of M(): replaces edited built-in figures and adds the admin's own cards */
+function applyCards(m,F,rg){const D=DC(),ov=Object.keys(D.over).filter(k=>CDEF[k]&&!CBADS.has(k));if(!ov.length&&!D.cards.length)return;
+  const l1=ov.filter(k=>CL1.includes(CDEF[k].m)).sort((a,b)=>(CDEF[a].m==='hc'?-1:0)-(CDEF[b].m==='hc'?-1:0)),l2=ov.filter(k=>!CL1.includes(CDEF[k].m));
+  l1.forEach(k=>cPut(m,CDEF[k].m,cEval(D.over[k],F,rg,m)));
+  if(l1.length){m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.cpfr=m.hc?m.cpfw/m.hc:0;m.ecr=m.hc?m.ecw/m.hc:0;m.apr=m.am?Math.round(m.ec/m.am*100):0}
+  l2.forEach(k=>cPut(m,CDEF[k].m,cEval(D.over[k],F,rg,m)));
+  D.cards.forEach(c=>{const k='x_'+c.id;if(CBADS.has(k)){m[k]=0;m[k+'_z']=true;m[k+'_v']=[];return}cPut(m,k,cEval(c,F,rg,m))})}
+const fmtC=(f,v)=>f==='pct'?fmt1(v)+'%':f==='money'?money(v):f==='dec'?fmt1(v):(Math.abs(v-Math.round(v))<.05?Math.round(v).toLocaleString():v.toFixed(1));
+function cNote(sp,vals){const vs=sp.vars||[];if(sp.sub==='none'||!vs.length)return'';const f=x=>Math.abs(x-Math.round(x))<.05?Math.round(x).toLocaleString():x.toFixed(1);
+  if(sp.sub==='ab'&&vs.length>1)return`${f(vals[0]||0)} of ${f(vals[1]||0)}`;return vs.map((v,i)=>`${v.label||cFLab(v.src,v.field)}: ${f(vals[i]||0)}`).join(' · ')}
+function xCard(k,mk,sp,feat){return{t:sp.name||'Card',def:'S',feat,metric:sp.show&&sp.show.pg===false&&k.startsWith('x_')?undefined:mk,fx:k,r:(c,sz)=>{
+  if(CBADS.has(k))return`<div class="big" style="color:var(--mut)">—</div><div class="cnote"><span class="pill" style="--c:var(--pf)">Needs fixing</span> ${esc(cErr(cSpec(k)))}${isAdmin()?' Fix it in Settings › Dashboard cards.':''}</div>`;
+  const z=c.m[mk+'_z'],vals=c.weeks().map(w=>w[mk]||0);let h=`<div class="kt"><div><div class="big">${z?'—':fmtK(mk,c.m[mk])}</div>${z?'':chipOf(c,mk)}</div>${sz==='S'?sparkMini(vals):''}</div>`;
+  const n=z?'Nothing to divide by in this period.':cNote(sp,c.m[mk+'_v']||[]);if(n)h+=`<div class="cnote">${esc(n)}</div>`;
+  if(sz!=='S')h+=spark(vals)+`<div class="cnote">Last 8 ${SU()}s</div>`;
+  if(sz==='L'){const L=c.leads().map(x=>[x.n,+fmt1(x.m[mk])]).sort((a,b)=>b[1]-a[1]);h+=`<div style="margin-top:12px">${bars(L,Math.max(1,...L.map(x=>x[1])))}</div>`}
+  return h}}}
+/* rebuild the card list, trend figures and formats from the saved mapping */
+function syncCards(){const D=DC();if(!PGMET0.length)PGMET0.push(...PGMET.map(x=>x.slice()));Object.keys(CDEF).forEach(k=>{if(!CARDS0[k])CARDS0[k]=CARDS[k]});
+  CFMT={};CBADS=new Set();Object.keys(CARDS).filter(k=>k.startsWith('x_')).forEach(k=>delete CARDS[k]);PGMET.length=0;PGMET.push(...PGMET0.map(x=>x.slice()));
+  Object.keys(CDEF).forEach(k=>{const sp=D.over[k];if(!sp){CARDS[k]=CARDS0[k];return}if(cErr(sp))CBADS.add(k);const mk=CDEF[k].m;CFMT[mk]=sp.fmt||CDEF[k].fmt;CARDS[k]=xCard(k,mk,sp,CARDS0[k].feat);const pg=PGMET.find(x=>x[0]===mk);if(pg&&sp.name)pg[1]=sp.name});
+  D.cards.forEach((c,i)=>{const k='x_'+c.id;if(cErr(c))CBADS.add(k);CFMT[k]=c.fmt||'num';if(!c.show||c.show.ov!==false)CARDS[k]=xCard(k,k,c,false);if(!c.show||c.show.pg!==false)PGMET.push([k,c.name||'Card',CPAL[i%CPAL.length]])})}
+/* which cards use a field (as the value's field or its period date) */
+const cAllKeys=()=>[...Object.keys(CDEF),...DC().cards.map(c=>'x_'+c.id)];
+const cUses=(sp,src,f)=>(sp&&sp.vars||[]).some(v=>v.src===src&&(v.field===f||v.by===f));
+const cardsUsing=(src,f)=>cAllKeys().filter(k=>cUses(cSpec(k),src,f));
+/* letters after a removed value move up one; the removed one becomes REMOVED so the card asks to be fixed */
+function cDropVar(sp,idx){const map={};(sp.vars||[]).forEach((v,i)=>map[LET(i)]=i===idx?'REMOVED':i>idx?LET(i-1):LET(i));
+  sp.vars.splice(idx,1);sp.f=String(sp.f||'').replace(/[A-Za-z_][A-Za-z0-9_]*/g,w=>/^[A-Za-z]$/.test(w)&&map[w.toUpperCase()]?map[w.toUpperCase()]:w)}
+async function saveDC(D){const{error}=await S.sb.from('app_settings').upsert({key:'dash_cards',value:D});if(error){toast(errMsg(error));return false}S.cfg.dcards=D;syncCards();S.ver++;bump();return true}
+const cDescVar=(v,i)=>`${LET(i)} = ${(CAGG.find(a=>a[0]===v.agg)||[])[1]||'Count'} of ${CSRC.find(s=>s[0]===v.src)?.[1]||''} · ${cFLab(v.src,v.field)}${v.op&&v.op!=='all'?` (${(COPS.find(o=>o[0]===v.op)||[])[1]}${['eq','ne','gt','lt'].includes(v.op)?' '+v.val:''})`:''}${v.by?` · period by ${cFLab(v.src,v.by)}`:' · any date'}`;
+/* the ƒ button on a card: how its number is worked out */
+function fxInfo(k){const sp=cSpec(k);if(!sp)return;const c=ovCtx(),mk=k.startsWith('x_')?k:CDEF[k].m,vals=c.m[mk+'_v']||[],bad=CBADS.has(k);
+  modal(sp.name||cName(k),`<p class="mut" style="margin:0 0 10px">${esc(perLabel())} · ${esc(scopeText(c.F))}</p>
+  <div class="fxbox"><b>${esc(sp.name||cName(k))} = ${esc(sp.f||'')}</b>${sp.big&&sp.big!=='team'?` <span class="mut">· ${esc((CBIG.find(b=>b[0]===sp.big)||[])[1])}</span>`:''}</div>
+  <ul class="lst">${(sp.vars||[]).map((v,i)=>`<li><span>${esc(v.label?LET(i)+' · '+v.label:cDescVar(v,i))}<small class="mut" style="display:block;font-size:12px">${esc(cDescVar(v,i))}</small></span><b>${bad?'—':fmt1(vals[i]||0)}</b></li>`).join('')}</ul>
+  ${bad?`<p class="msg err">${esc(cErr(sp))}</p>`:`<p style="margin-top:10px">Result: <b>${c.m[mk+'_z']?'— (nothing to divide by)':fmtK(mk,c.m[mk])}</b></p>`}
+  <p class="cnote">${k.startsWith('x_')?'A custom card':'A built-in card with a changed calculation'}, set up by an admin.</p>`,
+  isAdmin()?[['Close','ghost',null],['Edit card','',()=>{CE=ceStart(k);P.set='cards';saveP();if(location.hash==='#settings')renderSettings(true);else goRoute('settings')}]]:null)}
+/* ---- Settings › Dashboard cards ---- */
+let CE=null,ceT=0;
+const DCc=()=>JSON.parse(JSON.stringify(DC()));
+const CSTAGES=['AM sub','Screening scheduled','Pending feedback','Assessment','Ready to submit','Submitted to client','Rejected','Interview','Client rejected','Offer','Placed','Backout'];
+function cChoices(src,f){if(!f)return[];if(f[0]==='stage')return CSTAGES;if(f[2]==='bool')return['Yes','No'];if(src==='act'&&f[0]==='recruiter')return RECS();if(f[2]!=='sel')return[];try{return[...ddChoices(src,f)]}catch(e){try{return[...optList(f[4])]}catch(_){return[]}}}
+const opt2=(L,cur)=>L.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
+function ceStart(k){const sp=k?cSpec(k):null;const w=sp?JSON.parse(JSON.stringify(sp)):{name:'',fmt:'num',vars:[cV('cand','count','amSubDate','filled','amSubDate','')],f:'A',big:'team',sub:'vals',show:{ov:true,pg:true}};
+  w.vars=w.vars||[];w.big=w.big||'team';w.sub=w.sub||'vals';if((!k||k.startsWith('x_'))&&!w.show)w.show={ov:true,pg:true};const dflt=!!w.dflt;delete w.dflt;return{k:k||null,w,dirty:false,dflt}}
+function setCards(){const b=$('setBody');if(!isAdmin()){b.innerHTML='<div class="panel"><p class="mut">Only admins can change dashboard cards.</p></div>';return}
+  if(CE){ceRender();return}
+  const D=DC(),keys=cAllKeys();
+  const row=k=>{const sp=cSpec(k),x=k.startsWith('x_'),bad=CBADS.has(k),type=x?'<span class="pill" style="--c:var(--cs)">Custom</span>':D.over[k]?'<span class="pill" style="--c:var(--pf)">Edited</span>':'<span class="pill">Built-in</span>';
+    const on=x?[sp.show?.ov!==false&&'Overview',sp.show?.pg!==false&&'Trend charts'].filter(Boolean).join(', ')||'Not shown':'Overview, Trend charts';
+    return`<tr><td><b>${esc(sp.name||cName(k))}</b>${bad?' <span class="pill" style="--c:var(--rj)">Needs fixing</span>':''}</td><td class="mut">${on}</td>
+    <td><div class="cpills">${(sp.vars||[]).map((v,i)=>`<span class="pill" style="--c:var(--mark)">${LET(i)} · ${esc(cFLab(v.src,v.field))}${v.src!=='cand'?' ('+esc(CSRC.find(s=>s[0]===v.src)[1])+')':''}</span>`).join('')||'<span class="mut">Built-in values only</span>'}</div></td>
+    <td><code class="fxc">${esc(sp.f||'')}${sp.fmt==='pct'?' → %':''}</code></td><td>${type}</td>
+    <td class="n nw"><button class="btn ghost sm" type="button" data-ce="${k}">Edit</button>${x?` <button class="btn danger sm" type="button" data-cdel="${k}">Delete</button>`:D.over[k]?` <button class="btn ghost sm" type="button" data-crst="${k}">Reset</button>`:''}</td></tr>`};
+  b.innerHTML=`<div class="panel"><div class="ph"><div><h2>Dashboard cards</h2><p class="sub">Choose which data entry fields feed each card and how its number is worked out. Each value (A, B, C…) counts or adds up one field, and the formula combines them. Changes show on the Overview and in the trend charts for everyone as soon as you save. Only admins see this page.</p></div>
+    <div class="mact" style="margin:0"><button class="btn" type="button" id="cNew">+ New card</button></div></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Card</th><th>Shows on</th><th>Data from (fields)</th><th>Calculation</th><th>Type</th><th class="n"></th></tr></thead><tbody>${keys.map(row).join('')}</tbody></table></div>
+    <p class="cnote" style="margin-top:10px">Built-in cards use the app's own calculation until you edit them; <b>Reset</b> puts it back. An edited built-in figure is used everywhere it appears (Overview, Team progress, Leadership). To reorder or hide cards, use Customize on the Overview. You can also tag fields to cards in Settings › Fields.</p></div>`;
+  b.oninput=b.onchange=null;
+  b.onclick=async e=>{if(P.set!=='cards'||CE)return;const t=e.target;
+    if(t.id==='cNew'){CE=ceStart(null);ceRender();return}
+    const ce=t.closest('[data-ce]');if(ce){CE=ceStart(ce.dataset.ce);ceRender();return}
+    const rs=t.closest('[data-crst]');if(rs){const k=rs.dataset.crst;confirmBox(`Put "${cName(k)}" back to the app's own calculation?`,async()=>{const D=DCc();delete D.over[k];if(!await saveDC(D))return false;toast('Card reset');setCards()},'Reset');return}
+    const dl=t.closest('[data-cdel]');if(dl){const k=dl.dataset.cdel;confirmBox(`Delete the card "${cName(k)}"? This can't be undone.`,async()=>{const D=DCc();D.cards=D.cards.filter(c=>'x_'+c.id!==k);if(!await saveDC(D))return false;toast('Card deleted');setCards()},'Delete');return}}}
+function ceRender(){const b=$('setBody'),C=CE,w=C.w,x=!C.k||C.k.startsWith('x_');
+  const vrow=(v,i)=>{const fl=cFields(v.src),cmp=['eq','ne','gt','lt'].includes(v.op),f=fl.find(z=>z[0]===v.field),ch=cChoices(v.src,f);
+    const lb=(t,h)=>`<label class="cvf"><span>${t}</span>${h}</label>`;
+    return`<div class="cvrow" data-vi="${i}"><span class="cletter" style="--c:${CPAL[i]}">${LET(i)}</span><div class="cvfs">
+    ${lb('Name',`<input data-vk="label" value="${esc(v.label||'')}" placeholder="${esc(cFLab(v.src,v.field))}" maxlength="40">`)}
+    ${lb('How',`<select data-vk="agg">${opt2(CAGG,v.agg)}</select>`)}
+    ${lb('From',`<select data-vk="src">${opt2(CSRC,v.src)}</select>`)}
+    ${lb('Field',`<select data-vk="field">${f?'':`<option value="${esc(v.field)}" selected>Missing: ${esc(v.label||v.field)}</option>`}${opt2(fl.map(z=>[z[0],z[1]+(v.src!=='act'&&z[0]!=='stage'&&fOff(v.src,z[0])?' (removed from form)':'')]),v.field)}</select>`)}
+    ${lb('Which records',`<select data-vk="op">${opt2(COPS,v.op||'all')}</select>`)}
+    ${cmp?lb('Compared with',`<input data-vk="val" value="${esc(v.val??'')}" list="cdl${i}" placeholder="Type or pick"><datalist id="cdl${i}">${ch.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist>`):''}
+    ${lb('Period by',`<select data-vk="by">${opt2([...cDateF(v.src).map(z=>[z[0],z[1]]),['','Ignore the period']],v.by||'')}</select>`)}
+    </div><button class="btn ghost sm" type="button" data-vdel="${i}" aria-label="Remove value ${LET(i)}">×</button></div>`};
+  b.innerHTML=`<div class="panel cedit">
+  <div class="ph"><div><button class="btn ghost sm" type="button" id="ceBack">‹ All cards</button><h2 style="margin-top:10px">${C.k?'Edit card':'New card'}${C.k&&!x?' <span class="pill">Built-in</span>':''}</h2>${C.dflt?'<p class="sub">This card uses the app\'s own calculation. Below is the closest field mapping; saving switches the card to it. Compare both numbers in the preview first.</p>':''}</div>
+    <div class="mact" style="margin:0"><button class="btn ghost" type="button" id="ceCancel">Cancel</button><button class="btn" type="button" id="ceSave">Save card</button></div></div>
+  <div class="cegrid"><div class="cemain">
+    <div class="fgrid">
+      <div><label for="ceName">Card name</label><input id="ceName" value="${esc(w.name||'')}" placeholder="For example Fill Rate" maxlength="60"></div>
+      <div><label for="ceFmt">Show as</label><select id="ceFmt">${opt2(CFMTS,w.fmt||'num')}</select></div>
+      ${x?`<div style="grid-column:1/-1"><span class="clbl">Shows on</span><div class="cshow"><label><input type="checkbox" id="ceOv"${w.show?.ov!==false?' checked':''}> Overview cards</label><label><input type="checkbox" id="cePg"${w.show?.pg!==false?' checked':''}> Trend charts (Overview and Team progress)</label></div></div>`:''}
+    </div>
+    <h3 class="ceh">1 · Data from fields</h3><p class="sub">Each value counts or adds up one field. <b>Period by</b> is the date that puts a record in the period picked at the top (Day, Week, Month…). The team picker applies too.</p>
+    <div class="cvlist">${w.vars.map(vrow).join('')||'<p class="mut">No values yet. Built-in values such as HEADCOUNT still work.</p>'}</div>
+    ${w.vars.length<CMAXV?'<button class="btn ghost sm" type="button" id="ceAdd" style="margin-top:8px">+ Add value</button>':''}
+    <h3 class="ceh">2 · Formula</h3>
+    <label for="ceF">Type a formula or use the buttons</label>
+    <input id="ceF" class="cefx" value="${esc(w.f||'')}" spellcheck="false" autocomplete="off">
+    <div id="ceErr" class="cnote" style="min-height:20px"></div>
+    <div class="ckeys">${['+','-','*','/','(',')',',',...w.vars.map((v,i)=>LET(i))].map(t=>`<button type="button" class="btn ghost sm" data-ins="${t===','?', ':' '+t+' '}">${t==='*'?'×':t==='/'?'÷':t}</button>`).join('')}${['ROUND','IF','MIN','MAX','AVG'].map(t=>`<button type="button" class="btn ghost sm" data-ins="${t}(">${t}</button>`).join('')}</div>
+    <div class="ckeys">${CBUILT.map(([n,d])=>`<button type="button" class="btn ghost sm ctok" data-ins=" ${n} " title="${esc(d)}">${n}</button>`).join('')}</div>
+    <p class="cnote">${CBUILT.map(([n,d])=>`<b>${n}</b> = ${esc(d)}`).join(' · ')}. Example: <code>ROUND(A / B * 100, 1)</code>. Dividing by zero shows "—".</p>
+    <div class="fgrid" style="margin-top:12px">
+      <div><label for="ceBig">Big number shows</label><select id="ceBig">${opt2(CBIG,w.big||'team')}</select></div>
+      <div><label for="ceSub">Small line under it</label><select id="ceSub">${opt2(CSUB,w.sub||'vals')}</select></div></div>
+    ${C.k&&!x&&!C.dflt?'<p style="margin-top:14px"><button class="btn ghost sm" type="button" id="ceReset">Reset to the app\'s own calculation</button></p>':''}
+  </div><aside class="ceprev" aria-live="polite" id="cePrev"></aside></div></div>`;
+  b.oninput=e=>{if(P.set!=='cards'||!CE)return;const t=e.target,w=CE.w;
+    if(t.id==='ceName')w.name=t.value;else if(t.id==='ceF')w.f=t.value;else if(t.dataset.vk==='label'||t.dataset.vk==='val')w.vars[+t.closest('[data-vi]').dataset.vi][t.dataset.vk]=t.value;else return;CE.dirty=true;clearTimeout(ceT);ceT=setTimeout(cePreview,200)};
+  b.onchange=e=>{if(P.set!=='cards'||!CE)return;const t=e.target,w=CE.w;
+    if(t.id==='ceFmt')w.fmt=t.value;else if(t.id==='ceBig')w.big=t.value;else if(t.id==='ceSub')w.sub=t.value;else if(t.id==='ceOv'||t.id==='cePg'){w.show=w.show||{};w.show[t.id==='ceOv'?'ov':'pg']=t.checked}
+    else if(t.tagName==='SELECT'&&t.dataset.vk){const v=w.vars[+t.closest('[data-vi]').dataset.vi],k=t.dataset.vk;v[k]=t.value;
+      if(k==='src'){v.field=cFields(v.src)[0][0];v.by=cDefBy(v.src);v.op='all';v.val=''}
+      if(k==='field'){const f=cFields(v.src).find(z=>z[0]===v.field);if(f&&(f[2]==='date'||f[2]==='dtl')){v.by=v.field;if(v.op==='all')v.op='filled'}v.val=''}
+      CE.dirty=true;if(['src','field','op'].includes(k)){ceRender();return}}else return;
+    CE.dirty=true;cePreview()};
+  b.onclick=async e=>{if(P.set!=='cards'||!CE)return;const t=e.target,w=CE.w;
+    if(t.id==='ceBack'||t.id==='ceCancel'){if(CE.dirty&&!window.confirm('Leave without saving this card?'))return;CE=null;setCards();return}
+    if(t.id==='ceAdd'){const last=w.vars[w.vars.length-1];w.vars.push(last?cV(last.src,'count',last.by||cDefBy(last.src),'filled',last.by||cDefBy(last.src),''):cV('cand','count','amSubDate','filled','amSubDate',''));CE.dirty=true;ceRender();return}
+    const vd=t.closest('[data-vdel]');if(vd){cDropVar(w,+vd.dataset.vdel);CE.dirty=true;ceRender();if(/REMOVED/.test(w.f))toast('The formula used that value. Replace REMOVED in the formula.');return}
+    const ins=t.closest('[data-ins]');if(ins){const el=$('ceF'),a=el.selectionStart??el.value.length,z=el.selectionEnd??a;el.value=(el.value.slice(0,a)+ins.dataset.ins+el.value.slice(z)).replace(/ {2,}/g,' ');w.f=el.value;CE.dirty=true;const pos=Math.min(el.value.length,a+ins.dataset.ins.length);el.focus();el.setSelectionRange(pos,pos);cePreview();return}
+    if(t.id==='ceReset'){const k=CE.k;confirmBox(`Put "${cName(k)}" back to the app's own calculation?`,async()=>{const D=DCc();delete D.over[k];if(!await saveDC(D))return false;CE=null;toast('Card reset');setCards()},'Reset');return}
+    if(t.id==='ceSave'){w.name=String(w.name||'').trim();if(!w.name){toast('Give the card a name.');$('ceName').focus();return}const err=cErr(w);if(err){toast(err);cePreview();return}
+      const D=DCc();if(x&&D.cards.some(c=>'x_'+c.id!==C.k&&String(c.name).toLowerCase()===w.name.toLowerCase())){toast('Another card already has that name.');return}
+      const o={name:w.name,fmt:w.fmt||'num',vars:w.vars.map(v=>({src:v.src,agg:v.agg,field:v.field,op:v.op||'all',val:String(v.val??''),by:v.by||'',label:String(v.label||'').trim()})),f:String(w.f).trim(),big:w.big||'team',sub:w.sub||'vals'};
+      if(x){o.show={ov:w.show?.ov!==false,pg:w.show?.pg!==false};if(C.k){const i=D.cards.findIndex(c=>'x_'+c.id===C.k);o.id=C.k.slice(2);if(i>=0)D.cards[i]=o;else D.cards.push(o)}else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);D.cards.push(o)}}
+      else D.over[C.k]=o;
+      t.disabled=true;const ok=await saveDC(D);t.disabled=false;if(!ok)return;CE=null;toast('Card saved. The dashboard is updated.');setCards()}};
+  cePreview()}
+function cePreview(){const el=$('cePrev');if(!el||!CE)return;const w=CE.w,err=cErr(w),c=ovCtx();
+  $('ceErr').innerHTML=err?`<span class="cerr">${esc(err)}</span>`:'<span class="cok">✓ Formula is valid</span>';
+  let h=`<div class="clbl">Live preview · ${esc(perLabel())} · ${esc(scopeText(c.F))}</div>`;
+  if(err)h+=`<div class="card"><div class="ch"><span class="t">${esc(w.name||'New card')}</span></div><div class="big" style="color:var(--mut)">—</div><div class="cnote">Fix the problem on the left to see the number.</div></div>`;
+  else{const base=c.m,o=cEval(w,c.F,c.rg,base);CFMT.__ce=w.fmt||'num';const bi={HEADCOUNT:base.hc,WEEKS:base.wk,WORKDAYS:base.wd,ABSENT:base.ab,RECRUITERS:recsIn(c.F).length};
+    h+=`<div class="card"><div class="ch"><span class="t">${esc(w.name||'New card')}</span></div><div class="big">${isFinite(o.v)?fmtK('__ce',o.v):'—'}</div><div class="cnote">${esc(isFinite(o.v)?cNote(w,o.vals):'Nothing to divide by in this period.')}</div></div>
+    <div class="card"><b style="font-size:14px">How it was worked out</b><ul class="lst">${w.vars.map((v,i)=>`<li><span><b style="color:${CPAL[i]}">${LET(i)}</b> ${esc(v.label||cFLab(v.src,v.field))}</span><b>${fmt1(o.vals[i])}</b></li>`).join('')}${cCompile(w.f).ids.filter(n=>bi[n]!==undefined).map(n=>`<li><span>${n}</span><b>${fmt1(bi[n])}</b></li>`).join('')}</ul></div>`;
+    if(CE.k&&!CE.k.startsWith('x_')){const mk=CDEF[CE.k].m;h+=`<div class="card"><div class="cnote">Shown on the dashboard now</div><div class="big" style="font-size:24px">${c.m[mk+'_z']?'—':fmtK(mk,c.m[mk])}</div></div>`}}
+  el.innerHTML=h+'<p class="cnote">Uses your real data. Nothing changes for anyone until you press Save card.</p>'}
+/* Settings › Fields: tag a field to cards */
+function tagField(src,f){const lab=cFLab(src,f),keys=cAllKeys(),using=new Set(cardsUsing(src,f));
+  modal(`Tag "${lab}" to cards`,`<p class="sub" style="margin-top:0">Ticked cards use this field. Ticking a card adds the field as its next value (for example C); then open the card in Settings › Dashboard cards to use it in the formula. Unticking removes that value from the card.</p>
+  <div class="ctag">${keys.map(k=>{const sp=cSpec(k),ls=(sp.vars||[]).map((v,i)=>v.src===src&&(v.field===f||v.by===f)?LET(i):'').filter(Boolean);return`<label><input type="checkbox" data-tk="${k}"${using.has(k)?' checked':''}><span>${esc(cName(k))}</span>${ls.length?`<small class="mut">as ${ls.join(', ')}</small>`:''}</label>`}).join('')}</div>
+  <p class="cnote">Tagging a built-in card switches it from the app's own calculation to its field mapping.</p>`,
+  [['Cancel','ghost',null],['Save tags','',async()=>{const D=DCc();let ch=0,full='';
+    $('modB').querySelectorAll('[data-tk]').forEach(cb=>{const k=cb.dataset.tk;if(cb.checked===using.has(k))return;
+      let sp=k.startsWith('x_')?D.cards.find(c=>'x_'+c.id===k):D.over[k];if(!sp){const d=cSpec(k);sp=D.over[k]={name:d.name,fmt:d.fmt,vars:d.vars,f:d.f,big:'team',sub:'vals'}}
+      if(cb.checked){if(sp.vars.length>=CMAXV){full=cName(k);return}const ft=(cFields(src).find(z=>z[0]===f)||[])[2],isD=ft==='date'||ft==='dtl';sp.vars.push(cV(src,ft==='num'?'sum':'count',f,isD?'filled':'all',isD?f:cDefBy(src),''));ch++}
+      else{for(let i=sp.vars.length-1;i>=0;i--){const v=sp.vars[i];if(v.src===src&&(v.field===f||v.by===f))cDropVar(sp,i)}ch++}});
+    if(full)toast(`${full} already has ${CMAXV} values.`);if(!ch)return;if(!await saveDC(D))return false;toast('Tags saved');setFields()}]])}
+
+const CSEC=k=>k.startsWith('x_')?'overview.kpi':k==='c_tat'?'overview.tat':k.startsWith('k_')?'overview.kpi':k.startsWith('i_')?'overview.insights':['c_funnel','c_trend'].includes(k)?'overview.charts':['c_leaders','c_top','c_bottom'].includes(k)?'overview.people':'overview.today';
+function cardOrder(){const o=(P.lay.order||[]).filter(k=>CARDS[k]);DEF_ORDER.forEach((k,i)=>{if(o.includes(k))return;let at=-1;for(let j=i-1;j>=0&&at<0;j--)at=o.indexOf(DEF_ORDER[j]);o.splice(at+1,0,k)});Object.keys(CARDS).filter(k=>k.startsWith('x_')&&!o.includes(k)).forEach(k=>{let at=-1;o.forEach((x,i)=>{if(x.startsWith('k_')||x.startsWith('x_'))at=i});o.splice(at+1,0,k)});return o}
 function renderOverview(){
   const c=ovCtx(),hid=P.lay.hidden||[],m=c.m,showK=canSec('overview.kpi');
   $('ovTitle').textContent=!showK?'Team at a glance':m.am||m.ec?`${m.ec} client submittal${m.ec===1?'':'s'} from ${m.am} AM screen${m.am===1?'':'s'}`:'No screens in this period';
@@ -1558,7 +1834,7 @@ function renderOverview(){
   const afters=[],vis=cardOrder().filter(k=>!hid.includes(k)&&canSec(CSEC(k))),cm=P.chartMetric||'ec';
   $('cards').innerHTML=(vis.length?'':'<div class="panel" style="grid-column:1/-1"><div class="empty"><b>No cards to show</b>Your role has no Overview sections, or every card is hidden. Use Customize to add cards back.</div></div>')+vis.map(k=>{const d=CARDS[k],sz=P.lay.size[k]||d.def;let body,tone='';
     try{if(d.ins){const o=d.ins(c,sz);body=o.h;tone=o.tone}else body=d.r(c,sz);if(d.after)afters.push([k,d])}catch(e){console.error(e);body='<p class="mut">Could not compute this card.</p>'}
-    return `<article class="card sz-${sz}${d.ins?' ins':''}${d.feat?' feat':''}${d.metric&&ovMet().includes(d.metric)&&!editCards?' sel':''}" data-card="${k}"${d.metric&&!editCards?` data-metric="${d.metric}" tabindex="0" title="Show or hide ${esc(d.t)} on the trend chart"`:''}${tone?` style="--tone:${tone}"`:''}${editCards?' draggable="true"':''}><div class="ch"><span class="t">${d.ins?'<i class="dot"></i>':''}${esc(d.t)}</span><span class="ctl">${['S','M','L'].map(s=>`<button type="button" data-sz="${s}" aria-pressed="${s===sz}" title="${{S:'Small',M:'Medium',L:'Large'}[s]}">${s}</button>`).join('')}<button type="button" data-hide title="Hide card" aria-label="Hide card">×</button></span></div>${body}</article>`}).join('');
+    return `<article class="card sz-${sz}${d.ins?' ins':''}${d.feat?' feat':''}${d.metric&&ovMet().includes(d.metric)&&!editCards?' sel':''}" data-card="${k}"${d.metric&&!editCards?` data-metric="${d.metric}" tabindex="0" title="Show or hide ${esc(d.t)} on the trend chart"`:''}${tone?` style="--tone:${tone}"`:''}${editCards?' draggable="true"':''}><div class="ch"><span class="t">${d.ins?'<i class="dot"></i>':''}${esc(d.t)}${d.fx&&!editCards?`<button type="button" class="fxb" data-fx="${d.fx}" title="How this number is worked out" aria-label="How ${esc(d.t)} is worked out">ƒ</button>`:''}</span><span class="ctl">${['S','M','L'].map(s=>`<button type="button" data-sz="${s}" aria-pressed="${s===sz}" title="${{S:'Small',M:'Medium',L:'Large'}[s]}">${s}</button>`).join('')}<button type="button" data-hide title="Hide card" aria-label="Hide card">×</button></span></div>${body}</article>`}).join('');
   afters.forEach(([k,d])=>{const el=$('cards').querySelector(`[data-card="${k}"]`);if(el)d.after(c,el)});
 }
 function attDetail(k){const c=ovCtx(),r=ATT(c).find(x=>x.k===k);if(!r)return;
@@ -1570,6 +1846,7 @@ $('cards').addEventListener('click',e=>{const card=e.target.closest('[data-card]
   const sz=e.target.closest('[data-sz]');if(sz){P.lay.size[k]=sz.dataset.sz;saveP();renderOverview();return}
   if(e.target.closest('[data-hide]')){P.lay.hidden=[...(P.lay.hidden||[]),k];saveP();renderOverview();return}
   if(editCards)return;
+  const fx=e.target.closest('[data-fx]');if(fx){fxInfo(fx.dataset.fx);return}
   const rk=e.target.closest('[data-rk]');if(rk){const[w,b]=rk.dataset.rk.split('|');P.rank=Object.assign({},P.rank,{[w]:b});saveP();renderOverview();return}
   const om=e.target.closest('[data-om]');if(om){const k=om.dataset.om,a=new Set(ovMet());a.has(k)?a.delete(k):a.add(k);if(!a.size)a.add(k);P.ovMet=[...a];saveP();renderOverview();return}
   const tm=e.target.closest('[data-tm]');if(tm){P.chartMetric=tm.dataset.tm;saveP();renderOverview();return}
@@ -2099,12 +2376,12 @@ function drawPgTrend(){if(!$('pgTrend'))return;const F=getF(),on=new Set((P.pgMe
   $('pgNote').textContent=ser.length>1&&mn&&mx/mn>15?'Some picked figures are much larger than others, so the smaller ones look flat. Show fewer at a time to compare them.':''}
 
 /* ================= SETTINGS ================= */
-const STABS=[['team','Team',()=>canSec('settings.team')],['targets','Targets',()=>canSec('settings.targets')],['users','Users',isAdmin],['roles','Roles and rights',isAdmin],['fields','Fields',isAdmin],['security','Security',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>canSec('settings.data')]];
+const STABS=[['team','Team',()=>canSec('settings.team')],['targets','Targets',()=>canSec('settings.targets')],['users','Users',isAdmin],['roles','Roles and rights',isAdmin],['fields','Fields',isAdmin],['cards','Dashboard cards',isAdmin],['security','Security',isAdmin],['log','Activity log',isAdmin],['data','Data',()=>canSec('settings.data')]];
 let TD=null,TDdirty=false,ADM=null,selRole=null,tSearch='';
 function renderSettings(full){const tabs=STABS.filter(t=>t[2]());if(!tabs.some(t=>t[0]===P.set))P.set=tabs[0]?tabs[0][0]:'team';
   $('stabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-st="${k}" aria-selected="${k===P.set}">${l}</button>`).join('');
-  const k=P.set;if(k==='team')setTeam();else if(k==='targets')setTargets();else if(k==='data')setData();else if(k==='security')setSecurity();else if(full||!ADM)loadAdmin()}
-$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='fields'&&(FRdirty||(FC&&FC.dirty))&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving your changes?'))return;FR=null;FRdirty=false;FC=null;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
+  const k=P.set;if(k==='team')setTeam();else if(k==='targets')setTargets();else if(k==='data')setData();else if(k==='security')setSecurity();else if(k==='cards')setCards();else if(full||!ADM)loadAdmin()}
+$('stabs').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(!t)return;if(P.set==='cards'&&CE&&CE.dirty&&t.dataset.st!=='cards'&&!window.confirm('Leave without saving this card?'))return;if(t.dataset.st!=='cards')CE=null;if(P.set==='fields'&&(FRdirty||(FC&&FC.dirty))&&t.dataset.st!=='fields'&&!window.confirm('Leave without saving your changes?'))return;FR=null;FRdirty=false;FC=null;if(TDdirty&&P.set==='team'&&t.dataset.st!=='team'&&!window.confirm('You have unsaved team changes. Leave without saving?'))return;if(t.dataset.st!=='team'){TD=null;TDdirty=false}P.set=t.dataset.st;saveP();ADM=null;renderSettings(true)});
 /* team editor */
 async function linkLogin(t){const n=t.dataset.link,uid=t.value,users=Object.values(S.profiles||{}),prev=users.find(u=>n&&u.person_name===n);
     if(TDdirty&&!roster().recs[n]&&!(n in roster().leaders)&&!(S.cfg.managers||[]).includes(n)){toast('Save the team first, then link the login.');setTeam();return}
@@ -2312,10 +2589,11 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
   const allF=FIELDS0(FSHEET).filter(f=>f[2]!=='dtl'),isOn=f=>(LOCK_ON[FSHEET]||[]).includes(f)||!(FC.v[f]||{}).off,isReq=f=>{if((LOCK_REQ[FSHEET]||[]).includes(f))return true;const o=FC.v[f];return o&&o.req!==undefined?!!o.req:!!(allF.find(x=>x[0]===f)||[])[3]};
   b.innerHTML=`<div class="sgrid">
   <div class="tabs seg" id="fSheet" style="justify-self:start"><button type="button" data-fs="cand" aria-pressed="${FSHEET==='cand'}">Candidate tracker</button><button type="button" data-fs="jobs" aria-pressed="${FSHEET==='jobs'}">Jobs</button></div>
-  <div class="panel"><div class="ph"><div><h2>Data entry fields</h2><p class="sub">Use <b>Remove</b> to take a field out of the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form, table and exports for everyone, and <b>Add back</b> to return it; values already saved are kept. Switch on <b>Required</b> to make people fill a field in before saving. Click Save fields when done. A few fields the workflow depends on cannot be removed.</p></div></div>
-    <div class="scroll frwrap"><table class="tbl frt"><thead><tr><th>Field</th><th>Section</th><th class="c">Required</th><th class="n">In the form</th></tr></thead><tbody>${allF.map(([f,l])=>{const lockOn=(LOCK_ON[FSHEET]||[]).includes(f),lockReq=(LOCK_REQ[FSHEET]||[]).includes(f),on=isOn(f),c=cfOf(f);
+  <div class="panel"><div class="ph"><div><h2>Data entry fields</h2><p class="sub">Use <b>Remove</b> to take a field out of the ${FSHEET==='cand'?'Candidate tracker':'Jobs'} form, table and exports for everyone, and <b>Add back</b> to return it; values already saved are kept. Switch on <b>Required</b> to make people fill a field in before saving. Click Save fields when done. A few fields the workflow depends on cannot be removed. The <b>Dashboard cards</b> column shows which cards use each field; use <b>Tag</b> to change that.</p></div></div>
+    <div class="scroll frwrap"><table class="tbl frt"><thead><tr><th>Field</th><th>Section</th><th class="c">Required</th><th>Dashboard cards</th><th class="n">In the form</th></tr></thead><tbody>${allF.map(([f,l])=>{const lockOn=(LOCK_ON[FSHEET]||[]).includes(f),lockReq=(LOCK_REQ[FSHEET]||[]).includes(f),on=isOn(f),c=cfOf(f);
       return`<tr class="${on?'':'off'}"><td><b>${esc(l)}</b>${c?' <span class="pill" style="--c:var(--mark)">Custom</span>':''}</td><td class="mut">${esc(grpOf(f)||'—')}</td>
       <td class="c">${lockReq?'<span class="mut">Always</span>':`<label class="sw"><input type="checkbox" data-freq="${f}"${isReq(f)?' checked':''}${on?'':' disabled'} aria-label="${esc(l)} required"><span></span></label>`}</td>
+      <td><div class="cpills">${cardsUsing(FSHEET,f).map(k=>`<span class="pill" style="--c:var(--mark)">${esc(cName(k))}</span>`).join('')||'<span class="mut">—</span>'}<button class="btn ghost sm" type="button" data-ftag="${f}" aria-label="Tag ${esc(l)} to dashboard cards">Tag</button></div></td>
       <td class="n nw">${lockOn?'<span class="mut" title="The workflow needs this field">Always in the form</span>':on?`<button class="btn danger sm" type="button" data-foff="${f}" aria-label="Remove ${esc(l)} from the form">Remove</button>`:`<span class="mut" style="margin-right:6px">Removed</span><button class="btn ghost sm" type="button" data-fonb="${f}" aria-label="Add ${esc(l)} back">Add back</button>`}${c?` <button class="btn ghost sm" type="button" data-cfdel="${c.id}" title="Delete this custom field for good">Delete</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
     <div class="savebar"><span id="fcState">${FC.dirty?'<b class="dirty">Unsaved changes</b>':'Changes apply to everyone as soon as you save.'}</span><button class="btn" id="fcSave" type="button">Save fields</button></div></div>
   <div class="panel"><div class="ph"><div><h2>Who can see and change each field</h2><p class="sub">Choose, for every role, whether a field can be edited, only viewed, or is hidden. Admins can always edit everything. Required fields stay editable.</p></div></div>
@@ -2350,7 +2628,7 @@ async function setFields(){const b=$('setBody');if(!FR){const{data,error}=await 
   b.onchange=e=>{const t=e.target;
     if(t.dataset.fon||t.dataset.freq){const f=t.dataset.fon||t.dataset.freq,o=FC.v[f]=FC.v[f]||{};if(t.dataset.fon){o.off=!t.checked;const rq=b.querySelector(`[data-freq="${CSS.escape(f)}"]`);if(rq)rq.disabled=!t.checked;t.closest('tr').classList.toggle('off',!t.checked)}else o.req=t.checked;FC.dirty=true;$('fcState').innerHTML='<b class="dirty">Unsaved changes</b>';return}
     if(!t.dataset.fr)return;const[r,f]=t.dataset.fr.split('|');FR[r+'|'+FSHEET+'|'+f]=t.value;t.className='acc acc-'+t.value;FRdirty=true;$('frState').innerHTML='<b class="dirty">Unsaved changes</b>'};
-  b.onclick=async e=>{const t=e.target;const fs=t.closest('[data-fs]');if(fs){if((FRdirty||FC.dirty)&&!window.confirm('Leave without saving your changes?'))return;FSHEET=fs.dataset.fs;FR=null;FC=null;DDV=null;setFields();return}
+  b.onclick=async e=>{const t=e.target;const ftg=t.closest('[data-ftag]');if(ftg){tagField(FSHEET,ftg.dataset.ftag);return}const fs=t.closest('[data-fs]');if(fs){if((FRdirty||FC.dirty)&&!window.confirm('Leave without saving your changes?'))return;FSHEET=fs.dataset.fs;FR=null;FC=null;DDV=null;setFields();return}
     if(fs)DDV=null;
     const fo=t.closest('[data-foff],[data-fonb]');if(fo){const f=fo.dataset.foff||fo.dataset.fonb;(FC.v[f]=FC.v[f]||{}).off=!!fo.dataset.foff;FC.dirty=true;setFields();return}
     if(t.id==='fcSave'){const all=Object.assign({},S.cfg.fcfg||{},{[FSHEET]:FC.v});t.disabled=true;const{error}=await S.sb.from('app_settings').upsert({key:'field_config',value:all});t.disabled=false;if(error){toast(errMsg(error));return}S.cfg.fcfg=all;FC.dirty=false;S.ver++;toast('Fields saved');setFields();return}
@@ -2469,7 +2747,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.16.5';
+const APP_VERSION='2026.12.19.1';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
