@@ -65,6 +65,8 @@ input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--n
 .ckeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ckeys .btn{min-width:40px;font-weight:700}.ctok{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .cerr{color:var(--rj);font-weight:600}.wksub{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 14px}.wksub>span{font-size:13px;font-weight:600;margin-right:2px}.wksub button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.wksub button b{color:var(--mut);font-weight:700}.wksub button[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:#fff}.wksub button[aria-pressed="true"] b{color:#fff}.xft th{white-space:nowrap}.xth{display:inline-flex;align-items:center;gap:2px}.xsort{font:inherit;font-weight:inherit;color:inherit;background:none;border:0;padding:4px 2px;cursor:pointer;text-align:left}.xsort:hover{color:var(--ink)}.xfb{font:inherit;font-size:11px;line-height:1;color:var(--mut);background:none;border:1px solid transparent;border-radius:6px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.xfb:hover{background:var(--hover);color:var(--ink)}.xfb.on{color:#fff;background:var(--mark)}.xfb svg{width:12px;height:12px}
 .xfpop{position:fixed;z-index:80;width:290px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.22);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}.xfsort{display:flex;flex-direction:column}.xfsort button{font:inherit;font-size:14px;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer}.xfsort button:hover{background:var(--hover)}.xfq{width:100%;box-sizing:border-box}.xflist{overflow:auto;min-height:60px;max-height:300px;border:1px solid var(--line);border-radius:10px;padding:4px}.xflist label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:14px;cursor:pointer}.xflist label:hover{background:var(--hover)}.xflist label[hidden]{display:none}.xflist label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xflist small{color:var(--mut);font-weight:600}.xflist input{width:17px;height:17px;margin:0;flex:none}.xfall{border-bottom:1px solid var(--line);border-radius:0!important;font-weight:600}.xfact{display:flex;gap:6px;align-items:center}
+.rpf{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin:4px 0 14px}.rpf>label:not(.ck){display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--mut)}.rpf select{min-width:170px}.rpf .ck{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600}
+.rpt thead th{white-space:normal;vertical-align:bottom;min-width:74px}.rpt thead th:first-child{min-width:170px}.rpt thead .xsort{text-align:inherit;line-height:1.25}.rpt thead th.n .xsort{text-align:right}.rpt tfoot th{border-top:2px solid var(--line);font-weight:800;background:var(--soft)}.rpt .rpw td{background:var(--soft);font-size:13px;color:var(--ink)}.rpt .rpw td:first-child{padding-left:34px;color:var(--mut)}.rpc{display:inline-block;width:12px;color:var(--mut)}
 .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}.cok{color:var(--cs);font-weight:700}
 .ctag{display:flex;flex-direction:column;max-height:360px;overflow:auto}.ctag label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-weight:600}.ctag label span{flex:1}.ctag input{width:18px;height:18px}
 </style>
@@ -401,6 +403,9 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:800}
 .saved{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;font-size:13px}
 </style>
 <section class="view" id="v-reports" hidden>
+  <div class="tabs seg" id="rMode" role="group" aria-label="Report type" style="margin-bottom:14px"><button type="button" data-rmode="pv" aria-pressed="true">Pivot builder</button><button type="button" data-rmode="rp" aria-pressed="false">Recruiter performance</button></div>
+  <div id="rpWrap" hidden></div>
+  <div id="pvWrap">
   <div class="saved" id="pvSaved"></div>
   <div class="pvtop">
     <label class="sr" for="pvSrc">Data</label><select id="pvSrc"><option value="cand">Candidate tracker</option><option value="subs">Submission stage</option><option value="ints">Interview stage</option><option value="plc">Placement stage</option><option value="jobs">Jobs</option><option value="act">CPF tracker</option></select>
@@ -421,6 +426,7 @@ h2{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:800}
       </div>
       <div class="pvout" id="pvOut"></div>
     </div>
+  </div>
   </div>
 </section>
 
@@ -872,13 +878,23 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.19.4",
+ "version": "2026.12.21.1",
  "items": [
-  "Candidate tracker table: Excel-style filters. Click ▾ on any column heading to tick the values to show (with counts), search the list, or sort A → Z / Z → A. Filters on several columns work together, and Clear filters removes them all.",
-  "Click a column heading to sort by it; click again to reverse, and a third time to go back to the usual order.",
-  "The sub-category buttons under the pipeline cards have been replaced by the column filters."
+  "Team progress: a Week by week table showing every week in the system, newest first. It has Headcount Worked, Total CPF, Weekly Avg. CPF, AM Screens, Client Submittals, Avg. Client Submittals, Approval Rate % (AM to EC), Interviews, Offers Accepted and Starts. Switch to Month to see the same figures month by month.",
+  "Custom reports: a new Recruiter performance report. Filter by IMS Leader, weeks (last week up to the last 12 weeks, optionally including this week so far) and average client submittals (less than 2, 3, 4 or 5).",
+  "The report shows one row per recruiter: Total Weeks Worked, Total CPF, Weekly Avg. CPF, AM Screens, Client Submittals, Avg. Client Submittals, Approval Rate %, Interviews, Offers Accepted and Starts, with a total row. Click a recruiter to see each week, sort by any column, and download it as CSV."
  ],
  "releases": [
+  {
+   "version": "2026.12.21.1",
+   "date": "Dec 21, 2026",
+   "new": [
+    "Team progress: a Week by week table showing every week in the system, newest first. It has Headcount Worked, Total CPF, Weekly Avg. CPF, AM Screens, Client Submittals, Avg. Client Submittals, Approval Rate % (AM to EC), Interviews, Offers Accepted and Starts. Switch to Month to see the same figures month by month.",
+    "Custom reports: a new Recruiter performance report. Filter by IMS Leader, weeks (last week up to the last 12 weeks, optionally including this week so far) and average client submittals (less than 2, 3, 4 or 5).",
+    "The report shows one row per recruiter: Total Weeks Worked, Total CPF, Weekly Avg. CPF, AM Screens, Client Submittals, Avg. Client Submittals, Approval Rate %, Interviews, Offers Accepted and Starts, with a total row. Click a recruiter to see each week, sort by any column, and download it as CSV."
+   ],
+   "fixed": []
+  },
   {
    "version": "2026.12.19.4",
    "date": "Dec 19, 2026",
@@ -1952,12 +1968,53 @@ pvEl.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){
   const ld=e.target.closest('[data-load]');if(ld){P.pv=JSON.parse(JSON.stringify(P.reports[+ld.dataset.load].pv));saveP();renderPivot();return}
   const f=e.target.closest('[data-f]');if(f&&!e.target.closest('select'))pvMenu(f)});
 pvEl.addEventListener('keydown',e=>{const f=e.target.closest('[data-f]');if(f&&(e.key==='Enter'||e.key===' ')&&e.target===f){e.preventDefault();pvMenu(f)}});
-pvEl.addEventListener('change',e=>{const t=e.target;if(t.dataset.fv){P.pv.filters[t.dataset.fv]=t.value;saveP();renderPivot();return}
+pvEl.addEventListener('change',e=>{const t=e.target;if(!t.closest('#pvWrap'))return;if(t.dataset.fv){P.pv.filters[t.dataset.fv]=t.value;saveP();renderPivot();return}
   if(t.id==='pvSrc')P.pv={src:t.value,rows:[],cols:[],val:null,agg:'count',filters:{},top:P.pv.top,heat:P.pv.heat,sort:P.pv.sort};
   if(t.id==='pvAgg')P.pv.agg=t.value;if(t.id==='pvTop')P.pv.top=t.checked;if(t.id==='pvHeat')P.pv.heat=t.checked;if(t.id==='pvSort')P.pv.sort=t.checked;saveP();renderPivot()});
 $('pvClear').onclick=()=>{Object.assign(P.pv,{rows:[],cols:[],val:null,agg:'count',filters:{}});saveP();renderPivot()};
 $('pvSave').onclick=()=>modal('Save this report','<div class="fld"><label for="rName">Report name</label><input id="rName" maxlength="60" placeholder="e.g. Weekly Client submittals by POD"></div><p class="help">Saved reports are personal and follow you to any device.</p>',[['Cancel','ghost',null],['Save','',()=>{const n=$('rName').value.trim()||'Report '+(P.reports.length+1);P.reports.push({name:n,pv:JSON.parse(JSON.stringify(P.pv))});saveP();renderPivot();toast('Report saved')}]]);
 const pvCsv=()=>{const d=pvData(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return [['',...d.C,...(P.pv.cols.length?['Total']:[])].map(q).join(','),...d.R.map(a=>[a,...d.C.map(b=>d.v(a,b)??''),...(P.pv.cols.length?[d.rt(a)]:[])].map(q).join(','))].join('\r\n')};
+/* ---- Custom reports › Recruiter performance analysis ---- */
+const RPWK=[[1,'Last week'],[2,'Last 2 weeks'],[3,'Last 3 weeks'],[4,'Last 4 weeks'],[8,'Last 8 weeks'],[12,'Last 12 weeks']];
+const RPLT=[[0,'Any'],[2,'Less than 2'],[3,'Less than 3'],[4,'Less than 4'],[5,'Less than 5']];
+const RPCOL=[['wk','Total Weeks Worked','Working days ÷ 5, leaving out absent (AB) days'],['cpf','Total CPF'],['cpfA','Weekly Avg. CPF','Total CPF ÷ weeks worked'],['am','AM Screens'],['ec','Client Submittals'],['ecA','Avg. Client Submittals','Client submittals ÷ weeks worked'],['apr','Approval Rate % (AM to EC)','Client submittals ÷ AM screens'],['int','Interviews'],['off','Offers Accepted'],['st','Starts']];
+const rpOpen=new Set();
+const rpRow=m=>{const wk=m.pres/5;return{wk,cpf:m.cpf,cpfA:wk?m.cpf/wk:null,am:m.am,ec:m.ec,ecA:wk?m.ec/wk:null,apr:m.am?m.ec/m.am*100:null,int:m.int,off:m.off,st:m.st}};
+const rpFmt=(k,v)=>v==null?'—':k==='apr'?fmt1(v)+'%':['wk','cpfA','ecA'].includes(k)?fmt1(v):String(v);
+function rpWeeks(R){const w0=addD(monday(etDate()),R.cur?0:-7);return Array.from({length:R.weeks},(_,i)=>{const a=addD(w0,-7*i);return[iso(a),iso(addD(a,6))]})}
+function rpData(){const R=P.rp,W=rpWeeks(R),rg=[W[W.length-1][0],W[0][1]],recs=recsIn(R.lead?{lead:R.lead}:{});
+  let L=recs.map(r=>Object.assign({r,lead:leadOf(r)},rpRow(M({rec:r},rg))));
+  if(+R.lt)L=L.filter(x=>x.ecA!=null&&x.ecA<+R.lt);
+  const s=R.sort||{k:'r',d:1};L.sort((a,b)=>{const x=a[s.k],y=b[s.k];if(s.k==='r')return s.d*String(x).localeCompare(String(y));if(x==null)return 1;if(y==null)return-1;return s.d*(x-y)||a.r.localeCompare(b.r)});
+  const t={wk:0,cpf:0,am:0,ec:0,int:0,off:0,st:0};L.forEach(x=>Object.keys(t).forEach(k=>t[k]+=x[k]));Object.assign(t,{cpfA:t.wk?t.cpf/t.wk:null,ecA:t.wk?t.ec/t.wk:null,apr:t.am?t.ec/t.am*100:null});
+  return{W,rg,L,t}}
+function renderRP(){const R=P.rp=Object.assign({lead:'',weeks:4,lt:0,cur:false,all:false,sort:{k:'r',d:1}},P.rp||{}),el=$('rpWrap'),d=rpData(),s=R.sort;
+  const th=(k,l,t)=>`<th class="${k==='r'?'':'n'}"${s.k===k?` aria-sort="${s.d>0?'ascending':'descending'}"`:''}><button type="button" class="xsort" data-rps="${k}"${t?` title="${esc(t)}"`:''}>${esc(l)}${s.k===k?(s.d>0?' ▲':' ▼'):''}</button></th>`;
+  const wl=w=>`${fmtD(w[0])} – ${fmtD(w[1])}`;
+  const sub=x=>d.W.map(w=>{const v=rpRow(M({rec:x.r},w));return`<tr class="rpw"><td class="nw">${esc(wl(w))}</td>${RPCOL.map(([k])=>`<td class="n">${rpFmt(k,v[k])}</td>`).join('')}</tr>`}).join('');
+  el.innerHTML=`<div class="panel"><div class="ph"><div><h2>Recruiter performance analysis</h2><p class="sub">${esc(wl([d.rg[0],d.rg[1]]))} (${R.weeks} week${R.weeks>1?'s':''}${R.cur?', including this week so far':''}) · ${d.L.length} recruiter${d.L.length===1?'':'s'} · click a recruiter to see each week</p></div>
+    <div class="mact" style="margin:0">${can('reports','export')?'<button class="btn ghost sm" type="button" id="rpDl">Download CSV</button>':''}</div></div>
+  <div class="rpf">
+    <label>IMS Leader<select id="rpLead"><option value="">All leaders</option>${LEADS().map(l=>`<option${R.lead===l?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
+    <label>Weeks<select id="rpWk">${RPWK.map(([v,l])=>`<option value="${v}"${+R.weeks===v?' selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Avg. Client Submittals<select id="rpLt">${RPLT.map(([v,l])=>`<option value="${v}"${+R.lt===v?' selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="ck"><input type="checkbox" id="rpCur"${R.cur?' checked':''}> Include this week so far</label>
+    <label class="ck"><input type="checkbox" id="rpAll"${R.all?' checked':''}> Show every week for everyone</label>
+  </div>
+  <div class="scroll"><table class="tbl rpt"><thead><tr>${th('r','Recruiter Name')}${RPCOL.map(([k,l,t])=>th(k,l,t)).join('')}</tr></thead><tbody>
+  ${d.L.map(x=>{const open=R.all||rpOpen.has(x.r);return`<tr class="click rpr" data-rpr="${esc(x.r)}" tabindex="0" aria-expanded="${open}"><td class="nw"><b><span class="rpc" aria-hidden="true">${open?'▾':'▸'}</span> ${esc(x.r)}</b><small>${esc(x.lead||'')}</small></td>${RPCOL.map(([k])=>`<td class="n">${k==='ecA'?`<b>${rpFmt(k,x[k])}</b>`:rpFmt(k,x[k])}</td>`).join('')}</tr>${open?sub(x):''}`}).join('')||`<tr><td colspan="${RPCOL.length+1}" class="mut">No recruiters match these filters.</td></tr>`}
+  </tbody>${d.L.length?`<tfoot><tr><th>Total · ${d.L.length} recruiter${d.L.length===1?'':'s'}</th>${RPCOL.map(([k])=>`<th class="n">${rpFmt(k,d.t[k])}</th>`).join('')}</tr></tfoot>`:''}</table></div>
+  <p class="cnote" style="margin-top:8px">Weeks run Monday to Sunday. Weeks worked = working days ÷ 5, leaving out absent (AB) days, so averages are fair to people who were away. "Avg. Client Submittals" filters on each recruiter's average per week over the chosen weeks.</p></div>`}
+const rpCsv=()=>{const d=rpData(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',head=['Recruiter Name','IMS Leader',...RPCOL.map(c=>c[1])];
+  const lines=[head.map(q).join(',')];d.L.forEach(x=>{lines.push([x.r,x.lead,...RPCOL.map(([k])=>rpFmt(k,x[k]))].map(q).join(','));if(P.rp.all||rpOpen.has(x.r))d.W.forEach(w=>{const v=rpRow(M({rec:x.r},w));lines.push([`  ${x.r} · week of ${w[0]}`,'',...RPCOL.map(([k])=>rpFmt(k,v[k]))].map(q).join(','))})});
+  lines.push(['Total','',...RPCOL.map(([k])=>rpFmt(k,d.t[k]))].map(q).join(','));return lines.join('\r\n')};
+function renderReports(){const mode=P.rmode==='rp'?'rp':'pv';document.querySelectorAll('#rMode [data-rmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rmode===mode));$('pvWrap').hidden=mode!=='pv';$('rpWrap').hidden=mode!=='rp';if(mode==='rp')renderRP();else renderPivot()}
+$('rMode').addEventListener('click',e=>{const b=e.target.closest('[data-rmode]');if(!b)return;P.rmode=b.dataset.rmode;saveP();renderReports()});
+$('rpWrap').addEventListener('change',e=>{const t=e.target,R=P.rp;if(t.id==='rpLead')R.lead=t.value;else if(t.id==='rpWk')R.weeks=+t.value;else if(t.id==='rpLt')R.lt=+t.value;else if(t.id==='rpCur')R.cur=t.checked;else if(t.id==='rpAll')R.all=t.checked;else return;saveP();renderRP()});
+$('rpWrap').addEventListener('click',e=>{const t=e.target;if(t.id==='rpDl'){can('reports','export')&&downloadFile(`SubmitIQ_recruiter_performance_${today()}.csv`,rpCsv());return}
+  const so=t.closest('[data-rps]');if(so){const k=so.dataset.rps,R=P.rp;R.sort=R.sort&&R.sort.k===k?{k,d:-R.sort.d}:{k,d:k==='r'?1:-1};saveP();renderRP();return}
+  const row=t.closest('[data-rpr]');if(row&&!P.rp.all){const r=row.dataset.rpr;rpOpen.has(r)?rpOpen.delete(r):rpOpen.add(r);const y=scrollY;renderRP();scrollTo(0,y)}});
+$('rpWrap').addEventListener('keydown',e=>{const row=e.target.closest('[data-rpr]');if(row&&e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();row.click()}});
 $('pvCsv').onclick=()=>copyText(pvCsv(),'report');$('pvDl').onclick=()=>can('reports','export')&&downloadFile(`SubmitIQ_report_${today()}.csv`,pvCsv());
 async function copyText(t,what){if(!isAdmin()){toast('Copying is turned off for your account.');return}try{await navigator.clipboard.writeText(t);toast(`Copied the ${what}. Paste it into Excel or Sheets.`)}catch(e){toast('The browser blocked copying.')}}
 function downloadFile(fn,data){if(noDL())return;const u=URL.createObjectURL(new Blob(['﻿'+data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
@@ -2496,8 +2553,21 @@ function renderManagers(){const el=$('v-managers'),F=getF(),rg=curRg(),rgp=prevR
   if(canSec('managers.pipeline'))h+=pipeLists(f);
   el.innerHTML=h}
 let tatOpen=false;
-$('v-progress').addEventListener('click',e=>{if(e.target.closest('[data-tat]')){tatOpen=!tatOpen;const y=window.scrollY;renderProgress();window.scrollTo(0,y)}
+$('v-progress').addEventListener('click',e=>{const pp=e.target.closest('[data-pgper]');if(pp){P.pgPer=pp.dataset.pgper;saveP();const y=window.scrollY;renderProgress();window.scrollTo(0,y);return}if(e.target.closest('[data-tat]')){tatOpen=!tatOpen;const y=window.scrollY;renderProgress();window.scrollTo(0,y)}
   const pm=e.target.closest('[data-pm]');if(pm){const k=pm.dataset.pm,a=new Set(P.pgMet||PGDEF);a.has(k)?a.delete(k):a.add(k);if(!a.size)a.add(k);P.pgMet=[...a];saveP();drawPgTrend()}});
+
+/* ---- week-by-week / month-by-month progress: every week (or month) with data, newest first ---- */
+const PROGCOLS=[['Headcount Worked',m=>fmt1(m.hc),'Average number of people working each day (absent days left out)'],['Total CPF',m=>m.cpf],['Weekly Avg. CPF',m=>fmt1(m.cpfr),'CPF per person per week'],['AM Screens',m=>m.am],['Client Submittals',m=>m.ec],['Avg. Client Submittals',m=>fmt1(m.ecr),'Client submittals per person per week'],['Approval Rate % (AM to EC)',m=>m.am?fmt1(m.ec/m.am*100)+'%':'—','Client submittals ÷ AM screens'],['Interviews',m=>m.int],['Offers Accepted',m=>m.off],['Starts',m=>m.st]];
+function firstDataDay(){const V=view(),T=today();let mn=T;const chk=d=>{d=String(d||'').slice(0,10);if(d>'2000'&&d<mn)mn=d};V.cand.forEach(c=>{chk(c.amSubDate);chk(c.createdAt)});V.actRows.forEach(r=>chk(r.date));V.subs.forEach(r=>chk(r.date));return mn}
+function progPeriods(per){const now=etDate(),first=pd(firstDataDay())||now,out=[];
+  if(per==='month'){let d=new Date(now.getFullYear(),now.getMonth(),1);const f=new Date(first.getFullYear(),first.getMonth(),1);while(d>=f&&out.length<240){const e=new Date(d.getFullYear(),d.getMonth()+1,0);out.push({l:d.toLocaleDateString('en-US',{month:'long',year:'numeric'}),cur:out.length===0,rg:[iso(d),iso(e)]});d=new Date(d.getFullYear(),d.getMonth()-1,1)}}
+  else{let w=monday(now);const f=monday(first);while(w>=f&&out.length<520){const e=addD(w,6);out.push({l:`${fmtD(iso(w))} – ${fmtD(iso(e))}${w.getFullYear()!==now.getFullYear()?', '+w.getFullYear():''}`,cur:out.length===0,rg:[iso(w),iso(e)]});w=addD(w,-7)}}
+  return out}
+function progTable(F){const per=P.pgPer==='month'?'month':'week',L=progPeriods(per).map(x=>Object.assign(x,{m:M(F,x.rg)}));
+  return`<div class="panel"><div class="ph"><div><h2>${per==='week'?'Week by week':'Month by month'}</h2><p class="sub">Every ${per} with data, newest first · ${esc(scopeText(F))}${L.length?` · ${L.length} ${per}s`:''} · click a heading to sort</p></div>
+  <div class="tabs seg" role="group" aria-label="Show by"><button type="button" data-pgper="week" aria-pressed="${per==='week'}">Week</button><button type="button" data-pgper="month" aria-pressed="${per==='month'}">Month</button></div></div>
+  <div class="scroll"><table class="tbl sortable"><thead><tr><th>${per==='week'?'Week':'Month'}</th>${PROGCOLS.map(([l,,t])=>`<th class="n"${t?` title="${esc(t)}"`:''}>${esc(l)}</th>`).join('')}</tr></thead><tbody>${L.map(x=>`<tr><td class="nw"><b>${esc(x.l)}</b>${x.cur?`<small>so far</small>`:''}</td>${PROGCOLS.map(([,f])=>`<td class="n">${f(x.m)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${PROGCOLS.length+1}" class="mut">No data yet.</td></tr>`}</tbody></table></div>
+  <p class="cnote" style="margin-top:8px">Weekly Avg. CPF and Avg. Client Submittals are per person per week, leaving out absent (AB) days. The ${per==='week'?'current week':'current month'} counts up to today.</p></div>`}
 function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(1,recsIn(F).length),V=view(),now=etDate(),rg=curRg();
   /* targets count only days people are present: AB days are taken out */
   const pW=presDays(F,weekRg(0),'').pres/5,pM=presDays(F,perRange('month',0),'').pres/5;
@@ -2506,9 +2576,9 @@ function renderProgress(){const el=$('v-progress'),F=getF(),T=tgt(),nr=Math.max(
     const prog=(lab,v,t,exp)=>{const r=t?v/t:0;return `<div class="st"><span>${lab}</span><b>${v} / ${Math.round(t)}</b><em>${pct(v,t)}</em><div class="bar" style="position:relative;overflow:visible"><i style="width:${Math.min(100,r*100)}%;--c:${r>=exp?'var(--cs)':r>=exp*.7?'var(--pf)':'var(--rj)'}"></i><span style="position:absolute;top:-4px;bottom:-4px;left:${Math.min(100,exp*100)}%;width:2px;border-radius:2px;background:var(--ink)" title="Where the team should be by today"></span></div></div>`};
     h+=`<div class="two"><div class="panel"><h2>This week</h2><p class="sub">Day ${dW} of 5 · the dark tick is where the team should be by today</p>${prog('CPF',wk.cpf,T.cpf*pW,dW/5)}${prog('AM screens',wk.am,T.am*pW,dW/5)}${prog('Client submittals',wk.ec,T.ec*pW,dW/5)}${prog('Interviews',wk.int,T.int*pW,dW/5)}</div>
     <div class="panel"><h2>This month</h2><p class="sub">Day ${now.getDate()} of ${dimo}</p>${prog('CPF',mo.cpf,T.cpf*pM,mf)}${prog('AM screens',mo.am,T.am*pM,mf)}${prog('Client submittals',mo.ec,T.ec*pM,mf)}${prog('Interviews',mo.int,T.int*pM,mf)}${prog('Starts',mo.st,T.starts,mf)}</div></div>`}
-  if(canSec('progress.trend')){const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);return{l:d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}),m:M(F,[iso(d),iso(new Date(d.getFullYear(),d.getMonth()+1,0))])}});
+  if(canSec('progress.trend')){
     h+=`<div class="panel"><h2>Trend</h2><p class="sub">Last 12 ${SU()}s up to ${esc(perLabel().toLowerCase())} · click the figures to show or hide them · hover for values</p><div class="pgm" id="pgMet" role="group" aria-label="Figures in the chart"></div><div class="fig" style="min-height:300px"><svg id="pgTrend"></svg></div><p class="cnote" id="pgNote"></p></div>
-    <div class="panel"><h2>Month by month</h2><p class="sub">Last six months · click a heading to sort</p><div class="scroll"><table class="tbl sortable"><thead><tr><th>Month</th>${MET.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">AM→Sub</th><th class="n">Sub→Int</th><th class="n">FTE fees</th></tr></thead><tbody>${months.map(x=>`<tr><td class="nw"><b>${x.l}</b></td>${MET.map(([k])=>`<td class="n">${x.m[k]}</td>`).join('')}<td class="n">${pct(x.m.ec,x.m.am)}</td><td class="n">${pct(x.m.int,x.m.ec)}</td><td class="n">${money(x.m.fte)}</td></tr>`).join('')}</tbody></table></div></div>`}
+    ${progTable(F)}`}
   if(canSec('progress.board')){const top=recsIn(F).map(r=>({n:r,m:M({rec:r},rg)})).sort((a,b)=>b.m.ec-a.m.ec||b.m.am-a.m.am).slice(0,10);
     const cl={};V.subs.filter(s0=>inR(s0.date,rg)&&okF(sc('subs',s0),F)).forEach(s0=>{const c=cl[s0.endClient]=cl[s0.endClient]||{am:0,ec:0,int:0};c.am++;if(s0.clientSub==='YES')c.ec++});V.ints.filter(i=>inR(i.intReceived,rg)&&okF(sc('ints',i),F)).forEach(i=>{const c=cl[i.client]=cl[i.client]||{am:0,ec:0,int:0};c.int++});
     const clients=Object.entries(cl).sort((a,b)=>b[1].ec-a[1].ec||b[1].am-a[1].am).slice(0,10);
@@ -2907,7 +2977,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.19.4';
+const APP_VERSION='2026.12.21.1';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
@@ -2967,7 +3037,7 @@ function render(full){if(!document.body.classList.contains('in'))return;const r=
   if(r!==lastRoute){full=true;lastRoute=r;ROUTES.forEach(n=>$('v-'+n).hidden=n!==r);markNav();const[t,d]=TITLES[r];$('pageTitle').textContent=t;$('pageDesc').textContent=d;document.title=t+' · SubmitIQ';CH.forEach((v,el)=>{if(!document.body.contains(el))CH.delete(el)});entryBuilt=null;closeDrawer();window.scrollTo(0,0)}
   $('fbar').hidden=r==='settings';$('fScope').hidden=(r==='entry'||r==='actions')&&!teamPicker();drawPer();
   notice();acBadge();setTimeout(acPopup,600);
-  try{if(r==='overview')renderOverview();else if(r==='entry'){if(full||entryBuilt!==P.entry)buildEntry();else if(SCH[P.entry])refreshEntry()}else if(r==='calendar')renderCalendar();else if(r==='leadership')renderLeadership();else if(r==='daily')renderDaily();else if(r==='managers')renderManagers();else if(r==='progress')renderProgress();else if(r==='actions')renderActions();else if(r==='reports')renderPivot();else if(r==='settings'){if(full)renderSettings(true)}}
+  try{if(r==='overview')renderOverview();else if(r==='entry'){if(full||entryBuilt!==P.entry)buildEntry();else if(SCH[P.entry])refreshEntry()}else if(r==='calendar')renderCalendar();else if(r==='leadership')renderLeadership();else if(r==='daily')renderDaily();else if(r==='managers')renderManagers();else if(r==='progress')renderProgress();else if(r==='actions')renderActions();else if(r==='reports')renderReports();else if(r==='settings'){if(full)renderSettings(true)}}
   catch(e){console.error(e);$('v-'+r).insertAdjacentHTML('afterbegin','<div class="notice"><i></i><span>Something went wrong drawing this page. Try changing a filter or reloading.</span></div>')}}
 window.addEventListener('hashchange',()=>render(true));
 window.addEventListener('beforeunload',e=>{if(TDdirty){e.preventDefault();e.returnValue=''}});
