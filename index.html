@@ -878,13 +878,19 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.21.1",
+ "version": "2026.12.24.1",
  "items": [
-  "Team progress: a Week by week table showing every week in the system, newest first. It has Headcount Worked, Total CPF, Weekly Avg. CPF, AM Screens, Client Submittals, Avg. Client Submittals, Approval Rate % (AM to EC), Interviews, Offers Accepted and Starts. Switch to Month to see the same figures month by month.",
-  "Custom reports: a new Recruiter performance report. Filter by IMS Leader, weeks (last week up to the last 12 weeks, optionally including this week so far) and average client submittals (less than 2, 3, 4 or 5).",
-  "The report shows one row per recruiter: Total Weeks Worked, Total CPF, Weekly Avg. CPF, AM Screens, Client Submittals, Avg. Client Submittals, Approval Rate %, Interviews, Offers Accepted and Starts, with a total row. Click a recruiter to see each week, sort by any column, and download it as CSV."
+  "Open pages now notice when a screening's call time passes. Within 30 seconds the candidate moves from Screening Scheduled to Pending Feedback, appears in the Action center, and the Action center badge goes up, with no reload needed."
  ],
  "releases": [
+  {
+   "version": "2026.12.24.1",
+   "date": "Dec 24, 2026",
+   "new": [],
+   "fixed": [
+    "Open pages now notice when a screening's call time passes. Within 30 seconds the candidate moves from Screening Scheduled to Pending Feedback, appears in the Action center, and the Action center badge goes up, with no reload needed."
+   ]
+  },
   {
    "version": "2026.12.21.1",
    "date": "Dec 21, 2026",
@@ -2977,7 +2983,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.21.1';
+const APP_VERSION='2026.12.24.1';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
@@ -3106,7 +3112,13 @@ async function boot(){applyNav();const c=window.IMS_CONFIG||{},ls=lsGet('ims-sb'
   try{const{data:{session},error}=await S.sb.auth.getSession();if(error)throw error;if(recovery)return;if(session)await enter(session.user);else showLogin()}
   catch(e){gate('gSetup');$('sMsg').textContent='Could not connect: '+errMsg(e)+'. Check the URL and key.'}}
 let lastDay=today();
-function tickClock(){const d=etDate();$('etClock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' ET';if(today()!==lastDay){lastDay=today();S.ver++;render(true)}}
+/* screenings become "waiting for a status update" the moment their call time passes; open pages re-check every 30 seconds */
+let lastDue=null;
+function tickClock(){const d=etDate();$('etClock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' ET';if(today()!==lastDay){lastDay=today();S.ver++;render(true);return}
+  if(!S.ready||!can('cand'))return;let sig='';try{sig=pendingUpd(null).map(o=>o.c.id).join(',')}catch(e){return}
+  if(lastDue!==null&&sig!==lastDue){acBadge();const r=route(),typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName),modalOpen=$('mod')&&!$('mod').hidden;
+    if(!modalOpen&&!typing&&['actions','entry','overview'].includes(r))render()}
+  lastDue=sig}
 tickClock();setInterval(tickClock,30000);
 boot();
 }
