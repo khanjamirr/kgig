@@ -878,11 +878,23 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.24.1",
+ "version": "2026.12.24.2",
  "items": [
-  "Open pages now notice when a screening's call time passes. Within 30 seconds the candidate moves from Screening Scheduled to Pending Feedback, appears in the Action center, and the Action center badge goes up, with no reload needed."
+  "A screening now moves to Pending feedback at its call time instead of at midnight, so the stage, the pipeline cards and the Action center agree.",
+  "Candidates whose Candidate Status is set to anything other than Approved (Client Submittal) or Rejected (for example a status you added yourself) still count as waiting for a status update.",
+  "Screening times written as 2:30 PM, 14:30:00 or an Excel time are now read correctly when deciding whether a call is overdue."
  ],
  "releases": [
+  {
+   "version": "2026.12.24.2",
+   "date": "Dec 24, 2026",
+   "new": [],
+   "fixed": [
+    "A screening now moves to Pending feedback at its call time instead of at midnight, so the stage, the pipeline cards and the Action center agree.",
+    "Candidates whose Candidate Status is set to anything other than Approved (Client Submittal) or Rejected (for example a status you added yourself) still count as waiting for a status update.",
+    "Screening times written as 2:30 PM, 14:30:00 or an Excel time are now read correctly when deciding whether a call is overdue."
+   ]
+  },
   {
    "version": "2026.12.24.1",
    "date": "Dec 24, 2026",
@@ -1185,6 +1197,8 @@ const subStamp=d=>{const now=etStr(Date.now());if(!d||d>=now.slice(0,10))return 
 const rejShown=d=>d.amFeedback==='Rejected'||d.interviewStatus==='Rejected'||(d.route==='Assessment'&&d.assessment==='Failed');
 const DEF_REJ=['Communication not strong enough','Not enough hands-on experience','Missing required skill or certification','Rate expectation too high','Notice period too long','Location or work authorization','Client wants local candidates only','Other'];
 const REJ=()=>{const d=(S.cfg.dd||{}).rejr;return d&&d.length?d:(S.cfg.rejReasons&&S.cfg.rejReasons.length)?S.cfg.rejReasons:DEF_REJ};
+const fbDecided=c=>c.amFeedback===FB_OK||c.amFeedback==='Rejected';
+const callAt=c=>{const z=zoned(c.screeningDate,c.screeningTime||'23:59',c.timeZone);return z?z.getTime():0};
 const isRej=c=>c.amFeedback==='Rejected'||(c.route==='Assessment'&&c.assessment==='Failed');
 function stageOf(c){const T=today(),ps=c.placementStatus,is=c.interviewStatus;
   if(ps==='Backout'||is==='Backout')return'Backout';
@@ -1196,12 +1210,14 @@ function stageOf(c){const T=today(),ps=c.placementStatus,is=c.interviewStatus;
   if(c.vmsSubmitted)return'Submitted to client';
   if(isCS(c))return'Ready to submit';
   if(c.route==='Assessment')return'Assessment';
-  if(c.screeningDate)return c.screeningDate<T?'Pending feedback':'Screening scheduled';
+  if(c.screeningDate){if(c.screeningDate<T)return'Pending feedback';const at=callAt(c);return at&&at<Date.now()?'Pending feedback':'Screening scheduled'}
   return'AM sub'}
 const csDate=c=>c.clientSubDate||(isCS(c)?((!c.route||c.route==='Screening')?(c.amFeedbackAt||'').slice(0,10):c.amSubDate):'');
 const TZI={ET:'America/New_York',CT:'America/Chicago',MT:'America/Denver',PT:'America/Los_Angeles',IST:'Asia/Kolkata'};
 function tzOff(z,ts){const p=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ts)),g=k=>+p.find(x=>x.type===k).value;return Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second'))-ts}
-function zoned(d,t,tz){if(!d||!t)return null;const[y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number),z=TZI[String(tz||'').split(' ')[0]]||TZI.ET;const g=Date.UTC(y,m-1,dd,h,mi);let ts=g-tzOff(z,g);ts=g-tzOff(z,ts);return new Date(ts)}
+/* reads 14:30, 2:30 PM, 14:30:00 or an Excel time fraction (0.5 = 12:00) */
+function hm(t){t=String(t??'').trim();if(!t)return null;if(/^0?\.\d+$/.test(t)){const x=Math.round(parseFloat(t)*1440);return[Math.floor(x/60)%24,x%60]}const m=/^(\d{1,2})(?:[:.](\d{2}))?(?::\d{2})?\s*([ap])?\.?m?\.?/i.exec(t);if(!m)return null;let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||'').toLowerCase();if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;return h<24&&mi<60?[h,mi]:null}
+function zoned(d,t,tz){if(!d||!t)return null;const p0=hm(t);if(!p0)return null;const[y,m,dd]=String(d).slice(0,10).split('-').map(Number),[h,mi]=p0,z=TZI[String(tz||'').split(' ')[0]]||TZI.ET;const g=Date.UTC(y,m-1,dd,h,mi);let ts=g-tzOff(z,g);ts=g-tzOff(z,ts);return new Date(ts)}
 const dtlStr=d=>iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
 const dtlMs=v=>v?etMs(v):null;
 const fmtDT=v=>{if(!v)return'';const[a,b]=String(v).split('T'),d=pd(a);if(!d)return'';const[h,mi]=(b||'00:00').split(':').map(Number);d.setHours(h||0,mi||0);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
@@ -2397,8 +2413,8 @@ async function saveAct(){const ed=can('act','edit'),ab=canAB();if(!ed&&!ab)retur
 
 /* ================= ACTION CENTER ================= */
 /* screenings whose time has passed with no AM feedback yet */
-function pendingUpd(F){const now=Date.now();return view().cand.filter(c=>(!c.route||c.route==='Screening')&&c.screeningDate&&!c.amFeedback&&(c.stage==='Pending feedback'||c.stage==='Screening scheduled')&&(!F||okF(sc('cand',c),F)))
-  .map(c=>{const z=zoned(c.screeningDate,c.screeningTime||'23:59',c.timeZone);return{c,at:z?z.getTime():0}}).filter(o=>o.at&&o.at<now).map(o=>Object.assign(o,{late:now-o.at})).sort((a,b)=>b.late-a.late)}
+function pendingUpd(F){const now=Date.now();return view().cand.filter(c=>(!c.route||c.route==='Screening')&&c.screeningDate&&!fbDecided(c)&&(c.stage==='Pending feedback'||c.stage==='Screening scheduled')&&(!F||okF(sc('cand',c),F)))
+  .map(c=>({c,at:callAt(c)})).filter(o=>o.at&&o.at<now).map(o=>Object.assign(o,{late:now-o.at})).sort((a,b)=>b.late-a.late)}
 const isMine=c=>c.cby===S.uid||(!!ME().p&&c.recruiter===ME().p);
 const seesTeam=()=>fullAcc()||['mgr','lead'].includes(ME().kind);
 /* what this person is asked to update: their own entries, plus their team's if they lead one */
@@ -2983,7 +2999,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.24.1';
+const APP_VERSION='2026.12.24.2';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
@@ -3116,7 +3132,7 @@ let lastDay=today();
 let lastDue=null;
 function tickClock(){const d=etDate();$('etClock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' ET';if(today()!==lastDay){lastDay=today();S.ver++;render(true);return}
   if(!S.ready||!can('cand'))return;let sig='';try{sig=pendingUpd(null).map(o=>o.c.id).join(',')}catch(e){return}
-  if(lastDue!==null&&sig!==lastDue){acBadge();const r=route(),typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName),modalOpen=$('mod')&&!$('mod').hidden;
+  if(lastDue!==null&&sig!==lastDue){S.ver++;acBadge();const r=route(),typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName),modalOpen=$('mod')&&!$('mod').hidden;
     if(!modalOpen&&!typing&&['actions','entry','overview'].includes(r))render()}
   lastDue=sig}
 tickClock();setInterval(tickClock,30000);
