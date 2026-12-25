@@ -3061,10 +3061,7 @@ function setData(){const conn=S.conn||{},fromFile=!!(window.IMS_CONFIG&&window.I
     ${canUp?`<label class="drop" id="upDrop" for="upFile"><b>Drop a file here, or click to choose</b><span class="mut">Use the template so the columns line up. Each sheet becomes Jobs, Candidate tracker or CPF tracker. Old Submissions, Interviews and Placements sheets also work: they are merged into one record per candidate.</span><input type="file" id="upFile" accept=".xlsx,.xls,.csv"></label>`:'<p class="mut">You can download the files. Uploading needs the Import right on at least one sheet.</p>'}
     <div class="msg" id="upMsg" style="margin-top:10px"></div><div id="upPrev"></div>
     <p class="help" style="margin-top:12px">Sample data as CSV: ${SHEETS.map(([k,n])=>`<button class="link" type="button" data-scsv="${k}">${n}</button>`).join(' · ')}</p></div>
-  <div class="two"><div class="panel"><h2>Database</h2><p class="sub">Connected to Supabase. Everyone signed in sees the same data, live.</p><dl class="dl"><dt>Project</dt><dd>${esc(conn.url||'')}</dd>${counts.map(([l,n])=>`<dt>${esc(l)}</dt><dd>${n.toLocaleString()}</dd>`).join('')}</dl>
-  ${!fromFile?'<button class="btn ghost sm" id="dDisc" type="button">Change database</button>':'<p class="help">The connection is set inside index.html.</p>'}</div>
-  <div class="panel"><h2>Sample data</h2><p class="sub">Practice records marked as sample. Admins can add or remove them for everyone.</p><div class="mact">${isAdmin()?'<button class="btn ghost" id="dLoadS" type="button">Add sample data</button><button class="btn danger" id="dRmS" type="button">Remove sample data</button>':'<span class="mut">Only admins can change sample data.</span>'}</div>
-  ${expK.length?`<h2 style="margin-top:20px">Export</h2><p class="sub">One CSV file per sheet.</p>`:''}<div class="mact">${expK.map(k=>`<button class="btn ghost sm" data-exp="${k}" type="button">${SCH[k].name}</button>`).join('')}</div></div></div>${bkPanelHtml()}`;
+  ${bkPanelHtml()}`;
   if(isAdmin()){bkPassPanel();const bf=$('bkFile');bf.onchange=()=>{const f=bf.files[0];bf.value='';if(f)bkRestorePick(f)};$('bkUpL').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bf.click()}}}
   const $b=$('setBody');drawUpload();
   const fi=$('upFile');if(fi)fi.onchange=()=>{if(fi.files[0])readUpload(fi.files[0]);fi.value=''};
