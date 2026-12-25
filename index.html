@@ -67,6 +67,12 @@ input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--n
 .xfpop{position:fixed;z-index:80;width:290px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.22);padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}.xfsort{display:flex;flex-direction:column}.xfsort button{font:inherit;font-size:14px;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer}.xfsort button:hover{background:var(--hover)}.xfq{width:100%;box-sizing:border-box}.xflist{overflow:auto;min-height:60px;max-height:300px;border:1px solid var(--line);border-radius:10px;padding:4px}.xflist label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:14px;cursor:pointer}.xflist label:hover{background:var(--hover)}.xflist label[hidden]{display:none}.xflist label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xflist small{color:var(--mut);font-weight:600}.xflist input{width:17px;height:17px;margin:0;flex:none}.xfall{border-bottom:1px solid var(--line);border-radius:0!important;font-weight:600}.xfact{display:flex;gap:6px;align-items:center}
 .rpf{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;margin:4px 0 14px}.rpf>label:not(.ck){display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--mut)}.rpf select{min-width:170px}.rpf .ck{min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600}
 .rpt thead th{white-space:normal;vertical-align:bottom;min-width:74px}.rpt thead th:first-child{min-width:170px}.rpt thead .xsort{text-align:inherit;line-height:1.25}.rpt thead th.n .xsort{text-align:right}.rpt tfoot th{border-top:2px solid var(--line);font-weight:800;background:var(--soft)}.rpt .rpw td{background:var(--soft);font-size:13px;color:var(--ink)}.rpt .rpw td:first-child{padding-left:34px;color:var(--mut)}.rpc{display:inline-block;width:12px;color:var(--mut)}
+.ppov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:16px}
+.ppcard{width:min(420px,100%);background:var(--panel);color:var(--ink);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);padding:22px 22px 18px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.ppic{width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--mark) 13%,transparent);color:var(--mark);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.ppcard h3{margin:0;font-size:18px;font-weight:800}.ppcard>p.mut{margin:0 0 8px;font-size:14px}.pplab{font-size:12.5px;font-weight:700;color:var(--mut);margin-top:6px}.ppcard input[type=password],.ppcard input[type=text]{width:100%;box-sizing:border-box}
+.ppbox{display:flex;gap:6px}.ppbox input{flex:1;min-width:0}.ppck{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:6px}.pperr{color:var(--rj);font-weight:600;font-size:13.5px;min-height:20px;margin:6px 0 2px}
+.ppact{display:flex;justify-content:flex-end;gap:8px}.bkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bkdl{margin:0}.bkparts{max-height:300px}.bkprob{font-size:13px;color:var(--rj);padding-left:18px;max-height:220px;overflow:auto}.bkdet summary{cursor:pointer;font-weight:600;font-size:13px}
 .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}.cok{color:var(--cs);font-weight:700}
 .ctag{display:flex;flex-direction:column;max-height:360px;overflow:auto}.ctag label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-weight:600}.ctag label span{flex:1}.ctag input{width:18px;height:18px}
 </style>
@@ -878,13 +884,25 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.24.2",
+ "version": "2026.12.25.1",
  "items": [
-  "A screening now moves to Pending feedback at its call time instead of at midnight, so the stage, the pipeline cards and the Action center agree.",
-  "Candidates whose Candidate Status is set to anything other than Approved (Client Submittal) or Rejected (for example a status you added yourself) still count as waiting for a status update.",
-  "Screening times written as 2:30 PM, 14:30:00 or an Excel time are now read correctly when deciding whether a call is overdue."
+  "Settings › Data › Backup & restore (admins only, checked on the server too). Download backup makes one Excel file with everything: users and sign-ins (password hashes only), roles and rights, every setting, the team, candidates, jobs, CPF tracker days, custom fields and the activity log.",
+  "Backup files are locked with real Excel password encryption (AES-256). Excel asks for the download passcode to open them.",
+  "Restore asks for the restore passcode, unlocks the file (or asks for the file's own passcode if it was locked with an older one), shows a preview with a tick box and row count for each part, then adds or replaces rows by ID. Nothing else is deleted. Users keep their passwords.",
+  "Backup passcodes: two passcodes (download and restore), kept on the server in scrambled form, that can be changed but never read back. Five wrong restore passcodes lock the box for 30 seconds."
  ],
  "releases": [
+  {
+   "version": "2026.12.25.1",
+   "date": "Dec 25, 2026",
+   "new": [
+    "Settings › Data › Backup & restore (admins only, checked on the server too). Download backup makes one Excel file with everything: users and sign-ins (password hashes only), roles and rights, every setting, the team, candidates, jobs, CPF tracker days, custom fields and the activity log.",
+    "Backup files are locked with real Excel password encryption (AES-256). Excel asks for the download passcode to open them.",
+    "Restore asks for the restore passcode, unlocks the file (or asks for the file's own passcode if it was locked with an older one), shows a preview with a tick box and row count for each part, then adds or replaces rows by ID. Nothing else is deleted. Users keep their passwords.",
+    "Backup passcodes: two passcodes (download and restore), kept on the server in scrambled form, that can be changed but never read back. Five wrong restore passcodes lock the box for 30 seconds."
+   ],
+   "fixed": []
+  },
   {
    "version": "2026.12.24.2",
    "date": "Dec 24, 2026",
@@ -2802,22 +2820,256 @@ async function runUpload(){const sample=$('upSample').checked,out=[];$('upGo').d
   for(const sh of [...UP.sheets].sort((a,b)=>ord(a)-ord(b))){if(!sh.k||!canImp(sh.k))continue;if(!mapHead(sh.k,sh.head,sh.hint).some(Boolean))continue;
     try{const objs=rowsToObjs(sh.k,sh.head,sh.rows,sh.hint);const r=await importObjs(sh.k,objs,sample);total+=objs.length;out.push(`${sh.name}: ${r}`)}catch(e){out.push(`${sh.name}: not imported. ${errMsg(e)}`)}}
   bump();UP=null;setData();$('upMsg').className='msg ok';$('upMsg').innerHTML=`<b>Imported ${total.toLocaleString()} rows.</b> ${esc(out.join(' · '))}`;toast(`Imported ${total.toLocaleString()} rows`)}
+/* ---- Excel password encryption (ECMA-376 "Agile": AES-256-CBC, SHA-512, 100,000 spins, HMAC integrity), WebCrypto only ---- */
+const OC=(()=>{const W=crypto.subtle,te=new TextEncoder();
+  const cat=(...a)=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+  const u8=x=>x instanceof Uint8Array?x:new Uint8Array(x);
+  const le32=i=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,i,true);return b};
+  const le64=n=>{const b=new Uint8Array(8),d=new DataView(b.buffer);d.setUint32(0,n%4294967296,true);d.setUint32(4,Math.floor(n/4294967296),true);return b};
+  const utf16=s=>{const b=new Uint8Array(s.length*2);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);b[2*i]=c&255;b[2*i+1]=c>>8}return b};
+  const fit=(b,n,c)=>{if(b.length>=n)return b.slice(0,n);const o=new Uint8Array(n).fill(c);o.set(b);return o};
+  const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+  const b64=b=>{let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+  const unb64=s=>Uint8Array.from(atob(String(s||'').replace(/\s+/g,'')),c=>c.charCodeAt(0));
+  const same=(a,b)=>{if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a[i]^b[i];return d===0};
+  const HN={SHA1:'SHA-1','SHA-1':'SHA-1',SHA256:'SHA-256','SHA-256':'SHA-256',SHA384:'SHA-384','SHA-384':'SHA-384',SHA512:'SHA-512','SHA-512':'SHA-512'};
+  const dig=async(a,d)=>new Uint8Array(await W.digest(a,d));
+  const BK={vin:[0xfe,0xa7,0xd2,0x76,0x3b,0x4b,0x9e,0x79],vh:[0xd7,0xaa,0x0f,0x6d,0x30,0x61,0x34,0x4e],key:[0x14,0x6e,0x0b,0xe7,0xab,0xac,0xd0,0xd6],hk:[0x5f,0xb2,0xad,0x01,0x0c,0xb9,0xe1,0xf6],hv:[0xa0,0x67,0x7f,0x02,0xb2,0x2c,0x84,0x33]};
+  Object.keys(BK).forEach(k=>BK[k]=new Uint8Array(BK[k]));
+  const aes=k=>W.importKey('raw',k,{name:'AES-CBC'},false,['encrypt','decrypt']);
+  /* WebCrypto always pads, so: encrypt and drop the padding block; to decrypt, add a valid padding block first */
+  async function encRaw(key,iv,data){const out=new Uint8Array(await W.encrypt({name:'AES-CBC',iv},await aes(key),data));return out.slice(0,data.length)}
+  async function decRaw(key,iv,data){const k=await aes(key),last=data.slice(data.length-16),pad=new Uint8Array(await W.encrypt({name:'AES-CBC',iv:last},k,new Uint8Array(0)));
+    return new Uint8Array(await W.decrypt({name:'AES-CBC',iv},k,cat(data,pad.slice(0,16))))}
+  async function spin(a,salt,pw,n,prog){let h=await dig(a,cat(salt,utf16(pw)));const buf=new Uint8Array(4+h.length),dv=new DataView(buf.buffer);
+    for(let i=0;i<n;i++){dv.setUint32(0,i,true);buf.set(h,4);h=await dig(a,buf);if(prog&&(i&4095)===0)prog(i/n)}return h}
+  const bkey=async(a,h,blk,bits)=>fit(await dig(a,cat(h,blk)),bits/8,0x36);
+  /* the streams Office puts beside the encrypted package */
+  const hex=s=>Uint8Array.from(s.match(/../g),x=>parseInt(x,16));
+  const DS={
+    'Version':'3c0000004d006900630072006f0073006f00660074002e0043006f006e007400610069006e00650072002e004400610074006100530070006100630065007300010000000100000001000000',
+    'DataSpaceMap':'08000000010000006800000001000000000000002000000045006e0063007200790070007400650064005000610063006b00610067006500320000005300740072006f006e00670045006e006300720079007000740069006f006e004400610074006100530070006100630065000000',
+    'DataSpaceInfo/StrongEncryptionDataSpace':'0800000001000000320000005300740072006f006e00670045006e006300720079007000740069006f006e005400720061006e00730066006f0072006d000000',
+    'TransformInfo/StrongEncryptionTransform/\u0006Primary':'58000000010000004c0000007b00460046003900410033004600300033002d0035003600450046002d0034003600310033002d0042004400440035002d003500410034003100430031004400300037003200340036007d004e0000004d006900630072006f0073006f00660074002e0043006f006e007400610069006e00650072002e0045006e006300720079007000740069006f006e005400720061006e00730066006f0072006d00000001000000010000000100000000000000000000000000000004000000'};
+  /* encrypt .xlsx bytes with a password; returns the bytes of a locked Excel file */
+  async function encrypt(data,pw,prog){data=u8(data);const a='SHA-512',ks=rnd(16),ps=rnd(16);
+    const h=await spin(a,ps,pw,100000,prog);
+    const k1=await bkey(a,h,BK.vin,256),k2=await bkey(a,h,BK.vh,256),k3=await bkey(a,h,BK.key,256);
+    const vin=rnd(16),eVin=await encRaw(k1,ps,vin),eVh=await encRaw(k2,ps,await dig(a,vin));
+    const sk=rnd(32),eSk=await encRaw(k3,ps,sk),parts=[le64(data.length)],k=await aes(sk);
+    for(let i=0,o=0;o<data.length;i++,o+=4096){const seg=data.subarray(o,Math.min(o+4096,data.length)),pd=seg.length%16?fit(seg,seg.length+16-seg.length%16,0):seg;
+      const iv=fit(await dig(a,cat(ks,le32(i))),16,0x36);parts.push(new Uint8Array(await W.encrypt({name:'AES-CBC',iv},k,pd)).slice(0,pd.length))}
+    const pkg=cat(...parts),hk=rnd(64);
+    const eHk=await encRaw(sk,fit(await dig(a,cat(ks,BK.hk)),16,0x36),hk);
+    const hm=new Uint8Array(await W.sign('HMAC',await W.importKey('raw',hk,{name:'HMAC',hash:a},false,['sign']),pkg));
+    const eHm=await encRaw(sk,fit(await dig(a,cat(ks,BK.hv)),16,0x36),hm);
+    const p=`saltSize="16" blockSize="16" keyBits="256" hashSize="64" cipherAlgorithm="AES" cipherChaining="ChainingModeCBC" hashAlgorithm="SHA512"`;
+    const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n<encryption xmlns="http://schemas.microsoft.com/office/2006/encryption" xmlns:p="http://schemas.microsoft.com/office/2006/keyEncryptor/password" xmlns:c="http://schemas.microsoft.com/office/2006/keyEncryptor/certificate"><keyData ${p} saltValue="${b64(ks)}"/><dataIntegrity encryptedHmacKey="${b64(eHk)}" encryptedHmacValue="${b64(eHm)}"/><keyEncryptors><keyEncryptor uri="http://schemas.microsoft.com/office/2006/keyEncryptor/password"><p:encryptedKey spinCount="100000" ${p} saltValue="${b64(ps)}" encryptedVerifierHashInput="${b64(eVin)}" encryptedVerifierHashValue="${b64(eVh)}" encryptedKeyValue="${b64(eSk)}"/></keyEncryptor></keyEncryptors></encryption>`;
+    const info=cat(new Uint8Array([4,0,4,0,0x40,0,0,0]),te.encode(xml));
+    const C=XLSX.CFB,cfb=C.utils.cfb_new();
+    C.utils.cfb_add(cfb,'/EncryptionInfo',info);C.utils.cfb_add(cfb,'/EncryptedPackage',pkg);
+    Object.entries(DS).forEach(([n,h])=>C.utils.cfb_add(cfb,'/\u0006DataSpaces/'+n,hex(h)));
+    return unlinkPlaceholder(u8(C.write(cfb,{type:'array',fileType:'cfb'})))}
+  /* SheetJS always writes a 4-byte "\x01Sh33tJ5" stream. Office files don't have one, so unlink it from the directory tree and blank its entry. */
+  function unlinkPlaceholder(d){try{const v=new DataView(d.buffer,d.byteOffset,d.byteLength),ss=1<<v.getUint16(30,true),nf=v.getUint32(44,true),END=0xFFFFFFFA,FREE=0xFFFFFFFF;
+      const fat=[];for(let i=0;i<Math.min(nf,109);i++){const s=v.getUint32(76+4*i,true),o=512+s*ss;for(let j=0;j<ss;j+=4)fat.push(v.getUint32(o+j,true))}
+      const offs=[];for(let s=v.getUint32(48,true),n=0;s<END&&n<1e5;s=fat[s],n++)for(let j=0;j<ss;j+=128)offs.push(512+s*ss+j);
+      const name=o=>{const n=v.getUint16(o+64,true);let t='';for(let i=0;i<n-2;i+=2)t+=String.fromCharCode(v.getUint16(o+i,true));return t};
+      const k=offs.findIndex(o=>d[o+66]===2&&name(o)==='\u0001Sh33tJ5');if(k<0)return d;const ko=offs[k],L=v.getUint32(ko+68,true),R=v.getUint32(ko+72,true);
+      if(L!==FREE&&R!==FREE)return d;const rep=L!==FREE?L:R;let hit=false;
+      offs.forEach(o=>{if(!d[o+66])return;for(const p of[68,72,76])if(v.getUint32(o+p,true)===k){v.setUint32(o+p,rep,true);hit=true}});
+      if(!hit)return d;d.fill(0,ko,ko+128);v.setUint32(ko+68,FREE,true);v.setUint32(ko+72,FREE,true);v.setUint32(ko+76,FREE,true);return d}catch(e){return d}}
+  const isLocked=b=>{b=u8(b);return b.length>8&&b[0]===0xd0&&b[1]===0xcf&&b[2]===0x11&&b[3]===0xe0&&b[4]===0xa1&&b[5]===0xb1&&b[6]===0x1a&&b[7]===0xe1};
+  /* read the encryption settings of a locked file (throws if it isn't an Agile-locked Excel file) */
+  function readInfo(bytes){let cfb;try{cfb=XLSX.CFB.read(u8(bytes),{type:'array'})}catch(e){throw new Error("This file can't be read.")}
+    const fi=XLSX.CFB.find(cfb,'EncryptionInfo'),fp=XLSX.CFB.find(cfb,'EncryptedPackage');if(!fi||!fp)throw new Error("This file isn't a locked Excel file.");
+    const info=u8(fi.content),pkg=u8(fp.content),maj=info[0]|info[1]<<8,min=info[2]|info[3]<<8;
+    if(min===2&&maj>=2&&maj<=4)return readStd(info,pkg);   /* "Standard" encryption (Excel 2007, LibreOffice) */
+    if(!(maj===4&&min===4))throw new Error('This file uses an Excel locking method that can\'t be opened here. Open it in Excel, save it again with a password, then try again.');
+    const x=new DOMParser().parseFromString(new TextDecoder().decode(info.subarray(8)),'application/xml'),kd=x.getElementsByTagNameNS('*','keyData')[0],ek=x.getElementsByTagNameNS('*','encryptedKey')[0],di=x.getElementsByTagNameNS('*','dataIntegrity')[0];
+    if(!kd||!ek)throw new Error("This file is locked in a way that can't be opened here.");
+    const at=(e,n)=>e.getAttribute(n);return{pkg,kd:{salt:unb64(at(kd,'saltValue')),hash:HN[at(kd,'hashAlgorithm')],block:+at(kd,'blockSize'),bits:+at(kd,'keyBits'),hs:+at(kd,'hashSize')},
+      ek:{salt:unb64(at(ek,'saltValue')),hash:HN[at(ek,'hashAlgorithm')],block:+at(ek,'blockSize'),bits:+at(ek,'keyBits'),hs:+at(ek,'hashSize'),spin:+at(ek,'spinCount'),vin:unb64(at(ek,'encryptedVerifierHashInput')),vh:unb64(at(ek,'encryptedVerifierHashValue')),key:unb64(at(ek,'encryptedKeyValue'))},
+      di:di?{hk:unb64(at(di,'encryptedHmacKey')),hv:unb64(at(di,'encryptedHmacValue'))}:null}}
+  function readStd(info,pkg){const v=new DataView(info.buffer,info.byteOffset,info.byteLength),hs=v.getUint32(8,true),h=12,alg=v.getUint32(h+8,true),bits=v.getUint32(h+16,true)||128,vo=12+hs;
+    if(![0x660E,0x660F,0x6610].includes(alg))throw new Error("This file is locked with a method that can't be opened here.");
+    const ss=v.getUint32(vo,true);return{std:true,pkg,bits,salt:info.slice(vo+4,vo+4+ss),ev:info.slice(vo+4+ss,vo+20+ss),evh:info.slice(vo+24+ss,vo+56+ss)}}
+  /* AES-ECB with WebCrypto: CBC-decrypt with a zero IV, then undo the chaining */
+  async function ecbDec(key,data){const p=await decRaw(key,new Uint8Array(16),data);for(let i=data.length-16;i>=16;i-=16)for(let j=0;j<16;j++)p[i+j]^=data[i-16+j];return p}
+  async function decStd(I,pw){let h=await spin('SHA-1',I.salt,pw,50000);h=await dig('SHA-1',cat(h,le32(0)));
+    const x=async c=>{const b=new Uint8Array(64).fill(c);for(let i=0;i<h.length;i++)b[i]^=h[i];return dig('SHA-1',b)};const key=cat(await x(0x36),await x(0x5c)).slice(0,I.bits/8);
+    const ver=await ecbDec(key,I.ev),vh=(await ecbDec(key,I.evh)).slice(0,20);if(!same(await dig('SHA-1',ver),vh))return null;
+    const pkg=I.pkg,size=new DataView(pkg.buffer,pkg.byteOffset,8).getUint32(0,true),body=pkg.subarray(8,8+Math.floor((pkg.length-8)/16)*16);
+    return{bytes:(await ecbDec(key,body)).slice(0,size),integrity:null}}
+  /* unlock with a password: {bytes, integrity} or null when the password doesn't open it */
+  async function decrypt(bytes,pw,prog){const I=typeof bytes.pkg!=='undefined'?bytes:readInfo(bytes);if(I.std)return decStd(I,pw);const E=I.ek,K=I.kd;
+    if(!E.hash||!K.hash)throw new Error("This file uses a hash this browser can't check.");
+    const h=await spin(E.hash,E.salt,pw,E.spin,prog),iv=fit(E.salt,E.block,0x36);
+    const vin=(await decRaw(await bkey(E.hash,h,BK.vin,E.bits),iv,E.vin)).slice(0,E.salt.length);
+    const vh=(await decRaw(await bkey(E.hash,h,BK.vh,E.bits),iv,E.vh)).slice(0,E.hs);
+    if(!same(await dig(E.hash,vin),vh))return null;
+    const sk=(await decRaw(await bkey(E.hash,h,BK.key,E.bits),iv,E.key)).slice(0,E.bits/8),pkg=I.pkg;
+    const size=new DataView(pkg.buffer,pkg.byteOffset,8).getUint32(0,true)+new DataView(pkg.buffer,pkg.byteOffset,8).getUint32(4,true)*4294967296;
+    const out=new Uint8Array(size),k=await aes(sk);let o=0;
+    for(let i=0,p=8;o<size&&p<pkg.length;i++,p+=4096){let seg=pkg.subarray(p,Math.min(p+4096,pkg.length));seg=seg.subarray(0,seg.length-seg.length%K.block);if(!seg.length)break;
+      const siv=fit(await dig(K.hash,cat(K.salt,le32(i))),K.block,0x36),last=seg.slice(seg.length-16),pad=new Uint8Array(await W.encrypt({name:'AES-CBC',iv:last},k,new Uint8Array(0)));
+      const d=new Uint8Array(await W.decrypt({name:'AES-CBC',iv:siv},k,cat(seg,pad.slice(0,16))));out.set(d.subarray(0,Math.min(d.length,size-o)),o);o+=d.length}
+    let integrity=null;
+    if(I.di){try{const hk=(await decRaw(sk,fit(await dig(K.hash,cat(K.salt,BK.hk)),K.block,0x36),I.di.hk)).slice(0,K.hs),hv=(await decRaw(sk,fit(await dig(K.hash,cat(K.salt,BK.hv)),K.block,0x36),I.di.hv)).slice(0,K.hs);
+      integrity=same(new Uint8Array(await W.sign('HMAC',await W.importKey('raw',hk,{name:'HMAC',hash:K.hash},false,['sign']),pkg)),hv)}catch(e){integrity=false}}
+    return{bytes:out,integrity}}
+  return{encrypt,decrypt,readInfo,isLocked}})();
+
+/* ================= Settings › Data › Backup & restore (admins only; the server checks too) ================= */
+const BK_FORMAT='submitiq-backup-xlsx',BK_PAGE=5000,BK_BATCH=500,BK_CELL=32767;
+const BK_LABEL={roles:'Roles',role_permissions:'Role rights',users:'Users',app_settings:'Settings',pods:'PODs',managers:'IMS Managers',clients:'End clients',leaders:'IMS Leaders',recruiters:'Recruiters',
+  custom_fields:'Custom fields',field_rights:'Field rights',user_prefs:'User preferences',jobs:'Jobs',candidates:'Candidates',daily_activity:'CPF tracker days',submissions:'Old submissions',interviews:'Old interviews',placements:'Old placements',audit_log:'Activity log'};
+const BK_PARTS=[['users','Users and sign-ins (with roles and rights)',['roles','role_permissions','users']],['settings','Settings',['app_settings']]];
+const bkSecure=()=>!!(window.isSecureContext&&window.crypto&&crypto.subtle);
+const bkNoCrypto=()=>{modal('Backups need a secure address',`<p>Locking and unlocking backup files uses the browser's built-in encryption, which browsers only allow on secure pages: addresses that start with <b>https://</b>, or <b>localhost</b> on this computer.</p><p class="mut">This page's address is ${esc(location.protocol+'//'+location.host)}. Open the dashboard over https and try again.</p>`);return false};
+const bkRpc=async(fn,args)=>{const{data,error}=await S.sb.rpc(fn,args);if(error)throw new Error(errMsg(error));return data};
+const lockIcon='<svg viewBox="0 0 24 24" aria-hidden="true" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor"/></svg>';
+/* one passcode box in a centred card. check(value) → true, or a message to show. Resolves with the value, or null when cancelled. */
+const PPLOCK={};
+function passPrompt(o){return new Promise(res=>{const ov=document.createElement('div');ov.className='ppov';ov.innerHTML=`<div class="ppcard" role="dialog" aria-modal="true" aria-labelledby="ppT">
+  <div class="ppic">${lockIcon}</div><h3 id="ppT">${esc(o.title)}</h3><p class="mut">${esc(o.text)}</p>
+  <label class="pplab" for="ppIn">${esc(o.label)}</label><div class="ppbox"><input id="ppIn" type="password" autocomplete="off" spellcheck="false"><button type="button" class="btn ghost sm" id="ppEye" aria-pressed="false">Show</button></div>
+  <p class="pperr" id="ppErr" role="alert"></p><div class="ppact"><button type="button" class="btn ghost" id="ppNo">Cancel</button><button type="button" class="btn" id="ppGo">${esc(o.btn||'Continue')}</button></div></div>`;
+  document.body.append(ov);const $i=ov.querySelector('#ppIn'),$e=ov.querySelector('#ppErr'),$g=ov.querySelector('#ppGo'),L=o.lockKey?(PPLOCK[o.lockKey]=PPLOCK[o.lockKey]||{n:0,until:0}):null;let busy=false,tm=0;
+  const done=v=>{clearInterval(tm);ov.remove();res(v)};
+  const locked=()=>{if(!L||Date.now()>=L.until)return false;const s=Math.ceil((L.until-Date.now())/1000);$e.textContent=`Too many wrong tries. Try again in ${s} second${s===1?'':'s'}.`;$g.disabled=true;$i.disabled=true;return true};
+  const unlockLoop=()=>{clearInterval(tm);tm=setInterval(()=>{if(!locked()){clearInterval(tm);$e.textContent='';$g.disabled=false;$i.disabled=false;$i.focus()}},500)};
+  if(locked())unlockLoop();
+  const go=async()=>{if(busy||locked())return;const v=$i.value;if(!v){$e.textContent='Type the passcode.';$i.focus();return}busy=true;$g.disabled=true;$g.textContent='Checking…';$e.textContent='';
+    let r;try{r=await o.check(v)}catch(e){r=e.message||String(e)}busy=false;$g.textContent=o.btn||'Continue';
+    if(r===true){if(L)L.n=0;done(v);return}
+    $g.disabled=false;$e.textContent=r||"That passcode isn't right.";$i.select();
+    if(L&&r!==null){L.n++;if(L.n>=(o.maxTries||5)){L.n=0;L.until=Date.now()+(o.lockSecs||30)*1000;locked();unlockLoop()}}};
+  $g.onclick=go;ov.querySelector('#ppNo').onclick=()=>{if(!busy)done(null)};
+  ov.querySelector('#ppEye').onclick=e=>{const sh=$i.type==='password';$i.type=sh?'text':'password';e.target.textContent=sh?'Hide':'Show';e.target.setAttribute('aria-pressed',sh);$i.focus()};
+  ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();go()}if(e.key==='Escape'&&!busy){e.preventDefault();done(null)}});
+  setTimeout(()=>$i.focus(),20)})}
+const bkProg=t=>{const el=$('bkProg');if(el)el.textContent=t};
+const bkCellText=v=>v==null?null:typeof v==='object'?JSON.stringify(v):v;
+/* ---- download ---- */
+async function bkDownload(btn){if(!isAdmin())return;if(!bkSecure())return bkNoCrypto();
+  const pass=await passPrompt({title:'Download a backup',text:'Type the download passcode. It also locks the file, so Excel will ask for it when the backup is opened.',label:'Download passcode',btn:'Download backup',
+    check:async v=>(await bkRpc('backup_pass_check',{p_kind:'download',p_pass:v}))?true:"That passcode isn't right."});
+  if(!pass)return;btn.disabled=true;$('bkOut').innerHTML='';
+  try{const X=await loadXLSX();bkProg('Reading the list of tables…');
+    const T=await bkRpc('backup_tables',{p_pass:pass}),wb=X.utils.book_new(),longs=[['Ref','Part','Text']],tabs=[['Table','Sheet','Rows']],cols=[['Table','Column','Type']];let ref=0;const counts=[];
+    const who=(S.profile&&(S.profile.display_name||S.profile.email))||'';
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['SubmitIQ backup',''],['Format',BK_FORMAT],['Made at',new Date().toLocaleString('en-US',{timeZone:'America/New_York'})+' ET'],['Made at (ISO)',new Date().toISOString()],['Made by',who],['App version',APP_VERSION],['Database',(S.conn&&S.conn.url)||''],['Name encryption','None: names are stored as plain text'],['Passwords','Stored as scrambled hashes only. The backup passcodes are not in this file.']]),'About');
+    for(const t of T){const rows=[];for(let off=0;;off+=BK_PAGE){const page=await bkRpc('backup_rows',{p_table:t.table,p_offset:off,p_limit:BK_PAGE,p_pass:pass});rows.push(...page);
+        bkProg(`Reading ${(BK_LABEL[t.table]||t.table).toLowerCase()}… ${rows.length.toLocaleString()}`);if(page.length<BK_PAGE)break}
+      const names=t.columns.map(c=>c.name);t.columns.forEach(c=>cols.push([t.table,c.name,c.type]));
+      const aoa=rows.map(r=>names.map(n=>{let v=bkCellText(r[n]);if(typeof v==='string'&&v.length>BK_CELL){ref++;for(let i=0,p=1;i<v.length;i+=BK_CELL,p++)longs.push([ref,p,v.slice(i,i+BK_CELL)]);v=`⟦long:${ref}⟧`}return v}));
+      const base=(BK_LABEL[t.table]||t.table).slice(0,26),per=1000000;let part=0;
+      do{const sn=part?`${base} (${part+1})`:base;X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([names,...aoa.slice(part*per,(part+1)*per)]),sn);tabs.push([t.table,sn,Math.min(per,Math.max(0,aoa.length-part*per))]);part++}while(part*per<aoa.length);
+      counts.push(`${BK_LABEL[t.table]||t.table}: ${rows.length.toLocaleString()}`)}
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(tabs),'Tables');X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(cols),'Columns');X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(longs),'Long values');
+    bkProg('Building the Excel file…');const raw=X.write(wb,{type:'array',bookType:'xlsx',compression:true});
+    bkProg('Locking the file with the download passcode…');const locked=await OC.encrypt(raw,pass,f=>bkProg(`Locking the file… ${Math.round(f*100)}%`));
+    const name=`SubmitIQ-backup-${today()}.xlsx`,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([locked],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    await bkRpc('backup_log',{p_action:'BACKUP_DOWNLOADED',p_summary:`${name} · ${counts.join(', ')}`}).catch(()=>{});
+    bkProg('');$('bkOut').innerHTML=`<p class="msg ok">Backup downloaded: <b>${esc(name)}</b>. It's locked with the download passcode. Keep it somewhere safe.</p><details class="bkdet"><summary>What's in it</summary><p class="cnote">${esc(counts.join(' · '))}</p></details>`}
+  catch(e){bkProg('');$('bkOut').innerHTML=`<p class="msg err">${esc(e.message||String(e))}</p>`}finally{btn.disabled=false}}
+/* ---- restore ---- */
+const bkTypeOf=t=>/json/.test(t)?'json':/bool/.test(t)?'bool':/int|numeric|real|double|decimal/.test(t)?'num':'text';
+function bkReadBook(X,wb){const sh=n=>wb.Sheets[n],aoa=n=>sh(n)?X.utils.sheet_to_json(sh(n),{header:1,raw:true,defval:null,blankrows:false}):null;
+  const about=aoa('About');const fmt=about&&(about.find(r=>r&&r[0]==='Format')||[])[1];if(fmt!==BK_FORMAT)throw new Error("This file isn't a backup from this dashboard (its About sheet has no SubmitIQ backup tag).");
+  const A={};about.forEach(r=>{if(r&&r[0])A[r[0]]=r[1]});
+  const longs={};(aoa('Long values')||[]).slice(1).forEach(r=>{if(r&&r[0]!=null)(longs[r[0]]=longs[r[0]]||[])[+r[1]-1]=String(r[2]??'')});
+  const types={};(aoa('Columns')||[]).slice(1).forEach(r=>{if(r&&r[0])(types[r[0]]=types[r[0]]||{})[r[1]]=bkTypeOf(String(r[2]||''))});
+  const data={};(aoa('Tables')||[]).slice(1).forEach(r=>{if(!r||!r[0]||!sh(r[1]))return;const t=r[0],m=aoa(r[1]),hd=m[0]||[],ty=types[t]||{};
+    const rows=m.slice(1).map(row=>{const o={};hd.forEach((h,i)=>{if(!h)return;let v=row[i];if(typeof v==='string'){const lm=/^⟦long:(\d+)⟧$/.exec(v);if(lm)v=(longs[lm[1]]||[]).join('')}
+      const k=ty[h]||'text';if(v==null||v===''&&k!=='text')v=null;else if(k==='json'){try{v=typeof v==='string'?JSON.parse(v):v}catch(e){}}else if(k==='bool')v=v===true||v===1||/^(true|yes|1)$/i.test(String(v));else if(k==='num'){const n=Number(v);v=isFinite(n)?n:null}else v=String(v);o[h]=v});return o});
+    data[t]=(data[t]||[]).concat(rows)});
+  return{about:A,data}}
+async function bkRestorePick(file){if(!isAdmin()||!file)return;if(!bkSecure())return bkNoCrypto();
+  const pass=await passPrompt({title:'Restore from a backup',text:'Type the restore passcode. Nothing changes until you have seen what is in the file and confirmed.',label:'Restore passcode',btn:'Continue',lockKey:'restore',
+    check:async v=>(await bkRpc('backup_pass_check',{p_kind:'upload',p_pass:v}))?true:"That passcode isn't right."});
+  if(!pass)return;$('bkOut').innerHTML='';
+  try{const X=await loadXLSX();let bytes=new Uint8Array(await file.arrayBuffer());
+    if(OC.isLocked(bytes)){const info=OC.readInfo(bytes);bkProg('Unlocking the file…');let r=await OC.decrypt(info,pass);bkProg('');
+      if(!r){const fp=await passPrompt({title:'File passcode',text:'This file was locked with a different passcode — type that passcode to open it.',label:'File passcode',btn:'Open file',
+          check:async v=>{const d=await OC.decrypt(info,v);if(!d)return"That passcode doesn't open this file.";r=d;return true}});if(!fp)return}
+      if(r.integrity===false)throw new Error('This file failed its integrity check: it may be damaged or changed since it was made. Nothing was restored.');
+      bytes=r.bytes}
+    bkProg('Reading the file…');const B=bkReadBook(X,X.read(bytes,{type:'array'}));bkProg('');bkPreview(file.name,B,pass)}
+  catch(e){bkProg('');$('bkOut').innerHTML=`<p class="msg err">${esc(e.message||String(e))}</p>`}}
+function bkPartsOf(B){const P0=BK_PARTS.map(([k,l,ts])=>({k,l,ts,n:ts.reduce((s,t)=>s+(B.data[t]||[]).length,0)}));
+  const rest=backupOrder().filter(t=>!BK_PARTS.some(p=>p[2].includes(t))&&B.data[t]).map(t=>({k:t,l:BK_LABEL[t]||t,ts:[t],n:B.data[t].length}));return[...P0,...rest].filter(p=>p.n||p.k==='settings'||p.k==='users')}
+const backupOrder=()=>['roles','role_permissions','users','app_settings','pods','managers','clients','leaders','recruiters','custom_fields','field_rights','user_prefs','jobs','candidates','daily_activity','submissions','interviews','placements','audit_log'];
+function bkPreview(name,B,pass){const parts=bkPartsOf(B),A=B.about;
+  modal('Restore from this backup?',`<dl class="dl bkdl"><dt>File</dt><dd>${esc(name)}</dd><dt>Made</dt><dd>${esc(A['Made at']||'—')}</dd><dt>Made by</dt><dd>${esc(A['Made by']||'—')}</dd><dt>App version</dt><dd>${esc(A['App version']||'—')}</dd></dl>
+    <p class="sub" style="margin:12px 0 6px">Tick what to restore. Rows with the same ID are replaced and the rest are added. Nothing else is deleted.</p>
+    <div class="ctag bkparts">${parts.map((p,i)=>`<label><input type="checkbox" data-bkp="${i}" checked><span>${esc(p.l)}</span><small class="mut">${p.n.toLocaleString()} row${p.n===1?'':'s'}</small></label>`).join('')}</div>
+    <p class="cnote">Users keep their passwords. Anyone saved without one gets a starting password and must change it when they sign in.</p>`,
+    [['Cancel','ghost',null],['Restore','',()=>{const pick=[...$('modB').querySelectorAll('[data-bkp]')].filter(c=>c.checked).map(c=>parts[+c.dataset.bkp]);if(!pick.length){toast('Tick at least one part.');return false}setTimeout(()=>bkRun(name,B,pick,pass),30)}]]);
+  $('mod').dataset.lock='1'}
+async function bkRun(name,B,pick,pass){const log=[],probs=[],out=$('bkOut');const keys=new Set(pick.flatMap(p=>p.ts));const L=(t,n)=>log.push(`${BK_LABEL[t]||t}: ${n.toLocaleString()} restored`);
+  const batches=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+  out.innerHTML='';try{
+    if(keys.has('users')){bkProg('Restoring users and sign-ins…');const r=await bkRpc('restore_users',{p_roles:B.data.roles||[],p_perms:B.data.role_permissions||[],p_users:B.data.users||[],p_pass:pass});
+      log.push(`Roles: ${r.roles} restored`,`Role rights: ${r.rights} restored`,`Users: ${r.users} restored`);probs.push(...(r.problems||[]));
+      if((r.default_password||[]).length)probs.push(`${r.default_password.length} user${r.default_password.length===1?'':'s'} had no saved password and got the starting password "${r.default_value}" (they must change it when they sign in): ${r.default_password.join(', ')}`)}
+    for(const t of backupOrder()){if(!keys.has(t)||['roles','role_permissions','users'].includes(t))continue;const rows=B.data[t]||[];let n=0,i=0;
+      for(const b of batches(rows,BK_BATCH)){const r=t==='app_settings'?await bkRpc('restore_settings',{p_rows:b,p_pass:pass}):await bkRpc('restore_rows',{p_table:t,p_rows:b,p_pass:pass});
+        n+=r.rows;i+=b.length;(r.problems||[]).forEach(p=>probs.length<60&&probs.push(`${BK_LABEL[t]||t} · ${p}`));bkProg(`Restoring ${(BK_LABEL[t]||t).toLowerCase()}… ${i.toLocaleString()} of ${rows.length.toLocaleString()}`)}
+      L(t,n)}
+    await bkRpc('backup_log',{p_action:'BACKUP_RESTORED',p_summary:`${name} · ${log.join(', ')}${probs.length?` · ${probs.length} problem(s)`:''}`}).catch(()=>{});bkProg('');
+    modal('Restore finished',`<ul class="lst">${log.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${probs.length?`<h3 class="ceh">Problems</h3><ul class="bkprob">${probs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="msg ok">No problems.</p>'}<p class="cnote">The dashboard reloads to show the restored data.</p>`,[['Reload the dashboard','',()=>{location.reload()}]]);$('mod').dataset.lock='1'}
+  catch(e){bkProg('');out.innerHTML=`<p class="msg err">${esc(e.message||String(e))}</p>${log.length?`<p class="cnote">Done before the problem: ${esc(log.join(' · '))}</p>`:''}`}}
+/* ---- backup passcodes panel ---- */
+async function bkPassPanel(){const el=$('bkPass');if(!el)return;let I={};try{I=await bkRpc('backup_pass_info',{})||{}}catch(e){el.innerHTML=`<p class="msg err">${esc(e.message)}</p>`;return}
+  const row=(k,l,d)=>{const x=I[k]||{};return`<div class="bkrow"><div><b>${l}</b><p class="cnote" style="margin:2px 0 0">${d}</p><p class="cnote" style="margin:2px 0 0">${x.changed_at?`Changed ${esc(new Date(x.changed_at).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}))} ET by ${esc(x.changed_by||'an admin')}`:'<span style="color:var(--pf);font-weight:700">Still the starting passcode — change it</span>'}</p></div><button class="btn ghost sm" type="button" data-bkchg="${k}">Change</button></div>`};
+  el.innerHTML=`<h2>Backup passcodes</h2><p class="sub">The passcodes are kept on the server in scrambled form. Nobody can read them back, not even admins; they can only be changed, and changing one needs the current passcode.</p>
+  ${row('download','Download passcode','Locks every new backup file. Excel asks for it to open the file.')}${row('upload','Restore passcode','Must be typed before a backup can be uploaded and restored.')}
+  <p class="cnote" style="margin-top:10px">Changing the download passcode doesn't change files already downloaded: they still open with the passcode they were locked with.</p>`}
+function bkChange(kind){const other=kind==='download'?'upload':'download',nm={download:'download',upload:'restore'};
+  const ov=document.createElement('div');ov.className='ppov';ov.innerHTML=`<div class="ppcard" role="dialog" aria-modal="true" aria-labelledby="pcT"><div class="ppic">${lockIcon}</div>
+  <h3 id="pcT">Change the ${nm[kind]} passcode</h3><p class="mut">Type the current ${nm[kind]} passcode, then the new one twice.</p>
+  <label class="pplab" for="pcCur">Current passcode</label><input id="pcCur" type="password" autocomplete="off">
+  <label class="pplab" for="pcNew">New passcode (at least 8 characters)</label><input id="pcNew" type="password" autocomplete="new-password">
+  <label class="pplab" for="pcNew2">New passcode again</label><input id="pcNew2" type="password" autocomplete="new-password">
+  <label class="ppck"><input type="checkbox" id="pcBoth"> Use it as the ${nm[other]} passcode too</label>
+  <label class="ppck"><input type="checkbox" id="pcShow"> Show passcodes</label>
+  <p class="pperr" id="pcErr" role="alert"></p><div class="ppact"><button type="button" class="btn ghost" id="pcNo">Cancel</button><button type="button" class="btn" id="pcGo">Change passcode</button></div></div>`;
+  document.body.append(ov);const q=s=>ov.querySelector(s),err=q('#pcErr'),go=q('#pcGo');let busy=false;const close=()=>{ov.remove()};
+  q('#pcShow').onchange=e=>['#pcCur','#pcNew','#pcNew2'].forEach(s=>q(s).type=e.target.checked?'text':'password');
+  const run=async()=>{if(busy)return;const c=q('#pcCur').value,n=q('#pcNew').value,n2=q('#pcNew2').value;
+    if(!c){err.textContent='Type the current passcode.';q('#pcCur').focus();return}if(n.length<8){err.textContent='The new passcode needs at least 8 characters.';q('#pcNew').focus();return}
+    if(n!==n2){err.textContent="The two new passcodes don't match.";q('#pcNew2').focus();return}if(n===c){err.textContent='The new passcode must be different from the current one.';q('#pcNew').focus();return}
+    busy=true;go.disabled=true;go.textContent='Changing…';err.textContent='';
+    try{await bkRpc('backup_pass_set',{p_kinds:q('#pcBoth').checked?kind+'+'+other:kind,p_current:c,p_new:n});close();toast(q('#pcBoth').checked?'Both backup passcodes changed':`${nm[kind][0].toUpperCase()+nm[kind].slice(1)} passcode changed`);bkPassPanel()}
+    catch(e){busy=false;go.disabled=false;go.textContent='Change passcode';err.textContent=/current passcode/i.test(e.message)?"The current passcode isn't right.":e.message}};
+  go.onclick=run;q('#pcNo').onclick=()=>{if(!busy)close()};
+  ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();run()}if(e.key==='Escape'&&!busy){e.preventDefault();close()}});
+  setTimeout(()=>q('#pcCur').focus(),20)}
+const bkPanelHtml=()=>isAdmin()?`<div class="panel" id="bkPanel"><h2>Backup &amp; restore</h2>
+  <p class="sub">A backup is one Excel file with everything in the dashboard: users and their sign-ins, every setting, the team, all candidates, jobs, CPF tracker days and the activity log. The whole dashboard can be rebuilt from it.</p>
+  <p class="sub">The file holds sign-in details (passwords only in scrambled form), so it's locked with the <b>download passcode</b>: Excel asks for it to open the file. Keep backups somewhere safe.</p>
+  <div class="mact"><button class="btn" id="bkDown" type="button">Download backup</button><label class="btn ghost" for="bkFile" tabindex="0" id="bkUpL">Restore from a backup…</label><input type="file" id="bkFile" accept=".xlsx" hidden></div>
+  <p class="cnote" id="bkProg" aria-live="polite"></p><div id="bkOut"></div></div><div class="panel" id="bkPass"><div class="spin"></div></div>`:'';
+
 function setData(){const conn=S.conn||{},fromFile=!!(window.IMS_CONFIG&&window.IMS_CONFIG.supabaseUrl);const counts=KINDS.map(k=>[SCH[k]?SCH[k].name:'CPF tracker days',Object.keys(S.D[k]).length]);
   const canUp=SHEETS.some(([k])=>can(k,'import')),expK=['cand','jobs'].filter(k=>can(k,'export'));
   $('setBody').innerHTML=`<div class="panel"><div class="uphead"><div><h2>Upload data</h2><p class="sub" style="margin-bottom:0">Download everything in one Excel file, edit it, and upload it again. Excel (.xlsx, .xls) or CSV. Sheets and columns are matched by name.</p></div>
-    <div class="sp"><button class="btn sm" id="dlAll" type="button">Download all data (.xlsx)</button>${isAdmin()?'<button class="btn sm" id="dlBackup" type="button" title="Everything, including users, roles, rights and the activity log">Full backup (.xlsx)</button>':''}<button class="btn ghost sm" id="dlSample" type="button">Sample file</button><button class="btn ghost sm" id="dlBlank" type="button">Blank template</button></div></div>
+    <div class="sp"><button class="btn sm" id="dlAll" type="button">Download all data (.xlsx)</button><button class="btn ghost sm" id="dlSample" type="button">Sample file</button><button class="btn ghost sm" id="dlBlank" type="button">Blank template</button></div></div>
     ${canUp?`<label class="drop" id="upDrop" for="upFile"><b>Drop a file here, or click to choose</b><span class="mut">Use the template so the columns line up. Each sheet becomes Jobs, Candidate tracker or CPF tracker. Old Submissions, Interviews and Placements sheets also work: they are merged into one record per candidate.</span><input type="file" id="upFile" accept=".xlsx,.xls,.csv"></label>`:'<p class="mut">You can download the files. Uploading needs the Import right on at least one sheet.</p>'}
     <div class="msg" id="upMsg" style="margin-top:10px"></div><div id="upPrev"></div>
     <p class="help" style="margin-top:12px">Sample data as CSV: ${SHEETS.map(([k,n])=>`<button class="link" type="button" data-scsv="${k}">${n}</button>`).join(' · ')}</p></div>
   <div class="two"><div class="panel"><h2>Database</h2><p class="sub">Connected to Supabase. Everyone signed in sees the same data, live.</p><dl class="dl"><dt>Project</dt><dd>${esc(conn.url||'')}</dd>${counts.map(([l,n])=>`<dt>${esc(l)}</dt><dd>${n.toLocaleString()}</dd>`).join('')}</dl>
   ${!fromFile?'<button class="btn ghost sm" id="dDisc" type="button">Change database</button>':'<p class="help">The connection is set inside index.html.</p>'}</div>
   <div class="panel"><h2>Sample data</h2><p class="sub">Practice records marked as sample. Admins can add or remove them for everyone.</p><div class="mact">${isAdmin()?'<button class="btn ghost" id="dLoadS" type="button">Add sample data</button><button class="btn danger" id="dRmS" type="button">Remove sample data</button>':'<span class="mut">Only admins can change sample data.</span>'}</div>
-  ${expK.length?`<h2 style="margin-top:20px">Export</h2><p class="sub">One CSV file per sheet.</p>`:''}<div class="mact">${expK.map(k=>`<button class="btn ghost sm" data-exp="${k}" type="button">${SCH[k].name}</button>`).join('')}</div></div></div>`;
+  ${expK.length?`<h2 style="margin-top:20px">Export</h2><p class="sub">One CSV file per sheet.</p>`:''}<div class="mact">${expK.map(k=>`<button class="btn ghost sm" data-exp="${k}" type="button">${SCH[k].name}</button>`).join('')}</div></div></div>${bkPanelHtml()}`;
+  if(isAdmin()){bkPassPanel();const bf=$('bkFile');bf.onchange=()=>{const f=bf.files[0];bf.value='';if(f)bkRestorePick(f)};$('bkUpL').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bf.click()}}}
   const $b=$('setBody');drawUpload();
   const fi=$('upFile');if(fi)fi.onchange=()=>{if(fi.files[0])readUpload(fi.files[0]);fi.value=''};
   const dz=$('upDrop');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readUpload(f)}}
   $b.onchange=e=>{const s=e.target.closest('[data-upk]');if(s&&UP){UP.sheets[+s.dataset.upk].k=s.value;drawUpload()}};
-  $b.onclick=e=>{if(e.target.id==='dlAll')exportAll();if(e.target.id==='dlBackup')fullBackup(e.target);if(e.target.id==='dlSample')downloadWorkbook(false);if(e.target.id==='dlBlank')downloadWorkbook(true);if(e.target.id==='upGo')runUpload();if(e.target.id==='upCancel'){UP=null;drawUpload();$('upMsg').textContent=''}
+  $b.onclick=e=>{if(e.target.id==='dlAll')exportAll();if(e.target.id==='bkDown')bkDownload(e.target);const bc=e.target.closest('[data-bkchg]');if(bc)bkChange(bc.dataset.bkchg);if(e.target.id==='dlSample')downloadWorkbook(false);if(e.target.id==='dlBlank')downloadWorkbook(true);if(e.target.id==='upGo')runUpload();if(e.target.id==='upCancel'){UP=null;drawUpload();$('upMsg').textContent=''}
     const sc=e.target.closest('[data-scsv]');if(sc)downloadFile(`SubmitIQ_sample_${SHEETS.find(x=>x[0]===sc.dataset.scsv)[1].replace(/ /g,'_')}.csv`,sampleCsv(sc.dataset.scsv));
     const x=e.target.closest('[data-exp]');if(x)downloadFile(`SubmitIQ_${SCH[x.dataset.exp].name}_${today()}.csv`,csvOf(x.dataset.exp));
     if(e.target.id==='dDisc')confirmBox('Disconnect from this database on this browser? You will need the URL and key again.',()=>{localStorage.removeItem('ims-sb');S.sb.auth.signOut().finally(()=>location.reload())},'Disconnect');
@@ -2999,7 +3251,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.24.2';
+const APP_VERSION='2026.12.25.1';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
