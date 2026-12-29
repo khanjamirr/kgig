@@ -884,14 +884,37 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.25.1",
+ "version": "2026.12.29.3",
  "items": [
-  "Settings › Data › Backup & restore (admins only, checked on the server too). Download backup makes one Excel file with everything: users and sign-ins (password hashes only), roles and rights, every setting, the team, candidates, jobs, CPF tracker days, custom fields and the activity log.",
-  "Backup files are locked with real Excel password encryption (AES-256). Excel asks for the download passcode to open them.",
-  "Restore asks for the restore passcode, unlocks the file (or asks for the file's own passcode if it was locked with an older one), shows a preview with a tick box and row count for each part, then adds or replaces rows by ID. Nothing else is deleted. Users keep their passwords.",
-  "Backup passcodes: two passcodes (download and restore), kept on the server in scrambled form, that can be changed but never read back. Five wrong restore passcodes lock the box for 30 seconds."
+  "Candidates who backed out after an offer now count as offers on their offer date, as well as AM screen, client submittal and interview. They still don't count as starts."
  ],
  "releases": [
+  {
+   "version": "2026.12.29.3",
+   "date": "Dec 29, 2026",
+   "new": [],
+   "fixed": [
+    "Candidates who backed out after an offer now count as offers on their offer date, as well as AM screen, client submittal and interview. They still don't count as starts."
+   ]
+  },
+  {
+   "version": "2026.12.29.2",
+   "date": "Dec 29, 2026",
+   "new": [],
+   "fixed": [
+    "The pipeline now counts cumulatively. A candidate counts in their current stage and in every stage before it: AM screen → client submittal → interview → offer → start. For example, a started candidate counts as an AM screen, client submittal, interview, offer and start.",
+    "A skipped or blank step takes the date of the next step reached, so it lands in the right period. Backouts count up to interviews, but not as offers accepted or starts.",
+    "This applies everywhere: Data entry cards, Overview, Team progress, Leadership, the Daily tracker, Recruiter performance and the insights. The Daily tracker no longer counts backouts as offers or future start dates as starts."
+   ]
+  },
+  {
+   "version": "2026.12.29.1",
+   "date": "Dec 29, 2026",
+   "new": [],
+   "fixed": [
+    "Data entry: Client Submittals, Interviews, Offers and Starts now count everyone who reached that step in the period (by client submittal, interview received, offer and start date), even if they have since moved on. They match the Overview numbers, and a candidate submitted and offered in the same week counts in both cards."
+   ]
+  },
   {
    "version": "2026.12.25.1",
    "date": "Dec 25, 2026",
@@ -1242,11 +1265,22 @@ const fmtDT=v=>{if(!v)return'';const[a,b]=String(v).split('T'),d=pd(a);if(!d)ret
 function tatOf(c){const v=c.vmsSubmitted?dtlMs(c.vmsSubmittedAt):null;if(!v)return{call:null,appr:null};const call=(!c.route||c.route==='Screening')?zoned(c.screeningDate,c.screeningTime,c.timeZone):null,ap=dtlMs(c.amFeedbackAt);return{call:call&&v>=call.getTime()?v-call.getTime():null,appr:ap&&v>=ap?v-ap:null}}
 const dur=ms=>{if(ms==null)return'—';const m=Math.round(ms/6e4);if(m<60)return m+'m';const h=Math.floor(m/60);if(h<48)return h+'h'+(m%60?' '+m%60+'m':'');const d=Math.floor(h/24);return d+'d'+(h%24?' '+h%24+'h':'')};
 function tatStats(list){const a=list.map(x=>x.call).filter(x=>x!=null),b=list.map(x=>x.appr).filter(x=>x!=null),avg=v=>v.length?v.reduce((s0,x)=>s0+x,0)/v.length:null,med=v=>{if(!v.length)return null;const s0=[...v].sort((p0,q)=>p0-q);return s0[Math.floor(s0.length/2)]};return{n:list.length,callAvg:avg(a),callMed:med(a),apprAvg:avg(b),apprMed:med(b),nc:a.length,na:b.length}}
+
+/* The funnel: AM screen → client submittal → interview → offer → start.
+   A candidate who reached a step has passed every step before it, so they count in all of them.
+   Each step is dated by its own date; a skipped or blank step takes the date of the next step reached (or else the step before).
+   Backouts count up to the offer (on their offer date) but never as starts. */
+function fDates(c){const T=today();if(c.__fd&&c.__fdT===T)return c.__fd;const d=x=>String(x||'').slice(0,10),ps=c.placementStatus,is=c.interviewStatus,bo=ps==='Backout'||is==='Backout';
+  const stOwn=d(c.startDate),own=[d(c.amSubDate),d(csDate(c))||(c.vmsSubmitted?d(c.vmsSubmittedAt):''),d(c.intReceived||c.interviewDate),d(c.offerDate),stOwn&&stOwn<=T?stOwn:''];
+  const placed=!bo&&(['Started','Active','Ended'].includes(ps)||(!!stOwn&&stOwn<=T&&ps!=='Offer Accepted'));
+  let R=0;if(isCS(c)||c.clientSubDate||c.vmsSubmitted)R=1;if(own[2]||is)R=2;if(own[3]||ps==='Offer Accepted'||is==='Offered')R=3;if(placed)R=4;if(bo)R=Math.min(Math.max(R,own[3]?3:2),3);
+  const out=['','','','',''];for(let k=0;k<=R;k++){let v=own[k];for(let j=k+1;!v&&j<=Math.max(R,k);j++)v=own[j];for(let j=k-1;!v&&j>=0;j--)v=own[j];out[k]=v||''}
+  c.__fdT=T;return c.__fd={am:out[0],cs:out[1],int:out[2],off:out[3],st:out[4],reached:R}}
 function deriveViews(cands){const T=today(),subs=[],ints=[],plc=[];
-  cands.forEach(c=>{const cs=isCS(c),rej=isRej(c),base={id:c.id,sample:c.sample,updatedAt:c.updatedAt,by:c.by};
-    subs.push(Object.assign({},base,{imsManager:c.imsManager,date:c.amSubDate,endClient:c.endClient,jobTitle:c.jobTitle,candidate:c.candidate,recruiter:c.recruiter,leader:c.leader,accountManager:c.accountManager,screeningDate:(!c.route||c.route==='Screening')?c.screeningDate:'',screeningTime:c.screeningTime,timeZone:c.timeZone,clientSubDate:csDate(c),clientSub:cs?'YES':rej?'NO':'Pending',candStatus:c.stage,finalStatus:cs?'Client Submittal':rej?'Rejected':(c.screeningDate&&c.screeningDate<T)?'Pending Feedback - AM':'Screening Scheduled',route:c.route}));
-    if(c.intReceived||c.interviewDate||c.interviewStatus)ints.push(Object.assign({},base,{intReceived:c.intReceived||c.interviewDate,recruiter:c.recruiter,leader:c.leader,client:c.endClient,jobTitle:c.jobTitle,candidate:c.candidate,type:c.type,accountManager:c.accountManager,interviewDate:c.interviewDate,interviewTime:c.interviewTime,timeZone:c.interviewTz,status:c.interviewStatus||'Scheduled',offerDate:c.offerDate,startDate:c.startDate,payRate:c.payRate,billRate:c.billRate,gm:c.gm,duration:c.duration,remarks:c.remarks}));
-    if(c.offerDate||c.startDate||c.placementStatus)plc.push(Object.assign({},base,{country:c.country,candidate:c.candidate,role:c.jobTitle,client:c.endClient,recruiter:c.recruiter,imsManager:c.imsManager,accountManager:c.accountManager,status:c.placementStatus||(c.startDate&&c.startDate<=T?'Started':'Offer Accepted'),type:c.type,spread:c.spread,fteAmount:c.fteAmount,pr:c.pr,offerDate:c.offerDate,startDate:c.startDate,billingStatus:c.billingStatus,candStatus:''}))});
+  cands.forEach(c=>{const fd=fDates(c),cs=!!fd.cs,rej=isRej(c)&&!cs,base={id:c.id,sample:c.sample,updatedAt:c.updatedAt,by:c.by};
+    subs.push(Object.assign({},base,{imsManager:c.imsManager,date:c.amSubDate,endClient:c.endClient,jobTitle:c.jobTitle,candidate:c.candidate,recruiter:c.recruiter,leader:c.leader,accountManager:c.accountManager,screeningDate:(!c.route||c.route==='Screening')?c.screeningDate:'',screeningTime:c.screeningTime,timeZone:c.timeZone,clientSubDate:fd.cs||csDate(c),clientSub:cs?'YES':rej?'NO':'Pending',candStatus:c.stage,finalStatus:cs?'Client Submittal':rej?'Rejected':(c.screeningDate&&c.screeningDate<T)?'Pending Feedback - AM':'Screening Scheduled',route:c.route}));
+    if(fd.int||c.intReceived||c.interviewDate||c.interviewStatus)ints.push(Object.assign({},base,{intReceived:fd.int||c.intReceived||c.interviewDate,recruiter:c.recruiter,leader:c.leader,client:c.endClient,jobTitle:c.jobTitle,candidate:c.candidate,type:c.type,accountManager:c.accountManager,interviewDate:c.interviewDate,interviewTime:c.interviewTime,timeZone:c.interviewTz,status:c.interviewStatus||'Scheduled',offerDate:c.offerDate,startDate:c.startDate,payRate:c.payRate,billRate:c.billRate,gm:c.gm,duration:c.duration,remarks:c.remarks}));
+    if(fd.off||fd.st||c.offerDate||c.startDate||c.placementStatus)plc.push(Object.assign({},base,{country:c.country,candidate:c.candidate,role:c.jobTitle,client:c.endClient,recruiter:c.recruiter,imsManager:c.imsManager,accountManager:c.accountManager,status:c.placementStatus||(fd.st||(c.startDate&&c.startDate<=T)?'Started':'Offer Accepted'),type:c.type,spread:c.spread,fteAmount:c.fteAmount,pr:c.pr,offerDate:fd.off||c.offerDate,startDate:fd.st||c.startDate,billingStatus:c.billingStatus,candStatus:''}))});
   return{subs,ints,plc}}
 
 /* ================= team (loaded from the database; this example is only a fallback) ================= */
@@ -1350,11 +1384,10 @@ function view(){
 }
 function buildIdx(V){
   const I={cpf:{},jobs:{},am:{},ec:{},int:{},off:{},st:{},job:{},jid:{},ab:new Set(V.absRows.map(r=>r.recruiter+'|'+r.date))};
-  V.cand.forEach(c=>{if(!c.jobId)return;const j=I.jid[c.jobId]=I.jid[c.jobId]||{am:0,ec:0};j.am++;if(isCS(c))j.ec++});const add=(o,k,n=1)=>o[k]=(o[k]||0)+n;
+  V.cand.forEach(c=>{if(!c.jobId)return;const j=I.jid[c.jobId]=I.jid[c.jobId]||{am:0,ec:0};j.am++;if(fDates(c).cs)j.ec++});const add=(o,k,n=1)=>o[k]=(o[k]||0)+n;
   V.actRows.forEach(r=>{add(I.cpf,r.recruiter+'|'+r.date,num(r.cpf));add(I.jobs,r.recruiter+'|'+r.date,num(r.jobs))});
-  V.subs.forEach(r=>{add(I.am,r.recruiter+'|'+r.date);const jk=(r.endClient+'|'+r.jobTitle).toLowerCase().trim();I.job[jk]=I.job[jk]||{am:0,ec:0};I.job[jk].am++;if(r.clientSub==='YES'){add(I.ec,r.recruiter+'|'+(r.clientSubDate||r.date));I.job[jk].ec++}});
-  V.ints.forEach(r=>add(I.int,r.recruiter+'|'+r.intReceived));
-  V.plc.forEach(r=>{if(r.offerDate)add(I.off,r.recruiter+'|'+r.offerDate);if(r.startDate&&r.status!=='Backout')add(I.st,r.recruiter+'|'+r.startDate)});
+  V.subs.forEach(r=>{add(I.am,r.recruiter+'|'+r.date);const jk=(r.endClient+'|'+r.jobTitle).toLowerCase().trim();I.job[jk]=I.job[jk]||{am:0,ec:0};I.job[jk].am++;if(r.clientSub==='YES')I.job[jk].ec++});
+  V.cand.forEach(c=>{const d=fDates(c),k=c.recruiter+'|';if(d.cs)add(I.ec,k+d.cs);if(d.int)add(I.int,k+d.int);if(d.off)add(I.off,k+d.off);if(d.st)add(I.st,k+d.st)});
   return I;
 }
 const jobCounts=(V,j)=>V.I.jid[j.id]||V.I.job[(j.client+'|'+j.jobTitle).toLowerCase().trim()]||{am:0,ec:0};
@@ -1445,7 +1478,7 @@ function M(F,rg){const V=view(),T=today(),m={cpf:0,jw:0,am:0,ec:0,int:0,off:0,st
   for(const r of V.subs)if(okF(sc('subs',r),F)){if(inR(r.date,rg)){m.am++;if(r.finalStatus==='Rejected')m.rej++}if(r.clientSub==='YES'&&inR(r.clientSubDate||r.date,rg))m.ec++}
   for(const r of V.ints)if(inR(r.intReceived,rg)&&okF(sc('ints',r),F))m.int++;
   for(const c of V.cand)if((!c.route||c.route==='Screening')&&c.amFeedback&&inR(String(c.amFeedbackAt||'').slice(0,10),rg)&&okF(sc('cand',c),F)){m.fb++;if(c.amFeedback===FB_OK)m.appr++}
-  for(const r of V.plc)if(okF(sc('plc',r),F)){if(inR(r.offerDate,rg)&&r.status!=='Backout')m.off++;if(r.status!=='Backout'&&inR(r.startDate,rg)&&r.startDate<=T){m.st++;if(r.type==='FTE')m.fte+=num(r.fteAmount)}if(r.status==='Backout'&&inR(r.offerDate||r.startDate,rg))m.bo++}
+  for(const r of V.plc)if(okF(sc('plc',r),F)){if(inR(r.offerDate,rg))m.off++;if(r.status!=='Backout'&&inR(r.startDate,rg)&&r.startDate<=T){m.st++;if(r.type==='FTE')m.fte+=num(r.fteAmount)}if(r.status==='Backout'&&inR(r.offerDate||r.startDate,rg))m.bo++}
   const pr=presDays(F,rg,'<=');m.wd=pr.wd;m.pres=pr.pres;m.ab=pr.ab;m.hc=pr.wd?pr.pres/pr.wd:0;m.wk=Math.max(1,pr.wd/5);
   m.cpfw=m.cpf/m.wk;m.ecw=m.ec/m.wk;m.cpfr=m.hc?m.cpfw/m.hc:0;m.ecr=m.hc?m.ecw/m.hc:0;/* approval rate: client submittals out of AM screens in the period */
   m.apr=m.am?Math.round(m.ec/m.am*100):0;
@@ -2109,10 +2142,11 @@ const inStage=(c,list,r)=>list.includes(c.stage)&&inR(stageDate(c)||c.amSubDate,
 const PCARD=[['am','AM Screens','var(--mark)',(c,r)=>inR(c.amSubDate,r)],
   ['scr','Screening Scheduled','var(--ss)',(c,r)=>!DUE.has(c.id)&&inStage(c,['Screening scheduled'],r)],
   ['pend','Pending Feedback','var(--pf)',c=>DUE.has(c.id)||c.stage==='Pending feedback'],
-  ['cs','Client Submittals','var(--cs)',(c,r)=>inStage(c,['Ready to submit','Submitted to client'],r)],
-  ['int','Interviews','var(--iv)',(c,r)=>inStage(c,['Interview'],r)],
-  ['off','Offers','var(--tl)',(c,r)=>inStage(c,['Offer'],r)],
-  ['st','Starts','var(--cs)',(c,r)=>inStage(c,['Placed'],r)],
+  /* the steps a candidate passes through count by the date the step happened, whatever stage they're at now (same as the Overview) */
+  ['cs','Client Submittals','var(--cs)',(c,r)=>{const d=fDates(c).cs;return!!d&&inR(d,r)},'Everyone who reached client submittal in this period, including those who have since moved on to interviews, offers or starts'],
+  ['int','Interviews','var(--iv)',(c,r)=>{const d=fDates(c).int;return!!d&&inR(d,r)},'Everyone who reached the interview stage in this period, including those who have since got an offer or started'],
+  ['off','Offers','var(--tl)',(c,r)=>{const d=fDates(c).off;return!!d&&inR(d,r)},'Everyone who reached the offer stage in this period, including those who have since started'],
+  ['st','Starts','var(--cs)',(c,r)=>{const d=fDates(c).st;return!!d&&inR(d,r)},'Everyone who started in this period'],
   ['rej','Rejected','var(--rj)',(c,r)=>inStage(c,['Rejected','Client rejected','Backout'],r)]];
 /* with no card picked, the table lists candidates with any activity in the period */
 const activeIn=(c,r)=>!r||[c.amSubDate,c.screeningDate,String(c.amFeedbackAt||'').slice(0,10),csDate(c),String(c.vmsSubmittedAt||'').slice(0,10),c.interviewDate,c.intReceived,c.offerDate,c.startDate].some(x=>inR(x,r));
@@ -2124,8 +2158,8 @@ const PCOL=[['var(--mark)','Blue'],['var(--ss)','Sky blue'],['var(--pf)','Orange
 const PBY=[['__stage','Date it reached its current stage']];
 const pC=(field,op,val)=>({field,op,val:val||''});
 const PIPEDEF={am:{conds:[],by:'amSubDate'},scr:{conds:[pC('stage','eq','Screening scheduled')],by:'__stage'},pend:{conds:[pC('stage','eq','Pending feedback')],by:''},
-  cs:{conds:[pC('stage','in','Ready to submit, Submitted to client')],by:'__stage'},int:{conds:[pC('stage','eq','Interview')],by:'__stage'},off:{conds:[pC('stage','eq','Offer')],by:'__stage'},
-  st:{conds:[pC('stage','eq','Placed')],by:'__stage'},rej:{conds:[pC('stage','in','Rejected, Client rejected, Backout')],by:'__stage'}};
+  cs:{conds:[pC('clientSubDate','filled','')],by:'clientSubDate'},int:{conds:[pC('intReceived','filled','')],by:'intReceived'},off:{conds:[pC('offerDate','filled','')],by:'offerDate'},
+  st:{conds:[pC('startDate','filled','')],by:'startDate'},rej:{conds:[pC('stage','in','Rejected, Client rejected, Backout')],by:'__stage'}};
 const PD=()=>{const d=(S.cfg.dcards||{}).pipe||{};return{over:d.over||{},cards:Array.isArray(d.cards)?d.cards:[],hidden:Array.isArray(d.hidden)?d.hidden:[],sub:d.sub&&typeof d.sub==='object'?d.sub:{}}};
 const pSpec=k=>{const D=PD();if(k.startsWith('p_'))return D.cards.find(c=>'p_'+c.id===k)||null;if(D.over[k])return D.over[k];const b=PCARD.find(x=>x[0]===k),d=PIPEDEF[k];return b&&d?Object.assign(JSON.parse(JSON.stringify(d)),{name:b[1],color:b[2],dflt:true}):null};
 const pKeys=()=>[...PCARD.map(x=>x[0]),...PD().cards.map(c=>'p_'+c.id)];
@@ -3249,7 +3283,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.25.1';
+const APP_VERSION='2026.12.29.3';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
