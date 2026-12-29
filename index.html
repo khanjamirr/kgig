@@ -73,6 +73,8 @@ input[type=checkbox]{width:18px;height:18px;min-height:18px;accent-color:var(--n
 .ppcard h3{margin:0;font-size:18px;font-weight:800}.ppcard>p.mut{margin:0 0 8px;font-size:14px}.pplab{font-size:12.5px;font-weight:700;color:var(--mut);margin-top:6px}.ppcard input[type=password],.ppcard input[type=text]{width:100%;box-sizing:border-box}
 .ppbox{display:flex;gap:6px}.ppbox input{flex:1;min-width:0}.ppck{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:6px}.pperr{color:var(--rj);font-weight:600;font-size:13.5px;min-height:20px;margin:6px 0 2px}
 .ppact{display:flex;justify-content:flex-end;gap:8px}.bkrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bkdl{margin:0}.bkparts{max-height:300px}.bkprob{font-size:13px;color:var(--rj);padding-left:18px;max-height:220px;overflow:auto}.bkdet summary{cursor:pointer;font-weight:600;font-size:13px}
+.pjoin{display:flex;justify-content:center;gap:0;margin:-2px 0}.pjoin button{font:inherit;font-size:12px;font-weight:800;letter-spacing:.04em;border:1px solid var(--line);background:var(--panel);color:var(--mut);padding:5px 14px;min-height:30px;cursor:pointer}.pjoin button:first-child{border-radius:999px 0 0 999px}.pjoin button:last-child{border-radius:0 999px 999px 0;border-left:0}.pjoin button[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:#fff}
+.pgroup{border:1px solid var(--line);border-radius:14px;padding:12px;background:color-mix(in srgb,var(--soft) 60%,transparent)}.pgroup.many{border-left:4px solid var(--mark)}.pghead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pghead>b{font-size:13.5px}.pghead .pjoin{margin:0}.pgjoin{display:flex;justify-content:center;margin:10px 0}.pword{text-align:center;font-size:11.5px;font-weight:800;letter-spacing:.05em;color:var(--mark);margin:-2px 0}
 .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}.cok{color:var(--cs);font-weight:700}
 .ctag{display:flex;flex-direction:column;max-height:360px;overflow:auto}.ctag label{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-weight:600}.ctag label span{flex:1}.ctag input{width:18px;height:18px}
 </style>
@@ -884,11 +886,29 @@ tr.due td:first-child{box-shadow:inset 3px 0 0 #ff3b30}
 @media(max-width:860px){.ttl h1{font-size:20px}.drawer{margin:0;height:100%;border-radius:0}}
 </style>
 <script type="application/json" id="whatsnew">{
- "version": "2026.12.29.3",
+ "version": "2026.12.29.5",
  "items": [
-  "Candidates who backed out after an offer now count as offers on their offer date, as well as AM screen, client submittal and interview. They still don't count as starts."
+  "Pipeline card rules now work with brackets. Put rules in groups: inside a group they are joined by ALL (AND) or ANY (OR), and the groups are joined to each other by AND or OR. For example, A AND (B OR C) is group 1 with A, group 2 with B OR C, and the groups joined by AND.",
+  "Below the rules, one line spells out the logic with brackets, for example: Recruiter is X AND (Stage is Pending feedback OR Stage is AM sub). Cards saved earlier keep working as before."
  ],
  "releases": [
+  {
+   "version": "2026.12.29.5",
+   "date": "Dec 29, 2026",
+   "new": [
+    "Pipeline card rules now work with brackets. Put rules in groups: inside a group they are joined by ALL (AND) or ANY (OR), and the groups are joined to each other by AND or OR. For example, A AND (B OR C) is group 1 with A, group 2 with B OR C, and the groups joined by AND.",
+    "Below the rules, one line spells out the logic with brackets, for example: Recruiter is X AND (Stage is Pending feedback OR Stage is AM sub). Cards saved earlier keep working as before."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "2026.12.29.4",
+   "date": "Dec 29, 2026",
+   "new": [
+    "Pipeline cards: choose AND or OR between rules. AND means both rules must match and OR means either one is enough. AND is checked first, so “A and B or C” means (A and B) or C."
+   ],
+   "fixed": []
+  },
   {
    "version": "2026.12.29.3",
    "date": "Dec 29, 2026",
@@ -1948,8 +1968,11 @@ function tagField(src,f){const lab=cFLab(src,f),keys=cAllKeys(),using=new Set(ca
       if(cb.checked){if(sp.vars.length>=CMAXV){full=cName(k);return}const ft=(cFields(src).find(z=>z[0]===f)||[])[2],isD=ft==='date'||ft==='dtl';sp.vars.push(cV(src,ft==='num'?'sum':'count',f,isD?'filled':'all',isD?f:cDefBy(src),''));ch++}
       else{for(let i=sp.vars.length-1;i>=0;i--){const v=sp.vars[i];if(v.src===src&&(v.field===f||v.by===f))cDropVar(sp,i)}ch++}});
     if(src==='cand'){const pu=new Set(pipeUsing(f)),pp=D.pipe=JSON.parse(JSON.stringify(PD()));$('modB').querySelectorAll('[data-tp]').forEach(cb=>{const k=cb.dataset.tp;if(cb.checked===pu.has(k))return;ch++;
-      let sp=k.startsWith('p_')?pp.cards.find(c=>'p_'+c.id===k):pp.over[k];if(!sp){const d=pSpec(k);sp=pp.over[k]={name:d.name,color:d.color,conds:d.conds,by:d.by}}
-      if(cb.checked)sp.conds.push(pC(f,'filled',''));else{sp.conds=sp.conds.filter(c=>c.field!==f);if(sp.by===f)sp.by='__stage'}})}
+      let sp=k.startsWith('p_')?pp.cards.find(c=>'p_'+c.id===k):pp.over[k];if(!sp){const d=pSpec(k);sp=pp.over[k]={name:d.name,color:d.color,by:d.by,conds:d.conds}}
+      const G=pGroups(sp);delete sp.conds;
+      if(cb.checked){const r=pC(f,'filled','');if(G.gjoin==='and'||G.groups.length<=1){G.gjoin='and';G.groups.push({join:'and',conds:[r]})}else G.groups.forEach(g=>g.conds.push(Object.assign({},r)))}
+      else{G.groups.forEach(g=>g.conds=g.conds.filter(c=>c.field!==f));G.groups=G.groups.filter(g=>g.conds.length);if(sp.by===f)sp.by='__stage'}
+      sp.groups=G.groups;sp.gjoin=G.gjoin})}
     if(full)toast(`${full} already has ${CMAXV} values.`);if(!ch)return;if(!await saveDC(D))return false;toast('Tags saved');setFields()}]])}
 
 const CSEC=k=>k.startsWith('x_')?'overview.kpi':k==='c_tat'?'overview.tat':k.startsWith('k_')?'overview.kpi':k.startsWith('i_')?'overview.insights':['c_funnel','c_trend'].includes(k)?'overview.charts':['c_leaders','c_top','c_bottom'].includes(k)?'overview.people':'overview.today';
@@ -2164,11 +2187,21 @@ const PD=()=>{const d=(S.cfg.dcards||{}).pipe||{};return{over:d.over||{},cards:A
 const pSpec=k=>{const D=PD();if(k.startsWith('p_'))return D.cards.find(c=>'p_'+c.id===k)||null;if(D.over[k])return D.over[k];const b=PCARD.find(x=>x[0]===k),d=PIPEDEF[k];return b&&d?Object.assign(JSON.parse(JSON.stringify(d)),{name:b[1],color:b[2],dflt:true}):null};
 const pKeys=()=>[...PCARD.map(x=>x[0]),...PD().cards.map(c=>'p_'+c.id)];
 const pName=k=>(pSpec(k)||{}).name||k;
-const pipeUsing=f=>pKeys().filter(k=>{const sp=pSpec(k);return sp&&((sp.conds||[]).some(c=>c.field===f)||sp.by===f)});
-function pErr(sp){if(!sp)return'Card not found.';const fl=cFields('cand');for(const c of sp.conds||[]){if(!fl.some(f=>f[0]===c.field))return`The field "${c.field}" no longer exists.`;if(['eq','ne','gt','lt','in'].includes(c.op)&&!String(c.val??'').trim())return`Type what "${cFLab('cand',c.field)}" should be compared with.`}
+const pipeUsing=f=>pKeys().filter(k=>{const sp=pSpec(k);return sp&&(pAll(sp).some(c=>c.field===f)||sp.by===f)});
+function pErr(sp){if(!sp)return'Card not found.';const fl=cFields('cand');for(const c of pAll(sp)){if(!fl.some(f=>f[0]===c.field))return`The field "${c.field}" no longer exists.`;if(['eq','ne','gt','lt','in'].includes(c.op)&&!String(c.val??'').trim())return`Type what "${cFLab('cand',c.field)}" should be compared with.`}
   if(sp.by&&sp.by!=='__stage'&&!cDateF('cand').some(f=>f[0]===sp.by))return'The date field it uses for the period no longer exists.';return''}
-const pFn=sp=>(c,r)=>(sp.conds||[]).every(x=>cTest(x,c[x.field]))&&(!sp.by||(sp.by==='__stage'?inR(stageDate(c)||c.amSubDate,r):inR(String(c[sp.by]||'').slice(0,10),r)));
-const pDesc=sp=>[(sp.conds||[]).map(c=>`${cFLab('cand',c.field)} ${((COPS.find(o=>o[0]===c.op)||[])[1]||'').replace(/^Field /,'').replace('Everything','any')}${['eq','ne','gt','lt','in'].includes(c.op)?' '+c.val:''}`).join(' and ')||'Every candidate',
+/* Rules sit in groups; each group is one set of brackets. Inside a group the rules are joined by AND (all) or OR (any);
+   the groups are joined to each other by AND or OR. A AND (B OR C) = group [A], group [B OR C], groups joined by AND.
+   Cards saved as a flat list of rules are read as OR-separated groups of AND rules (how they worked before). */
+function pGroups(sp){const cl=c=>({field:c.field,op:c.op,val:c.val??''});
+  if(sp&&Array.isArray(sp.groups))return{gjoin:sp.gjoin==='or'?'or':'and',groups:sp.groups.map(g=>({join:g.join==='or'?'or':'and',conds:(g.conds||[]).map(cl)}))};
+  const out=[];let cur=null;((sp&&sp.conds)||[]).forEach((c,i)=>{if(!cur||(i&&c.join==='or')){cur={join:'and',conds:[]};out.push(cur)}cur.conds.push(cl(c))});
+  return{gjoin:out.length>1?'or':'and',groups:out}}
+const pAll=sp=>pGroups(sp).groups.flatMap(g=>g.conds);
+const pMatchG=(G,c)=>{const gs=G.groups.filter(g=>g.conds.length);if(!gs.length)return true;const one=g=>g.join==='or'?g.conds.some(x=>cTest(x,c[x.field])):g.conds.every(x=>cTest(x,c[x.field]));return G.gjoin==='or'?gs.some(one):gs.every(one)};
+const pFn=sp=>{const G=pGroups(sp);return(c,r)=>pMatchG(G,c)&&(!sp.by||(sp.by==='__stage'?inR(stageDate(c)||c.amSubDate,r):inR(String(c[sp.by]||'').slice(0,10),r)))};
+const pRuleTxt=c=>`${cFLab('cand',c.field)} ${((COPS.find(o=>o[0]===c.op)||[])[1]||'').replace(/^Field /,'').replace('Everything','any')}${['eq','ne','gt','lt','in'].includes(c.op)?' '+c.val:''}`;
+const pDesc=sp=>[(()=>{const G=pGroups(sp),gs=G.groups.filter(g=>g.conds.length);return gs.map(g=>{const t=g.conds.map(pRuleTxt).join(g.join==='or'?' OR ':' AND ');return gs.length>1&&g.conds.length>1?'('+t+')':t}).join(G.gjoin==='or'?' OR ':' AND ')})()||'Every candidate',
   sp.by==='__stage'?'period by the date they reached their stage':sp.by?'period by '+cFLab('cand',sp.by):'whatever the period'].join(' · ');
 /* the cards the Candidate tracker shows: built-in ones (as edited) plus the admin's own, minus hidden ones */
 function PCARDS(){const D=PD();return pKeys().filter(k=>!D.hidden.includes(k)).map(k=>{const b=PCARD.find(x=>x[0]===k);
@@ -2187,44 +2220,56 @@ function pipeList(){const b=$('setBody'),D=PD();
     <p class="cnote" style="margin-top:10px">Built-in cards keep the app's own rules until you edit them (Screening Scheduled and Pending Feedback also watch for overdue status updates); <b>Reset</b> puts them back.</p></div>`;
   b.oninput=b.onchange=null;
   b.onclick=async e=>{if(P.set!=='cards')return;const t=e.target;const ct=t.closest('[data-ct]');if(ct){CTAB=ct.dataset.ct;CE=null;PEDIT=null;setCards();return}
-    if(t.id==='pNew'){PEDIT={k:null,w:{name:'',color:'var(--mark)',conds:[pC('stage','eq','')],by:'__stage'},dirty:false};peRender();return}
-    const pe=t.closest('[data-pe]');if(pe){const sp=pSpec(pe.dataset.pe),w=JSON.parse(JSON.stringify(sp)),dflt=!!w.dflt;delete w.dflt;PEDIT={k:pe.dataset.pe,w,dirty:false,dflt};peRender();return}
+    if(t.id==='pNew'){PEDIT={k:null,w:{name:'',color:'var(--mark)',groups:[{join:'and',conds:[pC('stage','eq','')]}],gjoin:'and',by:'__stage'},dirty:false};peRender();return}
+    const pe=t.closest('[data-pe]');if(pe){const sp=pSpec(pe.dataset.pe),w=JSON.parse(JSON.stringify(sp)),dflt=!!w.dflt;delete w.dflt;const G=pGroups(w);w.groups=G.groups.length?G.groups:[{join:'and',conds:[]}];w.gjoin=G.gjoin;delete w.conds;PEDIT={k:pe.dataset.pe,w,dirty:false,dflt};peRender();return}
     const ph=t.closest('[data-phide]');if(ph){const k=ph.dataset.phide,p=JSON.parse(JSON.stringify(PD()));p.hidden=p.hidden.includes(k)?p.hidden.filter(x=>x!==k):[...p.hidden,k];if(await savePD(p)){toast(p.hidden.includes(k)?'Card hidden':'Card shown');pipeList()}return}
     const rs=t.closest('[data-prst]');if(rs){const k=rs.dataset.prst;confirmBox(`Put "${pName(k)}" back to the app's own rules?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));delete p.over[k];if(!await savePD(p))return false;toast('Card reset');pipeList()},'Reset');return}
     const dl=t.closest('[data-pdel]');if(dl){const k=dl.dataset.pdel;confirmBox(`Delete the pipeline card "${pName(k)}"?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));p.cards=p.cards.filter(c=>'p_'+c.id!==k);p.hidden=p.hidden.filter(x=>x!==k);if(!await savePD(p))return false;toast('Card deleted');pipeList()},'Delete');return}}}
 function peRender(){const b=$('setBody'),w=PEDIT.w,fl=cFields('cand'),x=!PEDIT.k||PEDIT.k.startsWith('p_');
-  const crow=(c,i)=>{const f=fl.find(z=>z[0]===c.field),cmp=['eq','ne','gt','lt','in'].includes(c.op),ch=cChoices('cand',f);
-    return`<div class="cvrow" data-ci="${i}"><div class="cvfs">
+  const seg=(attr,i,v,labs,aria)=>`<div class="pjoin" role="group" aria-label="${aria}"><button type="button" ${attr}="${i}" data-v="and" aria-pressed="${v==='and'}">${labs[0]}</button><button type="button" ${attr}="${i}" data-v="or" aria-pressed="${v==='or'}">${labs[1]}</button></div>`;
+  const crow=(c,gi,ci,gj)=>{const f=fl.find(z=>z[0]===c.field),cmp=['eq','ne','gt','lt','in'].includes(c.op),ch=cChoices('cand',f),id=gi+'_'+ci;
+    return`${ci?`<div class="pword">${gj==='or'?'OR':'AND'}</div>`:''}<div class="cvrow" data-ci="${ci}"><div class="cvfs">
     <label class="cvf"><span>Field</span><select data-pk="field">${f?'':`<option selected value="${esc(c.field)}">Missing: ${esc(c.field)}</option>`}${opt2(fl.map(z=>[z[0],z[1]]),c.field)}</select></label>
     <label class="cvf"><span>Rule</span><select data-pk="op">${opt2(COPS.filter(o=>o[0]!=='all'),c.op)}</select></label>
-    ${cmp?`<label class="cvf"><span>${c.op==='in'?'Values (separate with commas)':'Value'}</span><input data-pk="val" value="${esc(c.val??'')}" list="pdl${i}" placeholder="Type or pick"><datalist id="pdl${i}">${ch.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist></label>`:''}
-    </div><button class="btn ghost sm" type="button" data-cdx="${i}" aria-label="Remove this rule">×</button></div>`};
+    ${cmp?`<label class="cvf"><span>${c.op==='in'?'Values (separate with commas)':'Value'}</span><input data-pk="val" value="${esc(c.val??'')}" list="pdl${id}" placeholder="Type or pick"><datalist id="pdl${id}">${ch.map(o=>`<option value="${esc(o)}"></option>`).join('')}</datalist></label>`:''}
+    </div><button class="btn ghost sm" type="button" data-cdx="${ci}" aria-label="Remove this rule">×</button></div>`};
+  const GS=w.groups,many=GS.length>1;
+  const grow=(g,gi)=>`${gi?`<div class="pgjoin">${seg('data-gg',gi,w.gjoin,['AND','OR'],'How the groups are joined')}</div>`:''}<div class="pgroup${many?' many':''}" data-gi="${gi}">
+    <div class="pghead"><b>${many?'( Group '+(gi+1)+' )':'Rules'}</b>${g.conds.length>1?`<span class="mut">match</span>${seg('data-gj',gi,g.join,['ALL (AND)','ANY (OR)'],'How the rules in this group are joined')}`:''}<span style="flex:1"></span>${many?`<button class="btn ghost sm" type="button" data-gdel="${gi}">Remove group</button>`:''}</div>
+    <div class="cvlist">${g.conds.map((c,ci)=>crow(c,gi,ci,g.join)).join('')||'<p class="mut" style="margin:0">No rules in this group yet.</p>'}</div>
+    <button class="btn ghost sm" type="button" data-addr="${gi}" style="margin-top:8px">+ Add rule</button></div>`;
   b.innerHTML=`<div class="panel cedit"><div class="ph"><div><button class="btn ghost sm" type="button" id="peBack">‹ All pipeline cards</button><h2 style="margin-top:10px">${PEDIT.k?'Edit pipeline card':'New pipeline card'}</h2>${PEDIT.dflt?'<p class="sub">This card uses the app\'s own rules. Below are the same rules as fields and values; saving switches the card to them.</p>':''}</div>
     <div class="mact" style="margin:0"><button class="btn ghost" type="button" id="peCancel">Cancel</button><button class="btn" type="button" id="peSave">Save card</button></div></div>
   <div class="cegrid"><div class="cemain">
     <div class="fgrid"><div><label for="peName">Card name</label><input id="peName" value="${esc(w.name||'')}" maxlength="40" placeholder="For example On hold"></div>
       <div><label for="peCol">Colour</label><select id="peCol">${opt2(PCOL,w.color||'var(--mark)')}</select></div></div>
-    <h3 class="ceh">Which candidates it counts</h3><p class="sub">A candidate counts when every rule matches. No rules means every candidate.</p>
-    <div class="cvlist">${(w.conds||[]).map(crow).join('')||'<p class="mut">No rules: every candidate counts.</p>'}</div>
-    <button class="btn ghost sm" type="button" id="peAdd" style="margin-top:8px">+ Add rule</button>
+    <h3 class="ceh">Which candidates it counts</h3><p class="sub">Each group works like a pair of brackets. Inside a group, rules are joined by <b>AND</b> (all must match) or <b>OR</b> (any one is enough), and the groups are then joined to each other by AND or OR. For example, <b>A AND (B OR C)</b> is group 1 with A, group 2 with B OR C, and the groups joined by AND. No rules means every candidate.</p>
+    ${GS.map(grow).join('')}
+    <button class="btn ghost sm" type="button" id="peAdd" style="margin-top:10px">+ Add group (brackets)</button>
+    <p class="cnote" id="peLogic" style="margin-top:8px"></p>
     <h3 class="ceh">Period</h3><label for="peBy">Which date puts a candidate in the period picked at the top</label>
     <select id="peBy">${opt2([...PBY,...cDateF('cand').map(z=>[z[0],z[1]]),['','Ignore the period (everyone right now)']],w.by||'')}</select>
     ${PEDIT.k&&!x&&!PEDIT.dflt?'<p style="margin-top:14px"><button class="btn ghost sm" type="button" id="peReset">Reset to the app\'s own rules</button></p>':''}
   </div><aside class="ceprev" id="pePrev" aria-live="polite"></aside></div></div>`;
-  b.oninput=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;if(t.id==='peName')w.name=t.value;else if(t.dataset.pk==='val')w.conds[+t.closest('[data-ci]').dataset.ci].val=t.value;else return;PEDIT.rd=true;PEDIT.dirty=true;clearTimeout(ceT);ceT=setTimeout(pePreview,200)};
+  b.oninput=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;if(t.id==='peName')w.name=t.value;else if(t.dataset.pk==='val')w.groups[+t.closest('[data-gi]').dataset.gi].conds[+t.closest('[data-ci]').dataset.ci].val=t.value;else return;PEDIT.rd=true;PEDIT.dirty=true;clearTimeout(ceT);ceT=setTimeout(pePreview,200)};
   b.onchange=e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;PEDIT.dirty=true;PEDIT.rd=true;if(t.id==='peCol')w.color=t.value;else if(t.id==='peBy')w.by=t.value;
-    else if(t.tagName==='SELECT'&&t.dataset.pk){const c=w.conds[+t.closest('[data-ci]').dataset.ci];c[t.dataset.pk]=t.value;if(t.dataset.pk==='field')c.val='';peRender();return}else return;pePreview()};
+    else if(t.tagName==='SELECT'&&t.dataset.pk){const c=w.groups[+t.closest('[data-gi]').dataset.gi].conds[+t.closest('[data-ci]').dataset.ci];c[t.dataset.pk]=t.value;if(t.dataset.pk==='field')c.val='';peRender();return}else return;pePreview()};
   b.onclick=async e=>{if(P.set!=='cards'||!PEDIT)return;const t=e.target;
     if(t.id==='peBack'||t.id==='peCancel'){if(PEDIT.dirty&&!window.confirm('Leave without saving this card?'))return;PEDIT=null;pipeList();return}
-    if(t.id==='peAdd'){w.conds.push(pC('stage','eq',''));PEDIT.dirty=PEDIT.rd=true;peRender();return}
-    const dx=t.closest('[data-cdx]');if(dx){w.conds.splice(+dx.dataset.cdx,1);PEDIT.dirty=PEDIT.rd=true;peRender();return}
+    const ch=()=>{PEDIT.dirty=PEDIT.rd=true;peRender()};
+    if(t.id==='peAdd'){w.groups.push({join:'and',conds:[pC('stage','eq','')]});return ch()}
+    const ar=t.closest('[data-addr]');if(ar){w.groups[+ar.dataset.addr].conds.push(pC('stage','eq',''));return ch()}
+    const gj=t.closest('[data-gj]');if(gj){w.groups[+gj.dataset.gj].join=gj.dataset.v;return ch()}
+    const gg=t.closest('[data-gg]');if(gg){w.gjoin=gg.dataset.v;return ch()}
+    const gd=t.closest('[data-gdel]');if(gd){w.groups.splice(+gd.dataset.gdel,1);return ch()}
+    const dx=t.closest('[data-cdx]');if(dx){const g=w.groups[+dx.closest('[data-gi]').dataset.gi];g.conds.splice(+dx.dataset.cdx,1);if(!g.conds.length&&w.groups.length>1)w.groups.splice(w.groups.indexOf(g),1);return ch()}
     if(t.id==='peReset'){const k=PEDIT.k;confirmBox(`Put "${pName(k)}" back to the app's own rules?`,async()=>{const p=JSON.parse(JSON.stringify(PD()));delete p.over[k];if(!await savePD(p))return false;PEDIT=null;toast('Card reset');pipeList()},'Reset');return}
     if(t.id==='peSave'){w.name=String(w.name||'').trim();if(!w.name){toast('Give the card a name.');return}const er=pErr(w);if(er){toast(er);return}
-      const p=JSON.parse(JSON.stringify(PD())),o={name:w.name,color:w.color||'var(--mark)',conds:(w.conds||[]).map(c=>({field:c.field,op:c.op,val:String(c.val??'').trim()})),by:w.by||''};
+      const p=JSON.parse(JSON.stringify(PD())),o={name:w.name,color:w.color||'var(--mark)',groups:w.groups.map(g=>({join:g.join==='or'?'or':'and',conds:g.conds.map(c=>({field:c.field,op:c.op,val:String(c.val??'').trim()}))})).filter(g=>g.conds.length),gjoin:w.gjoin==='or'?'or':'and',by:w.by||''};
       if(!x&&PEDIT.dflt&&!PEDIT.rd){}else if(x){if(PEDIT.k){o.id=PEDIT.k.slice(2);const i=p.cards.findIndex(c=>'p_'+c.id===PEDIT.k);if(i>=0)p.cards[i]=o;else p.cards.push(o)}else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);p.cards.push(o)}}else p.over[PEDIT.k]=o;
       t.disabled=true;const ok=await savePD(p);t.disabled=false;if(!ok)return;PEDIT=null;toast('Pipeline card saved');pipeList()}};
   pePreview()}
-function pePreview(){const el=$('pePrev');if(!el||!PEDIT)return;const w=PEDIT.w,er=pErr(w),F=getF(),rg=tRg(),V=view(),inS=V.cand.filter(c=>okF(sc('cand',c),F));
+function pePreview(){const el=$('pePrev');if(!el||!PEDIT)return;const w=PEDIT.w,lg=$('peLogic');if(lg)lg.innerHTML='Counts candidates where: <b>'+esc(pDesc(w).split(' · ')[0])+'</b>';const er=pErr(w),F=getF(),rg=tRg(),V=view(),inS=V.cand.filter(c=>okF(sc('cand',c),F));
   let h=`<div class="clbl">Live preview · ${esc(perLabel())} · ${esc(scopeText(F))}</div>`;
   if(er)h+=`<div class="card"><b>${esc(w.name||'New card')}</b><div class="big" style="color:var(--mut)">—</div><p class="cerr">${esc(er)}</p></div>`;
   else{const fn=pFn(w),L=inS.filter(c=>fn(c,rg));h+=`<div class="card"><div class="ch"><span class="t"><span class="pdot" style="--c:${w.color}"></span>${esc(w.name||'New card')}</span></div><div class="big">${L.length}</div><div class="cnote">${esc(pDesc(w))}</div></div>
@@ -3283,7 +3328,7 @@ function setLog(){const names=Object.fromEntries(ADM.profiles.map(p=>[p.id,p.dis
 
 /* ================= screen protection (everyone except admins) ================= */
 /* ---- new version notice: checks the page on the server now and then; after a refresh, shows what changed ---- */
-const APP_VERSION='2026.12.29.3';
+const APP_VERSION='2026.12.29.5';
 const WHATSNEW=(()=>{try{return JSON.parse(document.getElementById('whatsnew').textContent)}catch(e){return{}}})();
 let updShown='';
 async function checkUpdate(){if(location.protocol==='file:'||document.hidden||!document.body.classList.contains('in'))return;try{
